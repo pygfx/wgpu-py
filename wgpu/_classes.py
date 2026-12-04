@@ -2141,7 +2141,7 @@ class GPUQueue(GPUObjectBase):
 
     def read_buffer(
         self, buffer: GPUBuffer, buffer_offset: int = 0, size: int | None = None
-    ) -> GPUBuffer:
+    ) -> ArrayLike:
         """Takes the data contents of the buffer and return them as a memoryview.
 
         Arguments:

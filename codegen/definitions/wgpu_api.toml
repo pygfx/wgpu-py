@@ -4082,7 +4082,7 @@ usage must include COPY_SRC.
 
 Also see `GPUBuffer._sync()` and `GPUBuffer._async()`.
 '''
-returns.type = 'GPUBuffer'
+returns.type = 'ArrayLike'
 
 args.buffer.doc = 'The `GPUBuffer` object to read from.'
 args.buffer.type = 'GPUBuffer'

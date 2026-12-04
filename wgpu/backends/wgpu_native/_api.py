@@ -3887,7 +3887,7 @@ class GPUQueue(classes.GPUQueue, GPUObjectBase):
 
     def read_buffer(
         self, buffer: GPUBuffer, buffer_offset: int = 0, size: int | None = None
-    ) -> GPUBuffer:
+    ) -> ArrayLike:
         # Note that write_buffer probably does a very similar thing
         # using a temporary buffer. But write_buffer is official API
         # so it's a single call, while here we must create the temporary

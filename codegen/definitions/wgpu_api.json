@@ -3469,7 +3469,7 @@
         },
         "read_buffer": {
           "doc": "Takes the data contents of the buffer and return them as a memoryview.\n\nThis copies the data in the given buffer to a temporary buffer\nand then maps that buffer to read the data. The given buffer's\nusage must include COPY_SRC.\n\nAlso see `GPUBuffer._sync()` and `GPUBuffer._async()`.\n",
-          "returns": { "type": "GPUBuffer" },
+          "returns": { "type": "ArrayLike" },
           "args": {
             "buffer": { "doc": "The `GPUBuffer` object to read from.", "type": "GPUBuffer", "default": "" },
             "buffer_offset": { "doc": "The offset in the buffer to start reading from.", "type": "int", "default": "0" },
