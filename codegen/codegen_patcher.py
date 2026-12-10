@@ -356,13 +356,10 @@ class ApiPatcher(Patcher):
     def get_method_def(self, class_name, method_name) -> str:
         method_dict = self.api_dict["classes"][class_name]["methods"][method_name]
         args = ["self"]
-        args_dict = method_dict["args"]
+        args_dict = method_dict.get("args", {})
         # Maybe use descriptor field as args
-        if (
-            self.explode_single_args_that_are_descriptors
-            and len(method_dict["args"]) == 1
-        ):
-            arg_type_name = next(iter(method_dict["args"].values()))["type"]
+        if self.explode_single_args_that_are_descriptors and len(args_dict) == 1:
+            arg_type_name = next(iter(args_dict.values()))["type"]
             if arg_type_name.startswith("structs."):
                 if arg_type_name.endswith(" | None"):
                     arg_type_name = arg_type_name[:-7]
@@ -375,7 +372,7 @@ class ApiPatcher(Patcher):
             need_star = False
             previous_where_all_required = True
             for arg_name, arg_dict in args_dict.items():
-                if arg_dict["default"]:
+                if arg_dict.get("default"):
                     previous_where_all_required = False
                 elif not previous_where_all_required:
                     need_star = True
@@ -385,7 +382,7 @@ class ApiPatcher(Patcher):
         for arg_name, arg_dict in args_dict.items():
             typ = arg_dict["type"]
             arg = f"{arg_name}: {typ}"
-            if arg_dict["default"]:
+            if arg_dict.get("default"):
                 arg += f" = {arg_dict['default']}"
             args.append(arg)
         sig = ", ".join(args)

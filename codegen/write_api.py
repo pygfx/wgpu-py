@@ -156,7 +156,7 @@ def write_structs(structs_dict):
                 docs_type = raw_type.replace("Flags", "").replace("Enum", "")
                 docs_type = resolve_crossrefs(f" {docs_type} ")
             # Get default and massage it a bit
-            default = field_dict["default"]
+            default = field_dict.get("default", "")
             if default == "[]":
                 default = "()"
             elif default == "{}":
