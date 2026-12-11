@@ -572,7 +572,6 @@ struct RequestAdapterOptions
     field feature_level  # The feature level to request: 'core' (default) or 'compatibility'. Core implies the default limits and enums.FeatureName.core_features_and_limits; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned.
     field power_preference  # Hint for the kind of adapter to select, see enums.PowerPreference. It may influence which adapter is chosen (mainly in multi-GPU systems), but never whether an adapter is returned.
     field force_fallback_adapter  # If true, only a fallback adapter may be returned (no adapter if unsupported). If false, a fallback adapter may still be returned; check the is_fallback_adapter property of GPUAdapterInfo to avoid it.
-    field xr_compatible  # If true, the adapter must be compatible with XR (virtual/augmented reality) sessions. Mostly relevant in browsers.
 
 struct DeviceDescriptor
     # Descriptor for requesting a device.
@@ -672,7 +671,6 @@ struct BindGroupLayoutEntry
     field sampler  # If set, a structs.SamplerBindingLayout: the entry is a sampler binding.
     field texture  # If set, a structs.TextureBindingLayout: the entry is a sampled texture binding.
     field storage_texture  # If set, a structs.StorageTextureBindingLayout: the entry is a storage texture binding.
-    field external_texture  # If set, a structs.ExternalTextureBindingLayout: the entry is an external texture binding.
 
 struct BufferBindingLayout
     # Describes the layout of a buffer binding.
@@ -707,12 +705,6 @@ struct StorageTextureBindingLayout
     field access  # How the shader can access the texture, see enums.StorageTextureAccess. Defaults to write_only.
     field format  # The enums.TextureFormat that the bound texture view must have.
     field view_dimension  # The dimension of texture views that can be bound, see enums.TextureViewDimension. Defaults to d2.
-
-struct ExternalTextureBindingLayout
-    # Describes the layout of an external texture binding.
-    #
-    # Used in the external_texture field of structs.BindGroupLayoutEntry. It has no fields.
-    #
 
 struct BindGroupDescriptor
     # Descriptor for creating a GPUBindGroup.
@@ -946,27 +938,6 @@ struct TexelCopyTextureInfo
     field mip_level  # The mip level to copy to or from. Defaults to 0.
     field origin  # The origin of the copy in the texture, as a structs.Origin3D or a tuple (x, y, z). Defaults to (0, 0, 0).
     field aspect  # Which aspect of the texture to copy, see enums.TextureAspect. Defaults to all.
-
-struct CopyExternalImageDestInfo
-    # Describes the destination texture of GPUQueue.copy_external_image_to_texture().
-    #
-    # Extends structs.TexelCopyTextureInfo with color space information.
-    #
-    field texture  # The GPUTexture to copy to.
-    field mip_level  # The mip level to copy to. Defaults to 0.
-    field origin  # The origin of the copy in the texture, as a structs.Origin3D or a tuple (x, y, z). Defaults to (0, 0, 0).
-    field aspect  # Which aspect of the texture to copy to, see enums.TextureAspect. Defaults to all.
-    field color_space  # The color space to encode the copied image data in, e.g. 'srgb'. Defaults to 'srgb'.
-    field premultiplied_alpha  # If true, the color channels are premultiplied by the alpha channel when written. Defaults to false.
-
-struct CopyExternalImageSourceInfo
-    # Describes the source of GPUQueue.copy_external_image_to_texture().
-    #
-    # Used as the source argument of that method.
-    #
-    field source  # The image source, e.g. an image, canvas or video frame. The data is captured when GPUQueue.copy_external_image_to_texture() is called. Only meaningful in browser environments (in Python, e.g. an array or PIL image may be supported).
-    field origin  # The origin in the source image to start copying from, as a structs.Origin2D or a tuple (x, y). Defaults to (0, 0).
-    field flip_y  # If true, the image is flipped vertically: the bottom row of the source region is copied to the first row of the destination region. The origin field is still relative to the top-left corner. Defaults to false.
 
 struct CommandBufferDescriptor
     # Descriptor for a GPUCommandBuffer.
@@ -1252,10 +1223,6 @@ class GPUDevice
 
     property queue  # The default GPUQueue of the device.
 
-    property lost  # A promise or future that stays pending for the lifetime of the device and resolves to a GPUDeviceLostInfo when the device is lost.
-
-    property onuncapturederror  # A callback that is called with an event (see structs.UncapturedErrorEventInit) when an error occurs that is not captured by an error scope.
-
     method destroy
         # Destroy the device, preventing further operations on it.
         #
@@ -1284,15 +1251,6 @@ class GPUDevice
         #
         # Returns: A GPUSampler.
         arg descriptor  # A structs.SamplerDescriptor describing the sampler. If omitted, the defaults are used.
-
-    method import_external_texture
-        # Import an external image source, such as a video frame, as a texture that can be sampled in a shader.
-        #
-        # The resulting object is only valid for a short time (until the end of the current frame/task), after which it must be re-imported.
-        # This is mostly relevant in browser environments.
-        #
-        # Returns: A GPUExternalTexture.
-        arg descriptor  # A structs.ExternalTextureDescriptor describing the source.
 
     method create_bind_group_layout
         # Create a GPUBindGroupLayout, which describes the types and visibility of the resources in a bind group.
@@ -1383,21 +1341,6 @@ class GPUDevice
         # Returns: A GPUQuerySet.
         arg descriptor  # A structs.QuerySetDescriptor describing the type and count of queries.
 
-    method push_error_scope
-        # Push a new error scope onto the device's error scope stack.
-        #
-        # While the scope is active, errors of the given type that are generated by operations on this device are
-        # captured by the scope (instead of triggering the onuncapturederror callback). Retrieve them with pop_error_scope().
-        #
-        arg filter  # The type of error to capture, see enums.ErrorFilter.
-
-    method pop_error_scope
-        # Pop the most recent error scope from the stack and return an error observed by it.
-        #
-        # Fails if there is no error scope to pop. Errors are only reported once all operations in the scope have been processed.
-        #
-        # Returns: A GPUError (GPUValidationError, GPUOutOfMemoryError or GPUInternalError), or None if no error was captured.
-
 class GPUBuffer
     # A block of memory that can be used by the GPU for e.g. vertex data, uniform data or general storage.
     #
@@ -1424,16 +1367,6 @@ class GPUBuffer
         arg mode  # Whether to map for reading or writing, see flags.MapMode.
         arg offset  # The offset in bytes of the range to map. Must be a multiple of 8. Defaults to 0.
         arg size  # The size in bytes of the range to map. Must be a multiple of 4. Defaults to the remainder of the buffer after offset.
-
-    method get_mapped_range
-        # Get a view on the memory of a mapped part of the buffer.
-        #
-        # The buffer must be mapped (see map_async() or the mapped_at_creation field of structs.BufferDescriptor).
-        # The returned memory becomes invalid when the buffer is unmapped.
-        #
-        # Returns: A writable memory view (e.g. a memoryview) on the mapped range.
-        arg offset  # The offset in bytes of the range, relative to the start of the buffer. Must be a multiple of 8. Defaults to 0.
-        arg size  # The size in bytes of the range. Must be a multiple of 4. Defaults to the remainder of the mapped range after offset.
 
     method unmap
         # Unmap the buffer, making any mapped memory invalid, and handing the buffer back to the GPU.
@@ -1984,17 +1917,6 @@ class GPUQueue
         arg data_layout  # A structs.TexelCopyBufferLayout describing the layout of the texel data in data.
         arg size  # A structs.Extent3D (or tuple) with the size of the region to write, in texels.
 
-    method copy_external_image_to_texture
-        # Copy an external image (e.g. an image, canvas or video frame) to a GPUTexture.
-        #
-        # The texture needs flags.TextureUsage.COPY_DST and flags.TextureUsage.RENDER_ATTACHMENT. The data is color-encoded into the destination
-        # according to the destination info (see structs.CopyExternalImageDestInfo). Copying into an sRGB texture results in the same bytes
-        # (not the same decoded values) as copying into the corresponding non-sRGB format, so sampling the result differs between the two.
-        #
-        arg source  # A structs.CopyExternalImageSourceInfo describing the image to copy from.
-        arg destination  # A structs.CopyExternalImageDestInfo describing the part of the texture to copy to.
-        arg copy_size  # A structs.Extent3D (or tuple) with the size of the region to copy, in texels.
-
 class GPUQuerySet
     # A set of queries that hold results such as occlusion counts or timestamps.
     #
@@ -2018,8 +1940,6 @@ class GPUCanvasContext
     # Configure it with configure(), then each frame obtain a texture with get_current_texture(),
     # render to it, and submit the work. The result is presented when the frame ends.
     #
-
-    property canvas  # The canvas (or window/surface object) that this context belongs to.
 
     method configure
         # Configure the context for use with a device, so that textures can be obtained from it.
