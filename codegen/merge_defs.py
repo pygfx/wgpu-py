@@ -8,9 +8,9 @@ def merge_defs():
     """Merge the structure definitions into a single definition for the base API."""
 
     # Read
-    webgpu = read_definition_file("webgpu.toml")
-    diff_base = read_definition_file("diff_base.toml")
-    diff_docs = read_definition_file("diff_docs.toml")
+    webgpu = read_definition_file("webgpu.pyi")
+    diff_base = read_definition_file("stubs/diff_base.pyi")
+    diff_docs = read_definition_file("stubs/diff_docs.pyi")
 
     # Combine
     print("Merging")
@@ -21,11 +21,11 @@ def merge_defs():
     add_sync_properties_and_methods(api)
 
     api["meta"] = {
-        "description": "Definition of the base wgpu API, derived from 'webgpu.toml', 'diff_base.toml', 'diff_docs.toml'.",
+        "description": "Definition of the base wgpu API, derived from 'webgpu.pyi', 'stubs/diff_base.pyi', 'stubs/diff_docs.pyi'.",
         "notes": "The full API, including docs, in one file. This does *not* include enums/flags/structs from any of the backends.",
     }
 
-    write_definition_file(api, "wgpu_api.toml")
+    write_definition_file(api, "wgpu_api.pyi")
     write_definition_file(api, "wgpu_api.json")
 
 

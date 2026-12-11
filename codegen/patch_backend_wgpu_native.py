@@ -33,8 +33,8 @@ def patch_backend_wgpu_native():
     """Patch the api for the wgpu_native backend in backends/wgpu_native/_api.py."""
 
     # Get API dict
-    api_base = read_definition_file("wgpu_api.toml")
-    diff_wgpu_native = read_definition_file("diff_backend_wgpu_native.toml")
+    api_base = read_definition_file("wgpu_api.pyi")
+    diff_wgpu_native = read_definition_file("stubs/diff_backend_wgpu_native.pyi")
     api = dict_deep_merge(api_base, diff_wgpu_native)
     print(f"Found {len(api['classes'])} classes in the wgpu_native backend API")
 

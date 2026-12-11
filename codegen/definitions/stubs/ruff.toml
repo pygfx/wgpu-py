@@ -1,0 +1,7 @@
+extend = "../../../pyproject.toml"
+
+[lint]
+extend-select = ["D405", "D406", "D407", "D410", "D411", "D412", "D414", "D416"]
+
+[lint.pydocstyle]
+convention = "google"

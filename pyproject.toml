@@ -90,6 +90,9 @@ ignore = [
     "N818",   # Exception class should be named with an Error suffix
 ]
 
+[tool.ruff.lint.per-file-ignores]
+"codegen/definitions/webgpu.pyi" = ["F821"]
+
 [tool.coverage.report]
 exclude_also = [
     # Have to re-enable the standard pragma, plus a less-ugly flavor
@@ -97,3 +100,6 @@ exclude_also = [
     "no-cover",
     "raise NotImplementedError",
 ]
+
+[tool.ty.environment]
+extra-paths = ["codegen/definitions/stubs"]

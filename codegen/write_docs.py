@@ -5,8 +5,8 @@ from codegen_utils import print, read_file, write_file
 def write_docs():
     """Write the differences of the base API (relative to the WebGPU spec) to the docs."""
 
-    diff_api = read_definition_file("diff_base.toml")
-    base_api = read_definition_file("webgpu.toml")
+    diff_api = read_definition_file("stubs/diff_base.pyi")
+    base_api = read_definition_file("webgpu.pyi")
     text = diff_api_to_rst(diff_api, base_api).rstrip()
     print(f"Writing {len(text.splitlines())} API differences to docs/wgpu.rst")
 
