@@ -31,15 +31,14 @@ def extract_idl():
     api = build_api_dict(parser)
 
     api["meta"] = {
-        "description": "Python-flavored WebGPU API, generated from 'webgpu.idl'.",
-        "notes": "All types are converted to the Python equivalents, all names are made Pythonic snake_case, methods that accept a single descriptor arg are *not* yet resolved to accept the descriptor args directly.",
+        "description": "Python-flavored WebGPU API, generated from 'webgpu.idl'.\n\nAll types are converted to the Python equivalents, all names are made Pythonic snake_case, methods that accept a single descriptor arg are *not* yet resolved to accept the descriptor args directly.",
     }
     # Convert names and types
     make_names_pythonic(api)
     resolve_types(api, parser)
 
     # Write
-    write_definition_file(api, "webgpu.toml")
+    write_definition_file(api, "webgpu.wapi")
 
 
 def build_api_dict(parser):
@@ -84,7 +83,7 @@ def build_api_dict(parser):
         class_dict["methods"] = {}
         for func in interface.methods.values():
             method_dict = class_dict["methods"][func.name] = {}
-            method_dict["returns"] = {"type": func.return_type}
+            method_dict["return_type"] = func.return_type
             method_dict["args"] = {}
             for attribute in func.args:
                 method_dict["args"][attribute.name] = attribute.to_dict()
@@ -142,9 +141,7 @@ def resolve_types(api, parser):
 
         # Class method args and return
         for _method_name, method_dict in class_dict["methods"].items():
-            method_dict["returns"]["type"] = resolve_type(
-                method_dict["returns"]["type"]
-            )
+            method_dict["return_type"] = resolve_type(method_dict["return_type"])
             for _arg_name, arg_dict in method_dict["args"].items():
                 arg_dict["type"] = resolve_type(arg_dict["type"])
 
@@ -273,7 +270,7 @@ class TypeResolver:
             return name
         elif name.startswith("HTML"):
             return "object"  # anything, we ignore this stuff anyway
-        elif name in ["PredefinedColorSpace"]:
+        elif name in ["PredefinedColorSpace", "CanvasToneMapping"]:
             return "str"
         else:
             assert name.startswith("GPU"), f"Unknown type: {name}"
@@ -461,29 +458,46 @@ class IdlParser:
         return text
 
     def _remove_comments(self, text):
+        """Remove // and /* */ comments, line by line (keeping the line
+        count the same), while leaving string literals alone. The result
+        always ends with a newline, so that parsing the last line cannot
+        end in an infinite loop.
+        """
         lines = []
-        in_multiline_comment = False
+        in_comment = False
         for line in text.splitlines():
-            if in_multiline_comment:
-                if "*/" in line:
-                    _, _, line = line.partition("//")
-                    if "//" in line:
-                        line, _, _ = line.partition("//")
-                    lines.append(line if line.strip() else "")
-                    in_multiline_comment = False
+            result = []
+            quote = None
+            i = 0
+            n = len(line)
+            while i < n:
+                c = line[i]
+                if in_comment:
+                    if line[i : i + 2] == "*/":
+                        in_comment = False
+                        i += 2
+                    else:
+                        i += 1
+                elif quote is not None:
+                    if c == quote:
+                        quote = None
+                    result.append(c)
+                    i += 1
+                elif c in "\"'":
+                    quote = c
+                    result.append(c)
+                    i += 1
+                elif line[i : i + 2] == "/*":
+                    in_comment = True
+                    i += 2
+                elif line[i : i + 2] == "//":
+                    break
                 else:
-                    lines.append("")
-            else:
-                if "//" in line:
-                    line, _, _ = line.partition("//")
-                    lines.append(line if line.strip() else "")
-                elif "/*" in line:
-                    line, _, _ = line.partition("/*")
-                    lines.append(line if line.strip() else "")
-                    in_multiline_comment = True
-                else:
-                    lines.append(line)
-        return "\n".join(lines)
+                    result.append(c)
+                    i += 1
+            new_line = "".join(result)
+            lines.append(new_line if new_line.strip() else "")
+        return "\n".join(lines) + "\n"
 
     def _parse(self):
         while not self._end_reached():

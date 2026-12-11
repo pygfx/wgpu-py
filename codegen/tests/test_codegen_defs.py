@@ -1,19 +1,18 @@
 """Test the definition file reading/writing/checking,
-and the json/toml converters in codegen_defs.py.
+and the json converter in codegen_defs.py.
 """
 
 import json
-import tomllib
 
 import codegen_utils
 from codegen_defs import (
-    _toml_key,
-    _value_to_toml,
     check_definition_structure,
+    complete_structure,
     enum_name_to_value,
+    prepare_structure_for_wapi,
     read_definition_file,
     structure_to_json,
-    structure_to_toml,
+    wapi_to_structure,
     write_definition_file,
 )
 
@@ -23,9 +22,8 @@ from pytest import raises
 def make_structure():
     return {
         "meta": {
-            "filename": "test.toml",
-            "description": "A test structure.",
-            "notes": "Covers all sections.",
+            "filename": "test.wapi",
+            "description": "A test structure.\n\nCovers all sections.",
         },
         "flags": {
             "Fruit": {
@@ -62,13 +60,13 @@ def make_structure():
                 "methods": {
                     "cook": {
                         "doc": "cook doc",
-                        "returns": {"type": "int", "doc": ""},
+                        "return_type": "int",
                         "args": {
                             "temp": {"type": "int", "default": "100", "doc": ""},
                             "keep": {"type": "bool", "default": "", "diff": "REMOVE"},
                         },
                     },
-                    "d1_foo": {"doc": "", "returns": {"type": "None"}, "args": {}},
+                    "d1_foo": {"doc": "", "return_type": "None", "args": {}},
                 },
             }
         },
@@ -84,8 +82,8 @@ def test_enum_name_to_value():
 
 
 def test_read_definition_file():
-    # Reading a toml file, also runs check_definition_structure()
-    s = read_definition_file("diff_base.toml")
+    # Reading a wapi file, also runs check_definition_structure()
+    s = read_definition_file("diff_base.wapi")
     assert "meta" in s
     assert "classes" in s
 
@@ -108,10 +106,11 @@ def test_write_definition_file(monkeypatch):
 
     monkeypatch.setattr(codegen_utils, "_write_file", mock_write_file)
 
-    # The toml version parses back to the same structure (all sections filled)
-    write_definition_file(structure, "test.toml")
-    s2 = tomllib.loads(written.popitem()[1])
-    expected = dict(structure)
+    # The wapi version parses back to the same structure (after preparing
+    # it for the wapi format, e.g. dropping the meta filename)
+    write_definition_file(structure, "test.wapi")
+    s2 = wapi_to_structure(written.popitem()[1], "test.wapi")
+    expected = prepare_structure_for_wapi(structure)
     check_definition_structure(s2)
     assert s2 == expected
 
@@ -128,7 +127,7 @@ def test_write_definition_file(monkeypatch):
     structure = make_structure()
     structure["bogus"] = {}
     with raises(RuntimeError):
-        write_definition_file(structure, "test.toml")
+        write_definition_file(structure, "test.wapi")
 
     # An invalid extension is an error
     with raises(RuntimeError):
@@ -210,9 +209,9 @@ def test_check_definition_structure():
         check_definition_structure(
             {"classes": {"C": {"methods": {"ok": {"bogus": 1}}}}}
         )
-    with raises(RuntimeError):
+    with raises(AssertionError):
         check_definition_structure(
-            {"classes": {"C": {"methods": {"ok": {"returns": {"bogus": "int"}}}}}}
+            {"classes": {"C": {"methods": {"ok": {"return_type": 3}}}}}
         )
     with raises(RuntimeError):
         check_definition_structure(
@@ -222,6 +221,31 @@ def test_check_definition_structure():
         check_definition_structure(
             {"classes": {"C": {"methods": {"ok": {"args": {"X": {"type": "int"}}}}}}}
         )
+
+
+def test_complete_structure():
+    structure = {
+        "flags": {"F": {"doc": "A flag.", "fields": {"A": {"value": 1}}}},
+        "enums": {"E": {}},
+        "structs": {"S": {"fields": {"x": {"type": "int", "default": ""}}}},
+        "classes": {
+            "C": {
+                "doc": "A class.",
+                "methods": {"m": {"return_type": "None"}},
+            }
+        },
+    }
+    s = complete_structure(structure)
+    assert s["flags"]["F"]["fields"]["A"] == {"value": 1}
+    assert s["enums"]["E"]["fields"] == {}
+    assert s["structs"]["S"]["fields"]["x"] == {"type": "int", "default": ""}
+    assert list(s["classes"]["C"].keys()) == ["doc", "bases", "methods", "properties"]
+    assert s["classes"]["C"]["bases"] == []
+    assert s["classes"]["C"]["properties"] == {}
+    assert list(s["classes"]["C"]["methods"]["m"].keys()) == ["return_type", "args"]
+    assert s["classes"]["C"]["methods"]["m"]["args"] == {}
+    # The original is not modified
+    assert "fields" not in structure["enums"]["E"]
 
 
 def test_structure_to_json():
@@ -260,77 +284,79 @@ def test_structure_to_json():
     assert '"big"' in text
 
 
-def test_toml_key():
-    assert _toml_key("foo_bar") == "foo_bar"
-    assert _toml_key("S1") == "S1"
-    assert _toml_key("a.b") == '"a.b"'
-    assert _toml_key("a b") == '"a b"'
-
-
-def test_value_to_toml():
-    assert _value_to_toml(True) == "true"
-    assert _value_to_toml(False) == "false"
-    assert _value_to_toml(3) == "3"
-    assert _value_to_toml(1.5) == "1.5"
-    assert _value_to_toml(["a", "b"]) == "['a', 'b']"
-    assert _value_to_toml("simple") == "'simple'"
-    assert _value_to_toml("it's") == '"it\'s"'
-    assert _value_to_toml("line1\nline2") == "'''\nline1\nline2'''"
-    # Strings that end with a quote cannot be literal multiline
-    assert _value_to_toml("ends with '") == json.dumps("ends with '")
-    # Only leaf values are supported
-    with raises(RuntimeError):
-        _value_to_toml(object())
-
-
-def test_structure_to_toml(monkeypatch):
-    structure = make_structure()
-
-    # Full roundtrip: the toml parses back into the same structure
-    text = structure_to_toml(structure)
-    parsed = tomllib.loads(text)
-    check_definition_structure(parsed)
-    assert parsed == structure
-
-    # The meta section is a table at the top
-    assert text.startswith("[meta]\nfilename = 'test.toml'\n")
-    # Sections are separated by banners, at least 100 chars wide
-    assert "## flags" not in text
-    for line in text.splitlines():
-        if line.startswith("# ===") or line.startswith("# ----"):
-            assert len(line) >= 100
-    # Entities become tables, with dotted keys for the fields
-    assert "[flags.Fruit]" in text
-    assert "fields.APPLE.value = 1" in text
-    assert "[enums.Color]" in text
-    assert "fields.dark_green.value = 'dark-green'" in text
-    assert "[classes.Spam.properties.size]" in text
-    assert "[classes.Spam.methods.cook]" in text
-    assert "args.keep.diff = 'REMOVE'" in text
-    # Classes get a banner of their own
-    assert any(line.startswith("# ---- Spam ") for line in text.splitlines())
-    # Methods are tables too
-    assert "[classes.Spam.methods.d1_foo]" in text
-    # Multi-line docs are written as literal strings
-    assert "'''" in text
-
-    # The actual writes also produce a matching file (via the patched _write_file)
-    written = {}
-
-    def mock_write_file(text, filename):
-        written[str(filename)] = text
-
-    monkeypatch.setattr(codegen_utils, "_write_file", mock_write_file)
-    structure["meta"]["filename"] = "test.toml"
-    write_definition_file(structure, "test.toml")
-    text2 = written.popitem()[1]
-    assert tomllib.loads(text2) == structure
-    assert text2 == text
-
-
 if __name__ == "__main__":
     for func in list(globals().values()):
         if callable(func) and func.__name__.startswith("test_"):
             print(f"Running {func.__name__} ...")
             func()
     print("Done")
+
+
+def test_resolve_crossrefs():
+    # Both refs are resolved, also when they are close together
+    from write_api import resolve_crossrefs
+
+    out = resolve_crossrefs(" flags.BufferUsage and flags.TextureUsage ")
+    assert "`.flags.BufferUsage`" in out
+    assert "`.flags.TextureUsage`" in out
+    assert out.count("`") == 4
+
+
+def test_make_prop_or_method_async_promise_union():
+    # A promise type in a union produces a correct sync type
+    from merge_defs import _make_prop_or_method_async
+
+    d = {"return_type": "GPUPromise[GPUAdapter] | None"}
+    new_collection = {}
+    _make_prop_or_method_async("request_adapter_async", d, set(), new_collection)
+    assert new_collection["request_adapter_sync"]["return_type"] == "GPUAdapter | None"
+
+
+def test_write_structs_empty_struct(monkeypatch):
+    # An empty struct produces a valid (pass) body
+    import codegen_utils
+    import write_api
+
+    written = {}
+
+    def mock_write_file(text, filename):
+        written[str(filename)] = text
+
+    monkeypatch.setattr(codegen_utils, "_write_file", mock_write_file)
+    write_api.write_structs(
+        {"EmptyStruct": {"fields": {}}, "Full": {"fields": {"x": {"type": "int"}}}}
+    )
+    (code,) = written.values()
+    assert "class EmptyStruct(Struct):" in code
+    assert "\n    pass\n" in code
+
+
+def test_idl_comments_and_eof():
+    from extract_idl import IdlParser
+
+    # A source without a trailing newline must not hang the parser
+    p = IdlParser("interface GPUFoo {\nattribute DOMString bar;\n};")
+    p.parse(verbose=False)
+    assert "GPUFoo" in p.classes
+
+    # Block comments: multi-line, code after the close, and a // inside a string
+    p = IdlParser(
+        "/* see\nhttps://webgpu.spec */\n"
+        "interface GPUFoo {\n"
+        "attribute DOMString bar;\n"
+        "};\n"
+    )
+    p.parse(verbose=False)
+    assert "bar" in p.classes["GPUFoo"].properties
+
+    # Comment removal leaves string literals alone, and block comments
+    # keep code that follows the close (also on the same line)
+    text = IdlParser._remove_comments(
+        None,
+        'attribute DOMString url = "http://example.com"; // comment\n',
+    )
+    assert text == 'attribute DOMString url = "http://example.com"; \n'
+    text = IdlParser._remove_comments(
+        None, "/* multi\nline */ attribute DOMString bar;\n"
+    )
+    assert text == "\n attribute DOMString bar;\n"

@@ -1,0 +1,6 @@
+# diff_backend_pyodide.wapi
+#
+# Defines how the Pyodide API differs from the base API.
+# We could use this to bring back e.g. external textures.
+#
+# See README.md for syntax details.

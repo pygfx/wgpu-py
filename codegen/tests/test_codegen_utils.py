@@ -324,6 +324,19 @@ def test_dict_deep_merge():
     merged = dict_deep_merge({"a": {"b": {"c": 1}}}, {"a": {"b": {"c": 2}}})
     assert merged == {"a": {"b": {"c": 2}}}
 
+    # A remove for an entity that is not in the base is an error,
+    # not a silently added ghost entity
+    with raises(RuntimeError):
+        dict_deep_merge(
+            {"classes": {"A": {}}}, {"classes": {"Ghost": {"diff": "REMOVE"}}}
+        )
+    with raises(RuntimeError):
+        dict_deep_merge(
+            {"classes": {"A": {}}},
+            {"classes": {"Ghost": {"diff": "REMOVE"}}},
+            allow_add=False,
+        )
+
 
 def test_indent_code():
     code = dedent("""

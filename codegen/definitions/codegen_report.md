@@ -4,37 +4,37 @@
 * Reading codegen/definitions/webgpu.idl
 * The webgpu.idl defines 43 classes with 78 methods
 * The webgpu.idl defines 5 flags, 34 enums, 60 structs
-* Writing codegen/definitions/webgpu.toml
+* Writing codegen/definitions/webgpu.wapi
 
 ## format_defs
-* Reading codegen/definitions/diff_backend_pyodide.toml
-* Writing codegen/definitions/diff_backend_pyodide.toml
-* Reading codegen/definitions/diff_backend_wgpu_native.toml
-* Writing codegen/definitions/diff_backend_wgpu_native.toml
-* Reading codegen/definitions/diff_base.toml
-* Writing codegen/definitions/diff_base.toml
-* Reading codegen/definitions/diff_docs.toml
-* Writing codegen/definitions/diff_docs.toml
+* Reading codegen/definitions/diff_backend_pyodide.wapi
+* Writing codegen/definitions/diff_backend_pyodide.wapi
+* Reading codegen/definitions/diff_backend_wgpu_native.wapi
+* Writing codegen/definitions/diff_backend_wgpu_native.wapi
+* Reading codegen/definitions/diff_base.wapi
+* Writing codegen/definitions/diff_base.wapi
+* Reading codegen/definitions/diff_docs.wapi
+* Writing codegen/definitions/diff_docs.wapi
 
 ## merge_defs
-* Reading codegen/definitions/webgpu.toml
-* Reading codegen/definitions/diff_base.toml
-* Reading codegen/definitions/diff_docs.toml
+* Reading codegen/definitions/webgpu.wapi
+* Reading codegen/definitions/diff_base.wapi
+* Reading codegen/definitions/diff_docs.wapi
 * Merging
 * Adding async props and methods
-* Writing codegen/definitions/wgpu_api.toml
+* Writing codegen/definitions/wgpu_api.wapi
 * Writing codegen/definitions/wgpu_api.json
 
 ## patch_api
-* Reading codegen/definitions/wgpu_api.toml
+* Reading codegen/definitions/wgpu_api.wapi
 * Found 38 classes in the base API
 * Reading wgpu/_classes.py
 * Patched 39 classes, 114 methods, 48 properties
 * Writing wgpu/_classes.py
 
 ## patch_backend_wgpu_native
-* Reading codegen/definitions/wgpu_api.toml
-* Reading codegen/definitions/diff_backend_wgpu_native.toml
+* Reading codegen/definitions/wgpu_api.wapi
+* Reading codegen/definitions/diff_backend_wgpu_native.wapi
 * Found 38 classes in the wgpu_native backend API
 * webgpu.h/wgpu.h defines 228 functions
 * webgpu.h/wgpu.h defines 8 flags, 70 enums, 115 structs
@@ -63,9 +63,9 @@
 * Writing wgpu/backends/wgpu_native/_api.py
 
 ## write_api
-* Reading codegen/definitions/wgpu_api.toml
-* Reading codegen/definitions/diff_backend_pyodide.toml
-* Reading codegen/definitions/diff_backend_wgpu_native.toml
+* Reading codegen/definitions/wgpu_api.wapi
+* Reading codegen/definitions/diff_backend_pyodide.wapi
+* Reading codegen/definitions/diff_backend_wgpu_native.wapi
 * Writing 5 flags
 * Reading wgpu/flags.py
 * Writing wgpu/flags.py
@@ -77,8 +77,8 @@
 * Writing wgpu/structs.py
 
 ## write_docs
-* Reading codegen/definitions/diff_base.toml
-* Reading codegen/definitions/webgpu.toml
+* Reading codegen/definitions/diff_base.wapi
+* Reading codegen/definitions/webgpu.wapi
 * Writing 44 API differences to docs/wgpu.rst
 * Reading docs/wgpu.rst
 * Writing docs/wgpu.rst

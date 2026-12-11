@@ -8,7 +8,9 @@ def format_defs():
     """Format the static definition files for consistency."""
 
     files = [
-        fname for fname in os.listdir(DEFINITIONS_DIR) if fname.startswith("diff_")
+        fname
+        for fname in os.listdir(DEFINITIONS_DIR)
+        if fname.startswith("diff_") and fname.endswith(".wapi")
     ]
     files.sort()  # deterministic codegen report!
     for fname in files:

@@ -1,0 +1,9 @@
+
+flag BufferUsage:
+    # Tjbs a
+    # asd
+    # sdcsd
+    field MAP_READ = 1  # zdsdf
+
+delete_flag BufferUsage
+

@@ -264,7 +264,6 @@ class ApiPatcher(Patcher):
 
     def patch_properties(self, class_name, i1, i2):
         seen_props = set()
-        i2 = 0
 
         # Update existing properties in Python code
         for prop_name, j1, j2 in self.iter_properties(i1):
@@ -356,13 +355,10 @@ class ApiPatcher(Patcher):
     def get_method_def(self, class_name, method_name) -> str:
         method_dict = self.api_dict["classes"][class_name]["methods"][method_name]
         args = ["self"]
-        args_dict = method_dict["args"]
+        args_dict = method_dict.get("args", {})
         # Maybe use descriptor field as args
-        if (
-            self.explode_single_args_that_are_descriptors
-            and len(method_dict["args"]) == 1
-        ):
-            arg_type_name = next(iter(method_dict["args"].values()))["type"]
+        if self.explode_single_args_that_are_descriptors and len(args_dict) == 1:
+            arg_type_name = next(iter(args_dict.values()))["type"]
             if arg_type_name.startswith("structs."):
                 if arg_type_name.endswith(" | None"):
                     arg_type_name = arg_type_name[:-7]
@@ -375,7 +371,7 @@ class ApiPatcher(Patcher):
             need_star = False
             previous_where_all_required = True
             for arg_name, arg_dict in args_dict.items():
-                if arg_dict["default"]:
+                if arg_dict.get("default"):
                     previous_where_all_required = False
                 elif not previous_where_all_required:
                     need_star = True
@@ -385,14 +381,15 @@ class ApiPatcher(Patcher):
         for arg_name, arg_dict in args_dict.items():
             typ = arg_dict["type"]
             arg = f"{arg_name}: {typ}"
-            if arg_dict["default"]:
+            if arg_dict.get("default"):
                 arg += f" = {arg_dict['default']}"
             args.append(arg)
         sig = ", ".join(args)
         if method_name == "__init__":
             return f"    def {method_name}({sig}):"
         else:
-            return f"    def {method_name}({sig}) -> {method_dict['returns']['type']}:"
+            return_type = method_dict["return_type"]
+            return f"    def {method_name}({sig}) -> {return_type}:"
 
     def class_is_known(self, class_name):
         return class_name in self.api_dict["classes"]
@@ -400,14 +397,14 @@ class ApiPatcher(Patcher):
     def prop_is_known(self, class_name, prop_name):
         stub = f"{class_name}.{prop_name}"
         if stub in self.implemented_on_base_class:
-            print(f"Overloading s{stub} even though the base class implements it.")
-        return prop_name in self.api_dict["classes"][class_name]["properties"]
+            print(f"Overloading {stub} even though the base class implements it.")
+        return prop_name in self.api_dict["classes"][class_name].get("properties", {})
 
     def method_is_known(self, class_name, method_name):
         stub = f"{class_name}.{method_name}"
         if stub in self.implemented_on_base_class:
             print(f"Overloading {stub} even though the base class implements it.")
-        return method_name in self.api_dict["classes"][class_name]["methods"]
+        return method_name in self.api_dict["classes"][class_name].get("methods", {})
 
     def get_class_names(self):
         return list(self.api_dict["classes"].keys())
@@ -469,9 +466,12 @@ class StructValidationChecker(Patcher):
                 unchecked = list(sorted(unchecked.difference(ignore_structs)))
                 # Must we check, or does this method defer to another
                 defer_func_name = "_" + method_name
+                for suffix in ("_async", "_sync"):
+                    if defer_func_name.endswith(suffix):
+                        defer_func_name = defer_func_name[: -len(suffix)]
                 defer_line_starts = (
-                    f"return self.{defer_func_name[:-7]}",
-                    f"promise = self.{defer_func_name[:-7]}",
+                    f"return self.{defer_func_name}",
+                    f"promise = self.{defer_func_name}",
                 )
                 this_method_defers = any(
                     line.strip().startswith(defer_line_starts)
@@ -489,11 +489,14 @@ class StructValidationChecker(Patcher):
     def _get_sub_structs(self, struct_name):
         if struct_name.endswith("Struct"):
             struct_name = struct_name[:-6]
+        struct_dict = self.api_dict.get("structs", {}).get(struct_name)
+        if struct_dict is None:
+            raise RuntimeError(
+                f"Code refers to structs.{struct_name}, which is not in the API."
+            )
         struct_names = {struct_name}
-        for field_name, field_dict in self.api_dict["structs"][struct_name][
-            "fields"
-        ].items():
-            type_name = field_dict["type"]
+        for field_dict in struct_dict.get("fields", {}).values():
+            type_name = field_dict.get("type")
             if type_name in self.api_dict["structs"]:
                 struct_names.update(self._get_sub_structs(type_name))
         return struct_names

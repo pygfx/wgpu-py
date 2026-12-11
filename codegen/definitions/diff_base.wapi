@@ -1,0 +1,207 @@
+# diff_base.wapi
+#
+# Defines how our wgpu-py base API differs from the web-api (the one derived from webgpu.idl).
+# We mostly *remove* things that we cannot replicate on desktop. So that we get an API surface that is the intersection of what we can use on desktop and web.
+#
+# See README.md for syntax details.
+
+# ==== structs =====================================================================================
+# ==================================================================================================
+
+remove struct ExternalTextureBindingLayout
+
+remove struct CopyExternalImageDestInfo
+
+remove struct CopyExternalImageSourceInfo
+
+struct BindGroupLayoutEntry
+    remove field external_texture
+
+struct RequestAdapterOptions
+    field power_preference of enums.PowerPreference | None default None
+    field canvas of CanvasLike | None default None
+    remove field xr_compatible
+
+# ==== classes =====================================================================================
+# ==================================================================================================
+
+class GPU
+
+    method enumerate_adapters_async of GPUPromise[list[GPUAdapter]]
+        # Get a list of adapter objects available on the current system.
+
+    method enumerate_adapters_sync of list[GPUAdapter]
+        # Get a list of adapter objects available on the current system.
+
+    method get_canvas_context of GPUCanvasContext
+        # Get the GPUCanvasContext object for the appropriate backend.
+        #
+        # Note that the recommended way to get a context is to instead use the ``rendercanvas`` library.
+        #
+        # The ``present_info`` dict should have a ``window`` field containing the window id. On Linux there should also be ``platform`` field to distinguish between 'wayland' and 'x11', and a ``display`` field for the display id. For the Pyodide backend, the ``window`` is the ``<canvas>`` object. This dict is an interface between `rendercanvas`` and ``wgpu-py``.
+        arg present_info of dict nodefault  # The low-level presentation info.
+
+class GPUCanvasContext
+
+    property physical_size of tuple[int, int]  # Get the physical size of the current framebuffer.
+
+    remove property canvas
+
+    method set_physical_size of None
+        # Set the current framebuffer physical size.
+        arg width of int nodefault  # The new width of the framebuffer.
+        arg height of int nodefault  # The new height of the framebuffer.
+
+    method get_preferred_format of enums.TextureFormat
+        # Get the preferred surface texture format.
+        arg adapter of GPUAdapter nodefault
+
+    method present of None
+        # Present what has been drawn to the current texture, by compositing it to the canvas.
+
+class GPUAdapterInfo(dict)
+
+class GPUObjectBase
+
+    property uid of int
+        # A unique id (integer) for this object.
+        #
+        # The value is unique to the process; in contrast to ``id(ob)``, the numbers are never reused.
+
+class GPUAdapter
+
+    property summary of str  # A one-line summary of the info of this adapter (device, adapter_type, backend_type).
+
+class GPUQueue
+
+    remove method copy_external_image_to_texture
+
+    method read_buffer of ArrayLike
+        # Takes the data contents of the buffer and return them as a memoryview.
+        #
+        # This copies the data in the given buffer to a temporary buffer
+        # and then maps that buffer to read the data. The given buffer's
+        # usage must include COPY_SRC.
+        #
+        # Also see `GPUBuffer._sync()` and `GPUBuffer._async()`.
+        #
+        arg buffer of GPUBuffer nodefault  # The `GPUBuffer` object to read from.
+        arg buffer_offset of int default 0  # The offset in the buffer to start reading from.
+        arg size of int | None default None  # The number of bytes to read. Default all minus offset.
+
+    method read_texture of GPUTexture
+        # Takes the data contents and schedules a write operation of
+        # these contents to the destination texture in the queue. A
+        # snapshot of the data is taken; any changes to the data after
+        # this function is called do not affect the texture contents.
+        #
+        # Unlike `GPUCommandEncoder.copyBufferToTexture()`, there is
+        # no alignment requirement on `bytes_per_row`.
+        #
+        arg source of structs.TexelCopyTextureInfoStruct nodefault  # A dict with fields: 'texture' (a texture object), 'origin' (a 3-tuple), 'mip_level' (an int, default 0).
+        arg data_layout of structs.TexelCopyBufferLayoutStruct nodefault  # A dict with fields: 'offset' (an int, default 0), 'bytes_per_row' (an int), 'rows_per_image' (an int, default 0).
+        arg size of tuple[int, int, int] nodefault  # A 3-tuple of ints specifying the size to write.
+
+class GPUDevice
+
+    property adapter of GPUAdapter  # The adapter object corresponding to this device.
+
+    remove property lost
+
+    remove property onuncapturederror
+
+    remove method push_error_scope
+
+    remove method pop_error_scope
+
+    remove method import_external_texture
+
+    method create_buffer_with_data of GPUBuffer
+        arg label of str default ""
+        arg data of ArrayLike nodefault
+        arg usage of flags.BufferUsageFlags nodefault
+
+class GPUBuffer
+
+    remove method get_mapped_range
+
+    method read_mapped of ArrayLike
+        # Read mapped buffer data.
+        #
+        # This method must only be called when the buffer is in a mapped state.
+        # This is the Python alternative to WebGPU's ``getMappedRange``.
+        # Returns a memoryview that is a copy of the mapped data (it won't
+        # become invalid when the buffer is ummapped).
+        #
+        arg buffer_offset of int | None default None
+            # the buffer offset in bytes.
+            # Must be at least as large as the offset specified in ``map()``. The default
+            # is the offset of the mapped range.
+            # "
+        arg size of int | None default None
+            # The resulting range must fit into the range specified in ``map()``. The default is as large as the mapped range allows.
+            #
+        arg copy of bool default True
+            # whether a copy of the data is given. Default True.
+            # If False, the returned memoryview represents the mapped data
+            # directly, and is released when the buffer is unmapped.
+            # WARNING: views of the returned data (e.g. memoryview objects or
+            # numpy arrays) can still be used after the base memory is released,
+            # which can result in corrupted data and segfaults. Therefore, when
+            # setting copy to False, make *very* sure the memory is not accessed
+            # after the buffer is unmapped.
+            #
+
+    method write_mapped of None
+        # Write mapped buffer data.
+        #
+        # This method must only be called when the buffer is in a mapped state.
+        # This is the Python alternative to WebGPU's ``getMappedRange``.
+        # Since the data can also be a view into a larger array, this method
+        # allows updating the buffer with minimal data copying.
+        #
+        arg data of ArrayLike nodefault
+            # The data to write to the buffer.
+            # Must be an object that supports the buffer protocol,
+            # e.g. bytes, memoryview, numpy array, etc. Does not have to
+            # be contiguous, since the data is copied anyway.
+            # "
+        arg buffer_offset of int | None default None
+            # The buffer offset in bytes.
+            # Must be at least as large as the offset specified in ``map()``. The default
+            # is the offset of the mapped range.
+            #
+
+class GPUTexture
+
+    property size of tuple[int, int, int]  # The size of the texture in mipmap level 0, as a 3-tuple of ints
+
+class GPUTextureView
+
+    property size of tuple[int, int, int]  # The texture size (as a 3-tuple).
+
+    property texture of GPUTexture  # The texture object to which this is a view.
+
+class GPUBindingCommandsMixin
+
+    method set_bind_group
+        arg dynamic_offsets_data of Sequence[int] default ()
+        arg dynamic_offsets_data_start of int | None default None
+        arg dynamic_offsets_data_length of int | None default None
+
+remove class NavigatorGPU
+
+remove class GPUExternalTexture
+
+remove class GPUUncapturedErrorEvent
+
+remove class GPUSupportedLimits
+
+remove class GPUSupportedFeatures
+
+remove class WGSLLanguageFeatures
+
+class DrawCancelled(Exception)
+    # An excepion raised to cancel a draw when the surface texture could not be obtained,
+    # e.g. because the window is hidden or occluded.
+    #

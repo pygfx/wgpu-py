@@ -8,17 +8,17 @@ from codegen_utils import (
     read_file,
     write_file,
 )
-from codegen_defs import read_definition_file
+from codegen_defs import enum_name_to_value, read_definition_file
 
 
 def write_api():
     """Write the Python code for the flags, enums, and structs."""
 
-    api = read_definition_file("wgpu_api.toml")
+    api = read_definition_file("wgpu_api.wapi")
 
     # Flags, enums, and structs (and their fields) defined in specific backends are added to the global set of flags/enums/structs,
     # but they'll each have a '_ext' suffix
-    for fname in ["diff_backend_pyodide.toml", "diff_backend_wgpu_native.toml"]:
+    for fname in ["diff_backend_pyodide.wapi", "diff_backend_wgpu_native.wapi"]:
         extra_api = read_definition_file(fname)
         api = dict_deep_merge(api, extra_api)
 
@@ -43,7 +43,7 @@ def resolve_crossrefs(text):
         ref = m.group(1)
         ref = "." + ref.strip("`").lstrip(".")  # Leading dot means fuzzy search
         text = text[:i1] + "`" + ref + "`" + text[i2:]
-        i2 += len(ref)
+        i2 = i1 + len(ref) + 2  # continue right after the inserted backtick
     return text.rstrip()
 
 
@@ -71,7 +71,9 @@ def write_flags(flags_dict):
         pylines.append(f"{name}Flags = int | str\n\n")
         pylines.append(f"class {name}(Flags):\n")
         # pylines.append(f'    """{indent_code(flag_dict["doc"])}"""')
-        for field_name, field_dict in flag_dict["fields"].items():
+        for field_name, field_dict in flag_dict.get("fields", {}).items():
+            if "value" not in field_dict:
+                raise RuntimeError(f"Flag field {name}.{field_name} has no value")
             pylines.append(
                 f"    {field_name} = {field_dict['value']!r}"
             )  # " #: {field_dict['doc']}")
@@ -103,13 +105,16 @@ def write_enums(enums_dict):
 
     # The enum definitions
     for name, enum_dict in enums_dict.items():
-        quoted_values = [f'"{f["value"]}"' for f in enum_dict["fields"].values()]
+        enum_fields = enum_dict.get("fields", {})
+        quoted_values = [
+            f'"{enum_name_to_value(field_name)}"' for field_name in enum_fields
+        ]
         pylines.append(f"{name}Enum = Literal[{', '.join(quoted_values)}] | str\n\n")
         pylines.append(f"class {name}(Enum):\n")
         # pylines.append(f'    """{indent_code(enum_dict["doc"])}"""')
-        for field_name, field_dict in enum_dict["fields"].items():
+        for field_name in enum_fields:
             pylines.append(
-                f'    {field_name} = "{field_dict["value"]}"'
+                f'    {field_name} = "{enum_name_to_value(field_name)}"'
             )  # " #: {field_dict["doc"]}'')
         pylines.append("\n")
 
@@ -141,9 +146,12 @@ def write_structs(structs_dict):
     for name, struct_dict in structs_dict.items():
         pylines.append(f"@dataclass(kw_only=True, repr=False)\nclass {name}(Struct):")
         # pylines.append(f'    """{indent(struct_dict["doc"])}"""')
-        for field_name, field_dict in struct_dict["fields"].items():
+        fields = struct_dict.get("fields", {})
+        for field_name, field_dict in fields.items():
             # Get type to include in code, and massage a bit for this module
-            raw_type = field_dict["type"]
+            raw_type = field_dict.get("type")
+            if not raw_type:
+                raise RuntimeError(f"Struct field {name}.{field_name} has no type")
             code_type = raw_type.replace("GPU", "classes.GPU").replace("structs.", "")
             # Get type to include in docs
             docs_type = ""
@@ -156,7 +164,7 @@ def write_structs(structs_dict):
                 docs_type = raw_type.replace("Flags", "").replace("Enum", "")
                 docs_type = resolve_crossrefs(f" {docs_type} ")
             # Get default and massage it a bit
-            default = field_dict["default"]
+            default = field_dict.get("default", "")
             if default == "[]":
                 default = "()"
             elif default == "{}":
@@ -173,7 +181,7 @@ def write_structs(structs_dict):
                 )
             else:
                 pylines.append(f"    #: {doc}\n    {field_name}: {code_type}")
-        if len(struct_dict) == 0:
+        if len(fields) == 0:
             pylines.append("    pass")
         pylines.append("\n")
         pylines.append(f"{name}Struct = {name} | dict")

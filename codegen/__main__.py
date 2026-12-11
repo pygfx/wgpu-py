@@ -8,6 +8,9 @@ import os
 import sys
 from argparse import ArgumentParser
 
+# Little trick to allow running this file as a script
+sys.path.insert(0, os.path.abspath(os.path.join(__file__, "..", "..")))
+
 from codegen import actions
 from codegen_utils import print, PrintToFile, write_file
 
@@ -35,9 +38,6 @@ parser.add_argument(
     dest="doc",
     help="Show doc on specific action.",
 )
-
-# Little trick to allow running this file as a script
-sys.path.insert(0, os.path.abspath(os.path.join(__file__, "..", "..")))
 
 
 def run_all():
