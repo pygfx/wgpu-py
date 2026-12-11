@@ -73,8 +73,8 @@ enum PowerPreference
     # Used in the power_preference field of structs.RequestAdapterOptions. This is only a hint;
     # the implementation may ignore it.
     #
-    field low_power  # Prefer an adapter that uses little power, e.g. an integrated GPU.
-    field high_performance  # Prefer an adapter with the highest performance, e.g. a discrete GPU.
+    field low_power = low-power  # Prefer an adapter that uses little power, e.g. an integrated GPU.
+    field high_performance = high-performance  # Prefer an adapter with the highest performance, e.g. a discrete GPU.
 
 enum FeatureName
     # Names of optional features that an adapter may support and a device may request.
@@ -83,44 +83,44 @@ enum FeatureName
     # are enabled by listing them in the required_features field of structs.DeviceDescriptor.
     # The features of the device are available via the features property of GPUDevice.
     #
-    field core_features_and_limits  # Indicates that the adapter supports the core WebGPU features and limits (as opposed to compatibility mode).
-    field depth_clip_control  # Allows disabling depth clipping, see the unclipped_depth field of structs.PrimitiveState.
-    field depth32float_stencil8  # Enables enums.TextureFormat.depth32float_stencil8.
-    field texture_compression_bc  # Enables the BC (S3TC, RGTC, BPTC) compressed texture formats, e.g. enums.TextureFormat.bc1_rgba_unorm.
-    field texture_compression_bc_sliced_d3  # Allows the BC compressed formats to be used with enums.TextureDimension.d3 textures. Requires enums.FeatureName.texture_compression_bc.
-    field texture_compression_etc2  # Enables the ETC2 and EAC compressed texture formats, e.g. enums.TextureFormat.etc2_rgb8unorm.
-    field texture_compression_astc  # Enables the ASTC compressed texture formats, e.g. enums.TextureFormat.astc_4x4_unorm.
-    field texture_compression_astc_sliced_d3  # Allows the ASTC compressed formats to be used with enums.TextureDimension.d3 textures. Requires enums.FeatureName.texture_compression_astc.
-    field timestamp_query  # Enables timestamp queries, see enums.QueryType.timestamp and structs.RenderPassTimestampWrites.
-    field indirect_first_instance  # Allows a non-zero first_instance in indirect draw commands, e.g. GPURenderCommandsMixin.draw_indirect().
-    field shader_f16  # Allows the use of the f16 type in WGSL shaders (the enable f16 directive).
-    field rg11b10ufloat_renderable  # Allows enums.TextureFormat.rg11b10ufloat to be used as a render attachment, with blending and multisampling.
-    field bgra8unorm_storage  # Allows enums.TextureFormat.bgra8unorm to be used as a storage texture.
-    field float32_filterable  # Allows 32-bit float textures to be filtered, i.e. used with a filtering sampler.
-    field float32_blendable  # Allows 32-bit float color attachments to be used with blending.
-    field clip_distances  # Allows the clip_distances built-in in WGSL vertex shaders, for user-defined clip planes.
-    field dual_source_blending  # Allows blending with a second fragment shader output, see enums.BlendFactor.src1.
-    field subgroups  # Allows the use of subgroup operations in WGSL shaders.
-    field texture_formats_tier1  # Enables additional texture format capabilities, including the 16-bit normalized formats (e.g. enums.TextureFormat.r16unorm), and more storage and render support for existing formats.
-    field texture_formats_tier2  # Enables further texture format capabilities, such as read-write storage access for more formats. Requires enums.FeatureName.texture_formats_tier1.
-    field primitive_index  # Allows the primitive_index built-in in WGSL fragment shaders.
-    field texture_component_swizzle  # Allows swizzling the components of a texture view, see the swizzle field of structs.TextureViewDescriptor.
+    field core_features_and_limits = core-features-and-limits  # Indicates that the adapter supports the core WebGPU features and limits (as opposed to compatibility mode).
+    field depth_clip_control = depth-clip-control  # Allows disabling depth clipping, see the unclipped_depth field of structs.PrimitiveState.
+    field depth32float_stencil8 = depth32float-stencil8  # Enables enums.TextureFormat.depth32float_stencil8.
+    field texture_compression_bc = texture-compression-bc  # Enables the BC (S3TC, RGTC, BPTC) compressed texture formats, e.g. enums.TextureFormat.bc1_rgba_unorm.
+    field texture_compression_bc_sliced_d3 = texture-compression-bc-sliced-3d  # Allows the BC compressed formats to be used with enums.TextureDimension.d3 textures. Requires enums.FeatureName.texture_compression_bc.
+    field texture_compression_etc2 = texture-compression-etc2  # Enables the ETC2 and EAC compressed texture formats, e.g. enums.TextureFormat.etc2_rgb8unorm.
+    field texture_compression_astc = texture-compression-astc  # Enables the ASTC compressed texture formats, e.g. enums.TextureFormat.astc_4x4_unorm.
+    field texture_compression_astc_sliced_d3 = texture-compression-astc-sliced-3d  # Allows the ASTC compressed formats to be used with enums.TextureDimension.d3 textures. Requires enums.FeatureName.texture_compression_astc.
+    field timestamp_query = timestamp-query  # Enables timestamp queries, see enums.QueryType.timestamp and structs.RenderPassTimestampWrites.
+    field indirect_first_instance = indirect-first-instance  # Allows a non-zero first_instance in indirect draw commands, e.g. GPURenderCommandsMixin.draw_indirect().
+    field shader_f16 = shader-f16  # Allows the use of the f16 type in WGSL shaders (the enable f16 directive).
+    field rg11b10ufloat_renderable = rg11b10ufloat-renderable  # Allows enums.TextureFormat.rg11b10ufloat to be used as a render attachment, with blending and multisampling.
+    field bgra8unorm_storage = bgra8unorm-storage  # Allows enums.TextureFormat.bgra8unorm to be used as a storage texture.
+    field float32_filterable = float32-filterable  # Allows 32-bit float textures to be filtered, i.e. used with a filtering sampler.
+    field float32_blendable = float32-blendable  # Allows 32-bit float color attachments to be used with blending.
+    field clip_distances = clip-distances  # Allows the clip_distances built-in in WGSL vertex shaders, for user-defined clip planes.
+    field dual_source_blending = dual-source-blending  # Allows blending with a second fragment shader output, see enums.BlendFactor.src1.
+    field subgroups = subgroups  # Allows the use of subgroup operations in WGSL shaders.
+    field texture_formats_tier1 = texture-formats-tier1  # Enables additional texture format capabilities, including the 16-bit normalized formats (e.g. enums.TextureFormat.r16unorm), and more storage and render support for existing formats.
+    field texture_formats_tier2 = texture-formats-tier2  # Enables further texture format capabilities, such as read-write storage access for more formats. Requires enums.FeatureName.texture_formats_tier1.
+    field primitive_index = primitive-index  # Allows the primitive_index built-in in WGSL fragment shaders.
+    field texture_component_swizzle = texture-component-swizzle  # Allows swizzling the components of a texture view, see the swizzle field of structs.TextureViewDescriptor.
 
 enum BufferMapState
     # The mapping state of a GPUBuffer, available via the map_state property of GPUBuffer.
     #
-    field unmapped  # The buffer is not mapped; it can be used by the GPU.
-    field pending  # A GPUBuffer.map_async() call is in progress but has not yet completed.
-    field mapped  # The buffer is mapped and its memory can be accessed using GPUBuffer.get_mapped_range().
+    field unmapped = unmapped  # The buffer is not mapped; it can be used by the GPU.
+    field pending = pending  # A GPUBuffer.map_async() call is in progress but has not yet completed.
+    field mapped = mapped  # The buffer is mapped and its memory can be accessed using GPUBuffer.get_mapped_range().
 
 enum TextureDimension
     # The dimensionality of a GPUTexture.
     #
     # Used in the dimension field of structs.TextureDescriptor.
     #
-    field d1  # A one-dimensional texture, with only a width.
-    field d2  # A two-dimensional texture, with width and height. Also used for 2D array textures and cube maps (via layers).
-    field d3  # A three-dimensional (volume) texture, with width, height and depth.
+    field d1 = 1d  # A one-dimensional texture, with only a width.
+    field d2 = 2d  # A two-dimensional texture, with width and height. Also used for 2D array textures and cube maps (via layers).
+    field d3 = 3d  # A three-dimensional (volume) texture, with width, height and depth.
 
 enum TextureViewDimension
     # The dimensionality of a GPUTextureView, i.e. how a texture is interpreted when bound to a shader.
@@ -128,21 +128,21 @@ enum TextureViewDimension
     # Used in the dimension field of structs.TextureViewDescriptor and the view_dimension field of
     # structs.TextureBindingLayout and structs.StorageTextureBindingLayout.
     #
-    field d1  # A one-dimensional view; corresponds to texture_1d in WGSL.
-    field d2  # A two-dimensional view of a single layer; corresponds to texture_2d in WGSL.
-    field d2_array  # A view of an array of 2D layers; corresponds to texture_2d_array in WGSL.
-    field cube  # A cube map view consisting of six 2D layers; corresponds to texture_cube in WGSL.
-    field cube_array  # A view of an array of cube maps (a multiple of six layers); corresponds to texture_cube_array in WGSL.
-    field d3  # A three-dimensional view; corresponds to texture_3d in WGSL.
+    field d1 = 1d  # A one-dimensional view; corresponds to texture_1d in WGSL.
+    field d2 = 2d  # A two-dimensional view of a single layer; corresponds to texture_2d in WGSL.
+    field d2_array = 2d-array  # A view of an array of 2D layers; corresponds to texture_2d_array in WGSL.
+    field cube = cube  # A cube map view consisting of six 2D layers; corresponds to texture_cube in WGSL.
+    field cube_array = cube-array  # A view of an array of cube maps (a multiple of six layers); corresponds to texture_cube_array in WGSL.
+    field d3 = 3d  # A three-dimensional view; corresponds to texture_3d in WGSL.
 
 enum TextureAspect
     # Which aspect (part) of a texture a view or copy operation refers to.
     #
     # This is mostly relevant for depth-stencil formats, which have separate depth and stencil aspects.
     #
-    field all  # All available aspects of the texture format.
-    field stencil_only  # Only the stencil aspect of a depth-stencil format.
-    field depth_only  # Only the depth aspect of a depth-stencil format.
+    field all = all  # All available aspects of the texture format.
+    field stencil_only = stencil-only  # Only the stencil aspect of a depth-stencil format.
+    field depth_only = depth-only  # Only the depth aspect of a depth-stencil format.
 
 enum TextureFormat
     # The pixel format of a GPUTexture.
@@ -153,132 +153,132 @@ enum TextureFormat
     # is stored in sRGB and automatically converted to linear when sampled (and back when written).
     # Some formats require a feature (see enums.FeatureName), and not all formats can be used with all usages (see flags.TextureUsage).
     #
-    field r8unorm  # One channel (red), 8-bit unsigned normalized.
-    field r8snorm  # One channel (red), 8-bit signed normalized.
-    field r8uint  # One channel (red), 8-bit unsigned integer.
-    field r8sint  # One channel (red), 8-bit signed integer.
-    field r16unorm  # One channel (red), 16-bit unsigned normalized. Requires enums.FeatureName.texture_formats_tier1.
-    field r16snorm  # One channel (red), 16-bit signed normalized. Requires enums.FeatureName.texture_formats_tier1.
-    field r16uint  # One channel (red), 16-bit unsigned integer.
-    field r16sint  # One channel (red), 16-bit signed integer.
-    field r16float  # One channel (red), 16-bit floating point.
-    field rg8unorm  # Two channels (red, green), 8-bit unsigned normalized each.
-    field rg8snorm  # Two channels (red, green), 8-bit signed normalized each.
-    field rg8uint  # Two channels (red, green), 8-bit unsigned integer each.
-    field rg8sint  # Two channels (red, green), 8-bit signed integer each.
-    field r32uint  # One channel (red), 32-bit unsigned integer.
-    field r32sint  # One channel (red), 32-bit signed integer.
-    field r32float  # One channel (red), 32-bit floating point.
-    field rg16unorm  # Two channels (red, green), 16-bit unsigned normalized each. Requires enums.FeatureName.texture_formats_tier1.
-    field rg16snorm  # Two channels (red, green), 16-bit signed normalized each. Requires enums.FeatureName.texture_formats_tier1.
-    field rg16uint  # Two channels (red, green), 16-bit unsigned integer each.
-    field rg16sint  # Two channels (red, green), 16-bit signed integer each.
-    field rg16float  # Two channels (red, green), 16-bit floating point each.
-    field rgba8unorm  # Four channels (red, green, blue, alpha), 8-bit unsigned normalized each.
-    field rgba8unorm_srgb  # Four channels (RGBA), 8-bit unsigned normalized each, with sRGB encoding of the color channels.
-    field rgba8snorm  # Four channels (RGBA), 8-bit signed normalized each.
-    field rgba8uint  # Four channels (RGBA), 8-bit unsigned integer each.
-    field rgba8sint  # Four channels (RGBA), 8-bit signed integer each.
-    field bgra8unorm  # Four channels in blue, green, red, alpha order, 8-bit unsigned normalized each. Often the preferred canvas format, see GPU.get_preferred_canvas_format().
-    field bgra8unorm_srgb  # Four channels in BGRA order, 8-bit unsigned normalized each, with sRGB encoding of the color channels.
-    field rgb9e5ufloat  # Packed 32-bit format with three 9-bit unsigned float mantissas (RGB) and a shared 5-bit exponent. Not renderable.
-    field rgb10a2uint  # Packed 32-bit format with 10-bit unsigned integer RGB channels and a 2-bit unsigned integer alpha.
-    field rgb10a2unorm  # Packed 32-bit format with 10-bit unsigned normalized RGB channels and a 2-bit unsigned normalized alpha.
-    field rg11b10ufloat  # Packed 32-bit format with unsigned floating point R and G (11 bits each) and B (10 bits). Renderable only with enums.FeatureName.rg11b10ufloat_renderable.
-    field rg32uint  # Two channels (red, green), 32-bit unsigned integer each.
-    field rg32sint  # Two channels (red, green), 32-bit signed integer each.
-    field rg32float  # Two channels (red, green), 32-bit floating point each.
-    field rgba16unorm  # Four channels (RGBA), 16-bit unsigned normalized each. Requires enums.FeatureName.texture_formats_tier1.
-    field rgba16snorm  # Four channels (RGBA), 16-bit signed normalized each. Requires enums.FeatureName.texture_formats_tier1.
-    field rgba16uint  # Four channels (RGBA), 16-bit unsigned integer each.
-    field rgba16sint  # Four channels (RGBA), 16-bit signed integer each.
-    field rgba16float  # Four channels (RGBA), 16-bit floating point each.
-    field rgba32uint  # Four channels (RGBA), 32-bit unsigned integer each.
-    field rgba32sint  # Four channels (RGBA), 32-bit signed integer each.
-    field rgba32float  # Four channels (RGBA), 32-bit floating point each.
-    field stencil8  # A stencil-only format with 8 bits per pixel.
-    field depth16unorm  # A depth-only format with 16-bit unsigned normalized depth.
-    field depth24plus  # A depth-only format with at least 24 bits of depth. The exact representation is implementation-defined and cannot be copied to a buffer.
-    field depth24plus_stencil8  # A depth-stencil format with at least 24 bits of depth and 8 bits of stencil. The depth aspect cannot be copied to a buffer.
-    field depth32float  # A depth-only format with 32-bit floating point depth.
-    field depth32float_stencil8  # A depth-stencil format with 32-bit floating point depth and 8 bits of stencil. Requires enums.FeatureName.depth32float_stencil8.
-    field bc1_rgba_unorm  # BC1 (DXT1) compressed RGBA, unsigned normalized. 4x4 blocks of 8 bytes. Requires enums.FeatureName.texture_compression_bc.
-    field bc1_rgba_unorm_srgb  # BC1 (DXT1) compressed RGBA with sRGB encoding. Requires enums.FeatureName.texture_compression_bc.
-    field bc2_rgba_unorm  # BC2 (DXT3) compressed RGBA, unsigned normalized. 4x4 blocks of 16 bytes. Requires enums.FeatureName.texture_compression_bc.
-    field bc2_rgba_unorm_srgb  # BC2 (DXT3) compressed RGBA with sRGB encoding. Requires enums.FeatureName.texture_compression_bc.
-    field bc3_rgba_unorm  # BC3 (DXT5) compressed RGBA, unsigned normalized. 4x4 blocks of 16 bytes. Requires enums.FeatureName.texture_compression_bc.
-    field bc3_rgba_unorm_srgb  # BC3 (DXT5) compressed RGBA with sRGB encoding. Requires enums.FeatureName.texture_compression_bc.
-    field bc4_r_unorm  # BC4 compressed single channel, unsigned normalized. Requires enums.FeatureName.texture_compression_bc.
-    field bc4_r_snorm  # BC4 compressed single channel, signed normalized. Requires enums.FeatureName.texture_compression_bc.
-    field bc5_rg_unorm  # BC5 compressed two channels, unsigned normalized. Requires enums.FeatureName.texture_compression_bc.
-    field bc5_rg_snorm  # BC5 compressed two channels, signed normalized. Requires enums.FeatureName.texture_compression_bc.
-    field bc6h_rgb_ufloat  # BC6H compressed HDR RGB, unsigned float. Requires enums.FeatureName.texture_compression_bc.
-    field bc6h_rgb_float  # BC6H compressed HDR RGB, signed float. Requires enums.FeatureName.texture_compression_bc.
-    field bc7_rgba_unorm  # BC7 compressed RGBA, unsigned normalized. Requires enums.FeatureName.texture_compression_bc.
-    field bc7_rgba_unorm_srgb  # BC7 compressed RGBA with sRGB encoding. Requires enums.FeatureName.texture_compression_bc.
-    field etc2_rgb8unorm  # ETC2 compressed RGB, 8 bits per channel, unsigned normalized. Requires enums.FeatureName.texture_compression_etc2.
-    field etc2_rgb8unorm_srgb  # ETC2 compressed RGB with sRGB encoding. Requires enums.FeatureName.texture_compression_etc2.
-    field etc2_rgb8a1unorm  # ETC2 compressed RGB with 1-bit punch-through alpha, unsigned normalized. Requires enums.FeatureName.texture_compression_etc2.
-    field etc2_rgb8a1unorm_srgb  # ETC2 compressed RGB with 1-bit alpha and sRGB encoding. Requires enums.FeatureName.texture_compression_etc2.
-    field etc2_rgba8unorm  # ETC2 compressed RGBA, 8 bits per channel, unsigned normalized. Requires enums.FeatureName.texture_compression_etc2.
-    field etc2_rgba8unorm_srgb  # ETC2 compressed RGBA with sRGB encoding. Requires enums.FeatureName.texture_compression_etc2.
-    field eac_r11unorm  # EAC compressed single channel, 11-bit unsigned normalized. Requires enums.FeatureName.texture_compression_etc2.
-    field eac_r11snorm  # EAC compressed single channel, 11-bit signed normalized. Requires enums.FeatureName.texture_compression_etc2.
-    field eac_rg11unorm  # EAC compressed two channels, 11-bit unsigned normalized each. Requires enums.FeatureName.texture_compression_etc2.
-    field eac_rg11snorm  # EAC compressed two channels, 11-bit signed normalized each. Requires enums.FeatureName.texture_compression_etc2.
-    field astc_4x4_unorm  # ASTC compressed RGBA with 4x4 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
-    field astc_4x4_unorm_srgb  # ASTC compressed RGBA with 4x4 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
-    field astc_5x4_unorm  # ASTC compressed RGBA with 5x4 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
-    field astc_5x4_unorm_srgb  # ASTC compressed RGBA with 5x4 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
-    field astc_5x5_unorm  # ASTC compressed RGBA with 5x5 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
-    field astc_5x5_unorm_srgb  # ASTC compressed RGBA with 5x5 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
-    field astc_6x5_unorm  # ASTC compressed RGBA with 6x5 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
-    field astc_6x5_unorm_srgb  # ASTC compressed RGBA with 6x5 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
-    field astc_6x6_unorm  # ASTC compressed RGBA with 6x6 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
-    field astc_6x6_unorm_srgb  # ASTC compressed RGBA with 6x6 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
-    field astc_8x5_unorm  # ASTC compressed RGBA with 8x5 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
-    field astc_8x5_unorm_srgb  # ASTC compressed RGBA with 8x5 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
-    field astc_8x6_unorm  # ASTC compressed RGBA with 8x6 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
-    field astc_8x6_unorm_srgb  # ASTC compressed RGBA with 8x6 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
-    field astc_8x8_unorm  # ASTC compressed RGBA with 8x8 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
-    field astc_8x8_unorm_srgb  # ASTC compressed RGBA with 8x8 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
-    field astc_10x5_unorm  # ASTC compressed RGBA with 10x5 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
-    field astc_10x5_unorm_srgb  # ASTC compressed RGBA with 10x5 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
-    field astc_10x6_unorm  # ASTC compressed RGBA with 10x6 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
-    field astc_10x6_unorm_srgb  # ASTC compressed RGBA with 10x6 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
-    field astc_10x8_unorm  # ASTC compressed RGBA with 10x8 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
-    field astc_10x8_unorm_srgb  # ASTC compressed RGBA with 10x8 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
-    field astc_10x10_unorm  # ASTC compressed RGBA with 10x10 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
-    field astc_10x10_unorm_srgb  # ASTC compressed RGBA with 10x10 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
-    field astc_12x10_unorm  # ASTC compressed RGBA with 12x10 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
-    field astc_12x10_unorm_srgb  # ASTC compressed RGBA with 12x10 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
-    field astc_12x12_unorm  # ASTC compressed RGBA with 12x12 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
-    field astc_12x12_unorm_srgb  # ASTC compressed RGBA with 12x12 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
+    field r8unorm = r8unorm  # One channel (red), 8-bit unsigned normalized.
+    field r8snorm = r8snorm  # One channel (red), 8-bit signed normalized.
+    field r8uint = r8uint  # One channel (red), 8-bit unsigned integer.
+    field r8sint = r8sint  # One channel (red), 8-bit signed integer.
+    field r16unorm = r16unorm  # One channel (red), 16-bit unsigned normalized. Requires enums.FeatureName.texture_formats_tier1.
+    field r16snorm = r16snorm  # One channel (red), 16-bit signed normalized. Requires enums.FeatureName.texture_formats_tier1.
+    field r16uint = r16uint  # One channel (red), 16-bit unsigned integer.
+    field r16sint = r16sint  # One channel (red), 16-bit signed integer.
+    field r16float = r16float  # One channel (red), 16-bit floating point.
+    field rg8unorm = rg8unorm  # Two channels (red, green), 8-bit unsigned normalized each.
+    field rg8snorm = rg8snorm  # Two channels (red, green), 8-bit signed normalized each.
+    field rg8uint = rg8uint  # Two channels (red, green), 8-bit unsigned integer each.
+    field rg8sint = rg8sint  # Two channels (red, green), 8-bit signed integer each.
+    field r32uint = r32uint  # One channel (red), 32-bit unsigned integer.
+    field r32sint = r32sint  # One channel (red), 32-bit signed integer.
+    field r32float = r32float  # One channel (red), 32-bit floating point.
+    field rg16unorm = rg16unorm  # Two channels (red, green), 16-bit unsigned normalized each. Requires enums.FeatureName.texture_formats_tier1.
+    field rg16snorm = rg16snorm  # Two channels (red, green), 16-bit signed normalized each. Requires enums.FeatureName.texture_formats_tier1.
+    field rg16uint = rg16uint  # Two channels (red, green), 16-bit unsigned integer each.
+    field rg16sint = rg16sint  # Two channels (red, green), 16-bit signed integer each.
+    field rg16float = rg16float  # Two channels (red, green), 16-bit floating point each.
+    field rgba8unorm = rgba8unorm  # Four channels (red, green, blue, alpha), 8-bit unsigned normalized each.
+    field rgba8unorm_srgb = rgba8unorm-srgb  # Four channels (RGBA), 8-bit unsigned normalized each, with sRGB encoding of the color channels.
+    field rgba8snorm = rgba8snorm  # Four channels (RGBA), 8-bit signed normalized each.
+    field rgba8uint = rgba8uint  # Four channels (RGBA), 8-bit unsigned integer each.
+    field rgba8sint = rgba8sint  # Four channels (RGBA), 8-bit signed integer each.
+    field bgra8unorm = bgra8unorm  # Four channels in blue, green, red, alpha order, 8-bit unsigned normalized each. Often the preferred canvas format, see GPU.get_preferred_canvas_format().
+    field bgra8unorm_srgb = bgra8unorm-srgb  # Four channels in BGRA order, 8-bit unsigned normalized each, with sRGB encoding of the color channels.
+    field rgb9e5ufloat = rgb9e5ufloat  # Packed 32-bit format with three 9-bit unsigned float mantissas (RGB) and a shared 5-bit exponent. Not renderable.
+    field rgb10a2uint = rgb10a2uint  # Packed 32-bit format with 10-bit unsigned integer RGB channels and a 2-bit unsigned integer alpha.
+    field rgb10a2unorm = rgb10a2unorm  # Packed 32-bit format with 10-bit unsigned normalized RGB channels and a 2-bit unsigned normalized alpha.
+    field rg11b10ufloat = rg11b10ufloat  # Packed 32-bit format with unsigned floating point R and G (11 bits each) and B (10 bits). Renderable only with enums.FeatureName.rg11b10ufloat_renderable.
+    field rg32uint = rg32uint  # Two channels (red, green), 32-bit unsigned integer each.
+    field rg32sint = rg32sint  # Two channels (red, green), 32-bit signed integer each.
+    field rg32float = rg32float  # Two channels (red, green), 32-bit floating point each.
+    field rgba16unorm = rgba16unorm  # Four channels (RGBA), 16-bit unsigned normalized each. Requires enums.FeatureName.texture_formats_tier1.
+    field rgba16snorm = rgba16snorm  # Four channels (RGBA), 16-bit signed normalized each. Requires enums.FeatureName.texture_formats_tier1.
+    field rgba16uint = rgba16uint  # Four channels (RGBA), 16-bit unsigned integer each.
+    field rgba16sint = rgba16sint  # Four channels (RGBA), 16-bit signed integer each.
+    field rgba16float = rgba16float  # Four channels (RGBA), 16-bit floating point each.
+    field rgba32uint = rgba32uint  # Four channels (RGBA), 32-bit unsigned integer each.
+    field rgba32sint = rgba32sint  # Four channels (RGBA), 32-bit signed integer each.
+    field rgba32float = rgba32float  # Four channels (RGBA), 32-bit floating point each.
+    field stencil8 = stencil8  # A stencil-only format with 8 bits per pixel.
+    field depth16unorm = depth16unorm  # A depth-only format with 16-bit unsigned normalized depth.
+    field depth24plus = depth24plus  # A depth-only format with at least 24 bits of depth. The exact representation is implementation-defined and cannot be copied to a buffer.
+    field depth24plus_stencil8 = depth24plus-stencil8  # A depth-stencil format with at least 24 bits of depth and 8 bits of stencil. The depth aspect cannot be copied to a buffer.
+    field depth32float = depth32float  # A depth-only format with 32-bit floating point depth.
+    field depth32float_stencil8 = depth32float-stencil8  # A depth-stencil format with 32-bit floating point depth and 8 bits of stencil. Requires enums.FeatureName.depth32float_stencil8.
+    field bc1_rgba_unorm = bc1-rgba-unorm  # BC1 (DXT1) compressed RGBA, unsigned normalized. 4x4 blocks of 8 bytes. Requires enums.FeatureName.texture_compression_bc.
+    field bc1_rgba_unorm_srgb = bc1-rgba-unorm-srgb  # BC1 (DXT1) compressed RGBA with sRGB encoding. Requires enums.FeatureName.texture_compression_bc.
+    field bc2_rgba_unorm = bc2-rgba-unorm  # BC2 (DXT3) compressed RGBA, unsigned normalized. 4x4 blocks of 16 bytes. Requires enums.FeatureName.texture_compression_bc.
+    field bc2_rgba_unorm_srgb = bc2-rgba-unorm-srgb  # BC2 (DXT3) compressed RGBA with sRGB encoding. Requires enums.FeatureName.texture_compression_bc.
+    field bc3_rgba_unorm = bc3-rgba-unorm  # BC3 (DXT5) compressed RGBA, unsigned normalized. 4x4 blocks of 16 bytes. Requires enums.FeatureName.texture_compression_bc.
+    field bc3_rgba_unorm_srgb = bc3-rgba-unorm-srgb  # BC3 (DXT5) compressed RGBA with sRGB encoding. Requires enums.FeatureName.texture_compression_bc.
+    field bc4_r_unorm = bc4-r-unorm  # BC4 compressed single channel, unsigned normalized. Requires enums.FeatureName.texture_compression_bc.
+    field bc4_r_snorm = bc4-r-snorm  # BC4 compressed single channel, signed normalized. Requires enums.FeatureName.texture_compression_bc.
+    field bc5_rg_unorm = bc5-rg-unorm  # BC5 compressed two channels, unsigned normalized. Requires enums.FeatureName.texture_compression_bc.
+    field bc5_rg_snorm = bc5-rg-snorm  # BC5 compressed two channels, signed normalized. Requires enums.FeatureName.texture_compression_bc.
+    field bc6h_rgb_ufloat = bc6h-rgb-ufloat  # BC6H compressed HDR RGB, unsigned float. Requires enums.FeatureName.texture_compression_bc.
+    field bc6h_rgb_float = bc6h-rgb-float  # BC6H compressed HDR RGB, signed float. Requires enums.FeatureName.texture_compression_bc.
+    field bc7_rgba_unorm = bc7-rgba-unorm  # BC7 compressed RGBA, unsigned normalized. Requires enums.FeatureName.texture_compression_bc.
+    field bc7_rgba_unorm_srgb = bc7-rgba-unorm-srgb  # BC7 compressed RGBA with sRGB encoding. Requires enums.FeatureName.texture_compression_bc.
+    field etc2_rgb8unorm = etc2-rgb8unorm  # ETC2 compressed RGB, 8 bits per channel, unsigned normalized. Requires enums.FeatureName.texture_compression_etc2.
+    field etc2_rgb8unorm_srgb = etc2-rgb8unorm-srgb  # ETC2 compressed RGB with sRGB encoding. Requires enums.FeatureName.texture_compression_etc2.
+    field etc2_rgb8a1unorm = etc2-rgb8a1unorm  # ETC2 compressed RGB with 1-bit punch-through alpha, unsigned normalized. Requires enums.FeatureName.texture_compression_etc2.
+    field etc2_rgb8a1unorm_srgb = etc2-rgb8a1unorm-srgb  # ETC2 compressed RGB with 1-bit alpha and sRGB encoding. Requires enums.FeatureName.texture_compression_etc2.
+    field etc2_rgba8unorm = etc2-rgba8unorm  # ETC2 compressed RGBA, 8 bits per channel, unsigned normalized. Requires enums.FeatureName.texture_compression_etc2.
+    field etc2_rgba8unorm_srgb = etc2-rgba8unorm-srgb  # ETC2 compressed RGBA with sRGB encoding. Requires enums.FeatureName.texture_compression_etc2.
+    field eac_r11unorm = eac-r11unorm  # EAC compressed single channel, 11-bit unsigned normalized. Requires enums.FeatureName.texture_compression_etc2.
+    field eac_r11snorm = eac-r11snorm  # EAC compressed single channel, 11-bit signed normalized. Requires enums.FeatureName.texture_compression_etc2.
+    field eac_rg11unorm = eac-rg11unorm  # EAC compressed two channels, 11-bit unsigned normalized each. Requires enums.FeatureName.texture_compression_etc2.
+    field eac_rg11snorm = eac-rg11snorm  # EAC compressed two channels, 11-bit signed normalized each. Requires enums.FeatureName.texture_compression_etc2.
+    field astc_4x4_unorm = astc-4x4-unorm  # ASTC compressed RGBA with 4x4 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
+    field astc_4x4_unorm_srgb = astc-4x4-unorm-srgb  # ASTC compressed RGBA with 4x4 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
+    field astc_5x4_unorm = astc-5x4-unorm  # ASTC compressed RGBA with 5x4 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
+    field astc_5x4_unorm_srgb = astc-5x4-unorm-srgb  # ASTC compressed RGBA with 5x4 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
+    field astc_5x5_unorm = astc-5x5-unorm  # ASTC compressed RGBA with 5x5 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
+    field astc_5x5_unorm_srgb = astc-5x5-unorm-srgb  # ASTC compressed RGBA with 5x5 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
+    field astc_6x5_unorm = astc-6x5-unorm  # ASTC compressed RGBA with 6x5 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
+    field astc_6x5_unorm_srgb = astc-6x5-unorm-srgb  # ASTC compressed RGBA with 6x5 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
+    field astc_6x6_unorm = astc-6x6-unorm  # ASTC compressed RGBA with 6x6 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
+    field astc_6x6_unorm_srgb = astc-6x6-unorm-srgb  # ASTC compressed RGBA with 6x6 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
+    field astc_8x5_unorm = astc-8x5-unorm  # ASTC compressed RGBA with 8x5 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
+    field astc_8x5_unorm_srgb = astc-8x5-unorm-srgb  # ASTC compressed RGBA with 8x5 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
+    field astc_8x6_unorm = astc-8x6-unorm  # ASTC compressed RGBA with 8x6 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
+    field astc_8x6_unorm_srgb = astc-8x6-unorm-srgb  # ASTC compressed RGBA with 8x6 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
+    field astc_8x8_unorm = astc-8x8-unorm  # ASTC compressed RGBA with 8x8 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
+    field astc_8x8_unorm_srgb = astc-8x8-unorm-srgb  # ASTC compressed RGBA with 8x8 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
+    field astc_10x5_unorm = astc-10x5-unorm  # ASTC compressed RGBA with 10x5 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
+    field astc_10x5_unorm_srgb = astc-10x5-unorm-srgb  # ASTC compressed RGBA with 10x5 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
+    field astc_10x6_unorm = astc-10x6-unorm  # ASTC compressed RGBA with 10x6 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
+    field astc_10x6_unorm_srgb = astc-10x6-unorm-srgb  # ASTC compressed RGBA with 10x6 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
+    field astc_10x8_unorm = astc-10x8-unorm  # ASTC compressed RGBA with 10x8 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
+    field astc_10x8_unorm_srgb = astc-10x8-unorm-srgb  # ASTC compressed RGBA with 10x8 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
+    field astc_10x10_unorm = astc-10x10-unorm  # ASTC compressed RGBA with 10x10 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
+    field astc_10x10_unorm_srgb = astc-10x10-unorm-srgb  # ASTC compressed RGBA with 10x10 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
+    field astc_12x10_unorm = astc-12x10-unorm  # ASTC compressed RGBA with 12x10 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
+    field astc_12x10_unorm_srgb = astc-12x10-unorm-srgb  # ASTC compressed RGBA with 12x10 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
+    field astc_12x12_unorm = astc-12x12-unorm  # ASTC compressed RGBA with 12x12 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
+    field astc_12x12_unorm_srgb = astc-12x12-unorm-srgb  # ASTC compressed RGBA with 12x12 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
 
 enum AddressMode
     # How a sampler handles texture coordinates outside the 0..1 range, per axis.
     #
     # Used in the address_mode_u, address_mode_v and address_mode_w fields of structs.SamplerDescriptor.
     #
-    field clamp_to_edge  # Coordinates are clamped to the range 0..1, so the edge texels are repeated.
-    field repeat  # The texture tiles: only the fractional part of the coordinate is used.
-    field mirror_repeat  # The texture tiles, but is mirrored every other repetition.
+    field clamp_to_edge = clamp-to-edge  # Coordinates are clamped to the range 0..1, so the edge texels are repeated.
+    field repeat = repeat  # The texture tiles: only the fractional part of the coordinate is used.
+    field mirror_repeat = mirror-repeat  # The texture tiles, but is mirrored every other repetition.
 
 enum FilterMode
     # How a sampler filters texels when a texture is magnified or minified.
     #
     # Used in the mag_filter and min_filter fields of structs.SamplerDescriptor.
     #
-    field nearest  # Use the value of the nearest texel.
-    field linear  # Linearly interpolate between the nearest texels.
+    field nearest = nearest  # Use the value of the nearest texel.
+    field linear = linear  # Linearly interpolate between the nearest texels.
 
 enum MipmapFilterMode
     # How a sampler filters between mip levels.
     #
     # Used in the mipmap_filter field of structs.SamplerDescriptor.
     #
-    field nearest  # Use the nearest mip level.
-    field linear  # Linearly interpolate between the two nearest mip levels.
+    field nearest = nearest  # Use the nearest mip level.
+    field linear = linear  # Linearly interpolate between the two nearest mip levels.
 
 enum CompareFunction
     # A comparison function, used for depth testing, stencil testing and comparison samplers.
@@ -286,67 +286,67 @@ enum CompareFunction
     # The comparison is made as: new_value (the incoming fragment, or the sampled reference) compared to
     # the existing value. If the comparison is true, the test passes.
     #
-    field never  # The comparison never passes.
-    field less  # Passes if the new value is less than the existing value.
-    field equal  # Passes if the new value is equal to the existing value.
-    field less_equal  # Passes if the new value is less than or equal to the existing value.
-    field greater  # Passes if the new value is greater than the existing value.
-    field not_equal  # Passes if the new value is not equal to the existing value.
-    field greater_equal  # Passes if the new value is greater than or equal to the existing value.
-    field always  # The comparison always passes.
+    field never = never  # The comparison never passes.
+    field less = less  # Passes if the new value is less than the existing value.
+    field equal = equal  # Passes if the new value is equal to the existing value.
+    field less_equal = less-equal  # Passes if the new value is less than or equal to the existing value.
+    field greater = greater  # Passes if the new value is greater than the existing value.
+    field not_equal = not-equal  # Passes if the new value is not equal to the existing value.
+    field greater_equal = greater-equal  # Passes if the new value is greater than or equal to the existing value.
+    field always = always  # The comparison always passes.
 
 enum BufferBindingType
     # The type of a buffer binding in a bind group layout.
     #
     # Used in the type field of structs.BufferBindingLayout.
     #
-    field uniform  # A uniform buffer: read-only, limited in size, and fast. Requires flags.BufferUsage.UNIFORM.
-    field storage  # A read-write storage buffer. Requires flags.BufferUsage.STORAGE.
-    field read_only_storage  # A read-only storage buffer. Requires flags.BufferUsage.STORAGE.
+    field uniform = uniform  # A uniform buffer: read-only, limited in size, and fast. Requires flags.BufferUsage.UNIFORM.
+    field storage = storage  # A read-write storage buffer. Requires flags.BufferUsage.STORAGE.
+    field read_only_storage = read-only-storage  # A read-only storage buffer. Requires flags.BufferUsage.STORAGE.
 
 enum SamplerBindingType
     # The type of a sampler binding in a bind group layout.
     #
     # Used in the type field of structs.SamplerBindingLayout.
     #
-    field filtering  # A sampler that may filter (linear) texels. Can be used with textures of sample type float, but not unfilterable_float.
-    field non_filtering  # A sampler that only uses nearest filtering. Can be used with any float texture.
-    field comparison  # A comparison sampler, used for depth textures (see the compare field of structs.SamplerDescriptor).
+    field filtering = filtering  # A sampler that may filter (linear) texels. Can be used with textures of sample type float, but not unfilterable_float.
+    field non_filtering = non-filtering  # A sampler that only uses nearest filtering. Can be used with any float texture.
+    field comparison = comparison  # A comparison sampler, used for depth textures (see the compare field of structs.SamplerDescriptor).
 
 enum TextureSampleType
     # The type of values that is returned when sampling a texture in a shader.
     #
     # Used in the sample_type field of structs.TextureBindingLayout.
     #
-    field float  # Floating point values; the texture can be sampled with a filtering sampler.
-    field unfilterable_float  # Floating point values, but the texture cannot be filtered (e.g. 32-bit float without enums.FeatureName.float32_filterable).
-    field depth  # Depth values, as returned from depth textures. Can be sampled as float, or with a comparison sampler.
-    field sint  # Signed integer values.
-    field uint  # Unsigned integer values.
+    field float = float  # Floating point values; the texture can be sampled with a filtering sampler.
+    field unfilterable_float = unfilterable-float  # Floating point values, but the texture cannot be filtered (e.g. 32-bit float without enums.FeatureName.float32_filterable).
+    field depth = depth  # Depth values, as returned from depth textures. Can be sampled as float, or with a comparison sampler.
+    field sint = sint  # Signed integer values.
+    field uint = uint  # Unsigned integer values.
 
 enum StorageTextureAccess
     # How a storage texture can be accessed by a shader.
     #
     # Used in the access field of structs.StorageTextureBindingLayout.
     #
-    field write_only  # The shader can only write to the texture.
-    field read_only  # The shader can only read from the texture.
-    field read_write  # The shader can both read from and write to the texture.
+    field write_only = write-only  # The shader can only write to the texture.
+    field read_only = read-only  # The shader can only read from the texture.
+    field read_write = read-write  # The shader can both read from and write to the texture.
 
 enum CompilationMessageType
     # The severity of a GPUCompilationMessage.
     #
-    field error  # An error; the shader module is invalid.
-    field warning  # A warning; the shader module is valid but something may be wrong.
-    field info  # An informational message.
+    field error = error  # An error; the shader module is invalid.
+    field warning = warning  # A warning; the shader module is valid but something may be wrong.
+    field info = info  # An informational message.
 
 enum PipelineErrorReason
     # The reason for a GPUPipelineError.
     #
     # Available via the reason property of GPUPipelineError.
     #
-    field validation  # The pipeline failed validation, e.g. because of an invalid descriptor or shader.
-    field internal  # An internal error occurred when creating the pipeline, e.g. the shader could not be compiled by the backend.
+    field validation = validation  # The pipeline failed validation, e.g. because of an invalid descriptor or shader.
+    field internal = internal  # An internal error occurred when creating the pipeline, e.g. the shader could not be compiled by the backend.
 
 enum AutoLayoutMode
     # Indicates that a pipeline layout should be derived automatically from the shader code.
@@ -354,35 +354,35 @@ enum AutoLayoutMode
     # Used as the layout field of structs.ComputePipelineDescriptor and structs.RenderPipelineDescriptor.
     # The resulting bind group layouts can be retrieved with GPUPipelineBase.get_bind_group_layout().
     #
-    field auto  # Derive the pipeline layout from the shader.
+    field auto = auto  # Derive the pipeline layout from the shader.
 
 enum PrimitiveTopology
     # How vertices are assembled into primitives.
     #
     # Used in the topology field of structs.PrimitiveState.
     #
-    field point_list  # Each vertex defines a point.
-    field line_list  # Each pair of vertices defines a separate line.
-    field line_strip  # Each vertex after the first defines a line to the previous vertex.
-    field triangle_list  # Each triple of vertices defines a separate triangle.
-    field triangle_strip  # Each vertex after the first two defines a triangle with the previous two vertices.
+    field point_list = point-list  # Each vertex defines a point.
+    field line_list = line-list  # Each pair of vertices defines a separate line.
+    field line_strip = line-strip  # Each vertex after the first defines a line to the previous vertex.
+    field triangle_list = triangle-list  # Each triple of vertices defines a separate triangle.
+    field triangle_strip = triangle-strip  # Each vertex after the first two defines a triangle with the previous two vertices.
 
 enum FrontFace
     # Defines which winding order of a triangle is considered front-facing.
     #
     # Used in the front_face field of structs.PrimitiveState.
     #
-    field ccw  # Triangles with counter-clockwise vertices (in framebuffer space) are front-facing.
-    field cw  # Triangles with clockwise vertices (in framebuffer space) are front-facing.
+    field ccw = ccw  # Triangles with counter-clockwise vertices (in framebuffer space) are front-facing.
+    field cw = cw  # Triangles with clockwise vertices (in framebuffer space) are front-facing.
 
 enum CullMode
     # Defines which faces of triangles are culled (not drawn).
     #
     # Used in the cull_mode field of structs.PrimitiveState.
     #
-    field none  # No faces are culled.
-    field front  # Front-facing triangles are culled.
-    field back  # Back-facing triangles are culled.
+    field none = none  # No faces are culled.
+    field front = front  # Front-facing triangles are culled.
+    field back = back  # Back-facing triangles are culled.
 
 enum BlendFactor
     # A factor that is multiplied with the source or destination color or alpha in blending.
@@ -390,48 +390,48 @@ enum BlendFactor
     # Used in the src_factor and dst_factor fields of structs.BlendComponent. In the descriptions,
     # src is the output of the fragment shader and dst is the existing value in the render target.
     #
-    field zero  # Factor 0.
-    field one  # Factor 1.
-    field src  # The source color, per component.
-    field one_minus_src  # One minus the source color, per component.
-    field src_alpha  # The source alpha.
-    field one_minus_src_alpha  # One minus the source alpha.
-    field dst  # The destination color, per component.
-    field one_minus_dst  # One minus the destination color, per component.
-    field dst_alpha  # The destination alpha.
-    field one_minus_dst_alpha  # One minus the destination alpha.
-    field src_alpha_saturated  # The minimum of the source alpha and one minus the destination alpha (for color), and 1 for alpha.
-    field constant  # The blend constant color, see GPURenderPassEncoder.set_blend_constant().
-    field one_minus_constant  # One minus the blend constant color.
-    field src1  # The second source color output of the fragment shader. Requires enums.FeatureName.dual_source_blending.
-    field one_minus_src1  # One minus the second source color. Requires enums.FeatureName.dual_source_blending.
-    field src1_alpha  # The second source alpha. Requires enums.FeatureName.dual_source_blending.
-    field one_minus_src1_alpha  # One minus the second source alpha. Requires enums.FeatureName.dual_source_blending.
+    field zero = zero  # Factor 0.
+    field one = one  # Factor 1.
+    field src = src  # The source color, per component.
+    field one_minus_src = one-minus-src  # One minus the source color, per component.
+    field src_alpha = src-alpha  # The source alpha.
+    field one_minus_src_alpha = one-minus-src-alpha  # One minus the source alpha.
+    field dst = dst  # The destination color, per component.
+    field one_minus_dst = one-minus-dst  # One minus the destination color, per component.
+    field dst_alpha = dst-alpha  # The destination alpha.
+    field one_minus_dst_alpha = one-minus-dst-alpha  # One minus the destination alpha.
+    field src_alpha_saturated = src-alpha-saturated  # The minimum of the source alpha and one minus the destination alpha (for color), and 1 for alpha.
+    field constant = constant  # The blend constant color, see GPURenderPassEncoder.set_blend_constant().
+    field one_minus_constant = one-minus-constant  # One minus the blend constant color.
+    field src1 = src1  # The second source color output of the fragment shader. Requires enums.FeatureName.dual_source_blending.
+    field one_minus_src1 = one-minus-src1  # One minus the second source color. Requires enums.FeatureName.dual_source_blending.
+    field src1_alpha = src1-alpha  # The second source alpha. Requires enums.FeatureName.dual_source_blending.
+    field one_minus_src1_alpha = one-minus-src1-alpha  # One minus the second source alpha. Requires enums.FeatureName.dual_source_blending.
 
 enum BlendOperation
     # The operation used to combine the scaled source and destination values in blending.
     #
     # Used in the operation field of structs.BlendComponent.
     #
-    field add  # Result is source plus destination.
-    field subtract  # Result is source minus destination.
-    field reverse_subtract  # Result is destination minus source.
-    field min  # Result is the minimum of source and destination (blend factors are ignored).
-    field max  # Result is the maximum of source and destination (blend factors are ignored).
+    field add = add  # Result is source plus destination.
+    field subtract = subtract  # Result is source minus destination.
+    field reverse_subtract = reverse-subtract  # Result is destination minus source.
+    field min = min  # Result is the minimum of source and destination (blend factors are ignored).
+    field max = max  # Result is the maximum of source and destination (blend factors are ignored).
 
 enum StencilOperation
     # The operation performed on the stencil buffer value after a stencil or depth test.
     #
     # Used in the fail_op, depth_fail_op and pass_op fields of structs.StencilFaceState.
     #
-    field keep  # Keep the current stencil value.
-    field zero  # Set the stencil value to zero.
-    field replace  # Replace the stencil value with the stencil reference value, see GPURenderPassEncoder.set_stencil_reference().
-    field invert  # Bitwise invert the current stencil value.
-    field increment_clamp  # Increment the stencil value, clamping to the maximum.
-    field decrement_clamp  # Decrement the stencil value, clamping to zero.
-    field increment_wrap  # Increment the stencil value, wrapping to zero on overflow.
-    field decrement_wrap  # Decrement the stencil value, wrapping to the maximum on underflow.
+    field keep = keep  # Keep the current stencil value.
+    field zero = zero  # Set the stencil value to zero.
+    field replace = replace  # Replace the stencil value with the stencil reference value, see GPURenderPassEncoder.set_stencil_reference().
+    field invert = invert  # Bitwise invert the current stencil value.
+    field increment_clamp = increment-clamp  # Increment the stencil value, clamping to the maximum.
+    field decrement_clamp = decrement-clamp  # Decrement the stencil value, clamping to zero.
+    field increment_wrap = increment-wrap  # Increment the stencil value, wrapping to zero on overflow.
+    field decrement_wrap = decrement-wrap  # Decrement the stencil value, wrapping to the maximum on underflow.
 
 enum IndexFormat
     # The data type of the indices in an index buffer.
@@ -439,8 +439,8 @@ enum IndexFormat
     # Used in the index_format argument of the GPURenderCommandsMixin.set_index_buffer() method
     # and the strip_index_format field of structs.PrimitiveState.
     #
-    field uint16  # Indices are 16-bit unsigned integers.
-    field uint32  # Indices are 32-bit unsigned integers.
+    field uint16 = uint16  # Indices are 16-bit unsigned integers.
+    field uint32 = uint32  # Indices are 32-bit unsigned integers.
 
 enum VertexFormat
     # The format of a vertex attribute in a vertex buffer.
@@ -449,112 +449,112 @@ enum VertexFormat
     # bit size, optionally followed by xN for the number of components. The shader sees the data as
     # float (for unorm, snorm and float formats), i32 (for sint) or u32 (for uint), with the same number of components.
     #
-    field uint8  # One 8-bit unsigned integer.
-    field uint8x2  # Two 8-bit unsigned integers.
-    field uint8x4  # Four 8-bit unsigned integers.
-    field sint8  # One 8-bit signed integer.
-    field sint8x2  # Two 8-bit signed integers.
-    field sint8x4  # Four 8-bit signed integers.
-    field unorm8  # One 8-bit unsigned normalized value (0..1).
-    field unorm8x2  # Two 8-bit unsigned normalized values (0..1).
-    field unorm8x4  # Four 8-bit unsigned normalized values (0..1).
-    field snorm8  # One 8-bit signed normalized value (-1..1).
-    field snorm8x2  # Two 8-bit signed normalized values (-1..1).
-    field snorm8x4  # Four 8-bit signed normalized values (-1..1).
-    field uint16  # One 16-bit unsigned integer.
-    field uint16x2  # Two 16-bit unsigned integers.
-    field uint16x4  # Four 16-bit unsigned integers.
-    field sint16  # One 16-bit signed integer.
-    field sint16x2  # Two 16-bit signed integers.
-    field sint16x4  # Four 16-bit signed integers.
-    field unorm16  # One 16-bit unsigned normalized value (0..1).
-    field unorm16x2  # Two 16-bit unsigned normalized values (0..1).
-    field unorm16x4  # Four 16-bit unsigned normalized values (0..1).
-    field snorm16  # One 16-bit signed normalized value (-1..1).
-    field snorm16x2  # Two 16-bit signed normalized values (-1..1).
-    field snorm16x4  # Four 16-bit signed normalized values (-1..1).
-    field float16  # One 16-bit float.
-    field float16x2  # Two 16-bit floats.
-    field float16x4  # Four 16-bit floats.
-    field float32  # One 32-bit float.
-    field float32x2  # Two 32-bit floats.
-    field float32x3  # Three 32-bit floats.
-    field float32x4  # Four 32-bit floats.
-    field uint32  # One 32-bit unsigned integer.
-    field uint32x2  # Two 32-bit unsigned integers.
-    field uint32x3  # Three 32-bit unsigned integers.
-    field uint32x4  # Four 32-bit unsigned integers.
-    field sint32  # One 32-bit signed integer.
-    field sint32x2  # Two 32-bit signed integers.
-    field sint32x3  # Three 32-bit signed integers.
-    field sint32x4  # Four 32-bit signed integers.
-    field unorm10_10_10_2  # A packed 32-bit value with three 10-bit and one 2-bit unsigned normalized components, presented as a vec4 of float.
-    field unorm8x4_bgra  # Four 8-bit unsigned normalized values stored in BGRA order, presented to the shader in RGBA order.
+    field uint8 = uint8  # One 8-bit unsigned integer.
+    field uint8x2 = uint8x2  # Two 8-bit unsigned integers.
+    field uint8x4 = uint8x4  # Four 8-bit unsigned integers.
+    field sint8 = sint8  # One 8-bit signed integer.
+    field sint8x2 = sint8x2  # Two 8-bit signed integers.
+    field sint8x4 = sint8x4  # Four 8-bit signed integers.
+    field unorm8 = unorm8  # One 8-bit unsigned normalized value (0..1).
+    field unorm8x2 = unorm8x2  # Two 8-bit unsigned normalized values (0..1).
+    field unorm8x4 = unorm8x4  # Four 8-bit unsigned normalized values (0..1).
+    field snorm8 = snorm8  # One 8-bit signed normalized value (-1..1).
+    field snorm8x2 = snorm8x2  # Two 8-bit signed normalized values (-1..1).
+    field snorm8x4 = snorm8x4  # Four 8-bit signed normalized values (-1..1).
+    field uint16 = uint16  # One 16-bit unsigned integer.
+    field uint16x2 = uint16x2  # Two 16-bit unsigned integers.
+    field uint16x4 = uint16x4  # Four 16-bit unsigned integers.
+    field sint16 = sint16  # One 16-bit signed integer.
+    field sint16x2 = sint16x2  # Two 16-bit signed integers.
+    field sint16x4 = sint16x4  # Four 16-bit signed integers.
+    field unorm16 = unorm16  # One 16-bit unsigned normalized value (0..1).
+    field unorm16x2 = unorm16x2  # Two 16-bit unsigned normalized values (0..1).
+    field unorm16x4 = unorm16x4  # Four 16-bit unsigned normalized values (0..1).
+    field snorm16 = snorm16  # One 16-bit signed normalized value (-1..1).
+    field snorm16x2 = snorm16x2  # Two 16-bit signed normalized values (-1..1).
+    field snorm16x4 = snorm16x4  # Four 16-bit signed normalized values (-1..1).
+    field float16 = float16  # One 16-bit float.
+    field float16x2 = float16x2  # Two 16-bit floats.
+    field float16x4 = float16x4  # Four 16-bit floats.
+    field float32 = float32  # One 32-bit float.
+    field float32x2 = float32x2  # Two 32-bit floats.
+    field float32x3 = float32x3  # Three 32-bit floats.
+    field float32x4 = float32x4  # Four 32-bit floats.
+    field uint32 = uint32  # One 32-bit unsigned integer.
+    field uint32x2 = uint32x2  # Two 32-bit unsigned integers.
+    field uint32x3 = uint32x3  # Three 32-bit unsigned integers.
+    field uint32x4 = uint32x4  # Four 32-bit unsigned integers.
+    field sint32 = sint32  # One 32-bit signed integer.
+    field sint32x2 = sint32x2  # Two 32-bit signed integers.
+    field sint32x3 = sint32x3  # Three 32-bit signed integers.
+    field sint32x4 = sint32x4  # Four 32-bit signed integers.
+    field unorm10_10_10_2 = unorm10-10-10-2  # A packed 32-bit value with three 10-bit and one 2-bit unsigned normalized components, presented as a vec4 of float.
+    field unorm8x4_bgra = unorm8x4-bgra  # Four 8-bit unsigned normalized values stored in BGRA order, presented to the shader in RGBA order.
 
 enum VertexStepMode
     # How often a vertex buffer is advanced.
     #
     # Used in the step_mode field of structs.VertexBufferLayout.
     #
-    field vertex  # The buffer is advanced for each vertex.
-    field instance  # The buffer is advanced for each instance.
+    field vertex = vertex  # The buffer is advanced for each vertex.
+    field instance = instance  # The buffer is advanced for each instance.
 
 enum LoadOp
     # What happens to the contents of an attachment at the start of a render pass.
     #
     # Used in the load_op fields of structs.RenderPassColorAttachment and structs.RenderPassDepthStencilAttachment.
     #
-    field load  # Keep the existing contents of the attachment.
-    field clear  # Clear the attachment to the clear value (e.g. the clear_value field of structs.RenderPassColorAttachment). Clearing is preferred over load when the old contents are not needed; it can be faster, especially on tiled GPUs.
+    field load = load  # Keep the existing contents of the attachment.
+    field clear = clear  # Clear the attachment to the clear value (e.g. the clear_value field of structs.RenderPassColorAttachment). Clearing is preferred over load when the old contents are not needed; it can be faster, especially on tiled GPUs.
 
 enum StoreOp
     # What happens to the contents of an attachment at the end of a render pass.
     #
     # Used in the store_op fields of structs.RenderPassColorAttachment and structs.RenderPassDepthStencilAttachment.
     #
-    field store  # Store the results of the render pass in the attachment.
-    field discard  # Discard the results; the contents of the attachment become undefined (zero-initialized when next used).
+    field store = store  # Store the results of the render pass in the attachment.
+    field discard = discard  # Discard the results; the contents of the attachment become undefined (zero-initialized when next used).
 
 enum QueryType
     # The type of queries in a GPUQuerySet.
     #
     # Used in the type field of structs.QuerySetDescriptor.
     #
-    field occlusion  # Occlusion queries count the number of samples that pass the depth and stencil tests, see GPURenderPassEncoder.begin_occlusion_query().
-    field timestamp  # Timestamp queries record GPU timestamps. Requires enums.FeatureName.timestamp_query.
+    field occlusion = occlusion  # Occlusion queries count the number of samples that pass the depth and stencil tests, see GPURenderPassEncoder.begin_occlusion_query().
+    field timestamp = timestamp  # Timestamp queries record GPU timestamps. Requires enums.FeatureName.timestamp_query.
 
 enum CanvasAlphaMode
     # How the alpha channel of a canvas texture is interpreted when compositing with the page or window.
     #
     # Used in the alpha_mode field of structs.CanvasConfiguration.
     #
-    field opaque  # The alpha channel is ignored and the canvas is treated as fully opaque.
-    field premultiplied  # The color channels are expected to be premultiplied by the alpha channel.
+    field opaque = opaque  # The alpha channel is ignored and the canvas is treated as fully opaque.
+    field premultiplied = premultiplied  # The color channels are expected to be premultiplied by the alpha channel.
 
 enum CanvasToneMappingMode
     # How the content of a canvas is tone mapped when displayed.
     #
     # Used in the mode field of structs.CanvasToneMapping.
     #
-    field standard  # Color values are clamped to the standard dynamic range (SDR) of the display.
-    field extended  # Color values may exceed the SDR range, up to the dynamic range of the display (HDR).
+    field standard = standard  # Color values are clamped to the standard dynamic range (SDR) of the display.
+    field extended = extended  # Color values may exceed the SDR range, up to the dynamic range of the display (HDR).
 
 enum DeviceLostReason
     # The reason a GPUDevice was lost.
     #
     # Available via the reason property of GPUDeviceLostInfo.
     #
-    field unknown  # The device was lost for a reason other than being destroyed, e.g. a driver crash or hardware removal.
-    field destroyed  # The device was lost because GPUDevice.destroy() was called.
+    field unknown = unknown  # The device was lost for a reason other than being destroyed, e.g. a driver crash or hardware removal.
+    field destroyed = destroyed  # The device was lost because GPUDevice.destroy() was called.
 
 enum ErrorFilter
     # The type of error that is captured by an error scope.
     #
     # Used in the filter argument of the GPUDevice.push_error_scope() method.
     #
-    field validation  # Captures GPUValidationError errors, which signal incorrect API usage.
-    field out_of_memory  # Captures GPUOutOfMemoryError errors, which signal that there was not enough memory for an operation.
-    field internal  # Captures GPUInternalError errors, which signal failures not caused by incorrect usage (e.g. implementation limits).
+    field validation = validation  # Captures GPUValidationError errors, which signal incorrect API usage.
+    field out_of_memory = out-of-memory  # Captures GPUOutOfMemoryError errors, which signal that there was not enough memory for an operation.
+    field internal = internal  # Captures GPUInternalError errors, which signal failures not caused by incorrect usage (e.g. implementation limits).
 
 # ==== structs =====================================================================================
 # ==================================================================================================

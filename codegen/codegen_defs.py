@@ -371,11 +371,15 @@ def wapi_to_structure(text: str) -> dict:
         flag TextureUsageFlags
             field MAP_READ = 1  # docs can also be a trailing comment
 
+        enum PowerPreference
+            field low_power = low-power
+
         delete class GPUFoo
 
     Keywords: class, flag, enum, struct, method, property, field, arg,
     with an "of <type>" tail for types, a "default <value>" tail for
-    defaults (or "nodefault" for an explicitly empty default), and the
+    defaults (or "nodefault" for an explicitly empty default), an
+    "= <value>" tail for flag and enum field values, and the
     "delete" keyword to mark an element as removed. Docs are comments:
     a trailing comment on the element line, and/or comment lines below it
     (classes and methods always get the latter). A doc on the return value is
@@ -512,9 +516,11 @@ def wapi_to_structure(text: str) -> dict:
                     entity["value"] = int(tail[2:])
             elif field_kind == "enum":
                 if tail:
-                    raise RuntimeError(
-                        f"Nothing expected after enum field {name}, got {tail!r}"
-                    )
+                    if not tail.startswith("= "):
+                        raise RuntimeError(
+                            f"Expected '= <value>' after enum field {name}, got {tail!r}"
+                        )
+                    entity["value"] = tail[2:].strip()
             else:  # struct
                 if tail:
                     the_type, default = _wapi_parse_type_and_default(name, tail)
@@ -570,14 +576,6 @@ def prepare_structure_for_wapi(structure: dict) -> dict:
     """
     s = json.loads(json.dumps(structure))
     s.get("meta", {}).pop("filename", None)
-
-    for enum_dict in s.get("enums", {}).values():
-        for field_name, field_dict in enum_dict.get("fields", {}).items():
-            value = field_dict.pop("value", None)
-            if value is not None and value != enum_name_to_value(field_name):
-                raise RuntimeError(
-                    f"Enum field {field_name!r} has a non-derived value {value!r}"
-                )
 
     for class_dict in s.get("classes", {}).values():
         for method_dict in class_dict.get("methods", {}).values():
@@ -652,7 +650,11 @@ def complete_structure(structure: dict) -> dict:
         for entity_dict in s.get(section, {}).values():
             entity_dict.setdefault("fields", {})
             order(entity_dict, ("doc", "diff", "fields"))
-            for field_dict in entity_dict["fields"].values():
+            for field_name, field_dict in entity_dict["fields"].items():
+                if section == "enums":
+                    # The value of an enum field is derived from its name
+                    # (also enforced by check_definition_structure)
+                    field_dict.setdefault("value", enum_name_to_value(field_name))
                 if section == "structs":
                     order(field_dict, ("type", "default", "doc", "diff"))
                 else:
@@ -778,7 +780,8 @@ def _wapi_write_field(lines, kind, name, d, indent):
         value_str = f" = {d['value']}" if "value" in d else ""
         line = f"{indent}field {name}{value_str}"
     elif kind == "enum":
-        line = f"{indent}field {name}"
+        value_str = f" = {d['value']}" if "value" in d else ""
+        line = f"{indent}field {name}{value_str}"
     else:  # struct
         parts = [f"{indent}field {name}"]
         if d.get("type"):

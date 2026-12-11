@@ -1,12 +1,7 @@
 import json
 
 from codegen_utils import print, dict_deep_merge
-from codegen_defs import (
-    complete_structure,
-    enum_name_to_value,
-    read_definition_file,
-    write_definition_file,
-)
+from codegen_defs import complete_structure, read_definition_file, write_definition_file
 
 
 def merge_defs():
@@ -25,20 +20,10 @@ def merge_defs():
     print("Adding async props and methods")
     add_sync_properties_and_methods(api)
 
-    # The wapi format does not store the value of enum fields (it is derived
-    # from the field name), but the json output is a complete artifact, so
-    # put the values back in. The wapi writer ignores them. Note that the
-    # value is put first in the field dict, like the docs that are merged
-    # in, so that the key order in the json is stable.
-    for enum_dict in api.get("enums", {}).values():
-        for field_name, field_dict in enum_dict.get("fields", {}).items():
-            new_dict = {"value": enum_name_to_value(field_name), **field_dict}
-            field_dict.clear()
-            field_dict.update(new_dict)
-
     # Make the json output a complete artifact: all canonical keys present
-    # (also when empty), in a canonical order. The wapi writer ignores the
-    # empty containers.
+    # (also when empty), in a canonical order - including the value of enum
+    # fields that the wapi files specify explicitly. The wapi writer
+    # ignores the empty containers.
     api = complete_structure(api)
 
     api["meta"] = {

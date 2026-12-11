@@ -37,8 +37,8 @@ def make_structure():
         "enums": {
             "Color": {
                 "fields": {
-                    "red": {"doc": "the color red"},
-                    "green": {},
+                    "red": {"value": "red", "doc": "the color red"},
+                    "green": {"value": "green"},
                 },
             }
         },
@@ -99,8 +99,8 @@ def make_structure_text():
         # ==================================================================================================
 
         enum Color
-            field red  # the color red
-            field green
+            field red = red  # the color red
+            field green = green
 
         # ==== structs =====================================================================================
         # ==================================================================================================
@@ -316,6 +316,9 @@ def test_parse_errors():
     text = "class C\n    arg x of int"
     with raises(RuntimeError, match="outside of a method"):
         wapi_to_structure(text)
+    text = "enum E\n    field x of int"
+    with raises(RuntimeError, match="Expected '= <value>' after enum field"):
+        wapi_to_structure(text)
     text = "field a = 1"
     with raises(RuntimeError, match="outside of a flag/enum/struct"):
         wapi_to_structure(text)
@@ -369,7 +372,7 @@ def test_prepare_structure_for_wapi():
     prepared = prepare_structure_for_wapi(structure)
     assert prepared == {
         "meta": {"description": "A test structure.", "notes": ""},
-        "enums": {"Color": {"fields": {"red": {}}}},
+        "enums": {"Color": {"fields": {"red": {"value": "red"}}}},
         "classes": {
             "Eater": {
                 "methods": {

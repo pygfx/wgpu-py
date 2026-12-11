@@ -45,347 +45,347 @@ flag ColorWrite
 # ==================================================================================================
 
 enum PowerPreference
-    field low_power
-    field high_performance
+    field low_power = low-power
+    field high_performance = high-performance
 
 enum FeatureName
-    field core_features_and_limits
-    field depth_clip_control
-    field depth32float_stencil8
-    field texture_compression_bc
-    field texture_compression_bc_sliced_d3
-    field texture_compression_etc2
-    field texture_compression_astc
-    field texture_compression_astc_sliced_d3
-    field timestamp_query
-    field indirect_first_instance
-    field shader_f16
-    field rg11b10ufloat_renderable
-    field bgra8unorm_storage
-    field float32_filterable
-    field float32_blendable
-    field clip_distances
-    field dual_source_blending
-    field subgroups
-    field texture_formats_tier1
-    field texture_formats_tier2
-    field primitive_index
-    field texture_component_swizzle
+    field core_features_and_limits = core-features-and-limits
+    field depth_clip_control = depth-clip-control
+    field depth32float_stencil8 = depth32float-stencil8
+    field texture_compression_bc = texture-compression-bc
+    field texture_compression_bc_sliced_d3 = texture-compression-bc-sliced-3d
+    field texture_compression_etc2 = texture-compression-etc2
+    field texture_compression_astc = texture-compression-astc
+    field texture_compression_astc_sliced_d3 = texture-compression-astc-sliced-3d
+    field timestamp_query = timestamp-query
+    field indirect_first_instance = indirect-first-instance
+    field shader_f16 = shader-f16
+    field rg11b10ufloat_renderable = rg11b10ufloat-renderable
+    field bgra8unorm_storage = bgra8unorm-storage
+    field float32_filterable = float32-filterable
+    field float32_blendable = float32-blendable
+    field clip_distances = clip-distances
+    field dual_source_blending = dual-source-blending
+    field subgroups = subgroups
+    field texture_formats_tier1 = texture-formats-tier1
+    field texture_formats_tier2 = texture-formats-tier2
+    field primitive_index = primitive-index
+    field texture_component_swizzle = texture-component-swizzle
 
 enum BufferMapState
-    field unmapped
-    field pending
-    field mapped
+    field unmapped = unmapped
+    field pending = pending
+    field mapped = mapped
 
 enum TextureDimension
-    field d1
-    field d2
-    field d3
+    field d1 = 1d
+    field d2 = 2d
+    field d3 = 3d
 
 enum TextureViewDimension
-    field d1
-    field d2
-    field d2_array
-    field cube
-    field cube_array
-    field d3
+    field d1 = 1d
+    field d2 = 2d
+    field d2_array = 2d-array
+    field cube = cube
+    field cube_array = cube-array
+    field d3 = 3d
 
 enum TextureAspect
-    field all
-    field stencil_only
-    field depth_only
+    field all = all
+    field stencil_only = stencil-only
+    field depth_only = depth-only
 
 enum TextureFormat
-    field r8unorm
-    field r8snorm
-    field r8uint
-    field r8sint
-    field r16unorm
-    field r16snorm
-    field r16uint
-    field r16sint
-    field r16float
-    field rg8unorm
-    field rg8snorm
-    field rg8uint
-    field rg8sint
-    field r32uint
-    field r32sint
-    field r32float
-    field rg16unorm
-    field rg16snorm
-    field rg16uint
-    field rg16sint
-    field rg16float
-    field rgba8unorm
-    field rgba8unorm_srgb
-    field rgba8snorm
-    field rgba8uint
-    field rgba8sint
-    field bgra8unorm
-    field bgra8unorm_srgb
-    field rgb9e5ufloat
-    field rgb10a2uint
-    field rgb10a2unorm
-    field rg11b10ufloat
-    field rg32uint
-    field rg32sint
-    field rg32float
-    field rgba16unorm
-    field rgba16snorm
-    field rgba16uint
-    field rgba16sint
-    field rgba16float
-    field rgba32uint
-    field rgba32sint
-    field rgba32float
-    field stencil8
-    field depth16unorm
-    field depth24plus
-    field depth24plus_stencil8
-    field depth32float
-    field depth32float_stencil8
-    field bc1_rgba_unorm
-    field bc1_rgba_unorm_srgb
-    field bc2_rgba_unorm
-    field bc2_rgba_unorm_srgb
-    field bc3_rgba_unorm
-    field bc3_rgba_unorm_srgb
-    field bc4_r_unorm
-    field bc4_r_snorm
-    field bc5_rg_unorm
-    field bc5_rg_snorm
-    field bc6h_rgb_ufloat
-    field bc6h_rgb_float
-    field bc7_rgba_unorm
-    field bc7_rgba_unorm_srgb
-    field etc2_rgb8unorm
-    field etc2_rgb8unorm_srgb
-    field etc2_rgb8a1unorm
-    field etc2_rgb8a1unorm_srgb
-    field etc2_rgba8unorm
-    field etc2_rgba8unorm_srgb
-    field eac_r11unorm
-    field eac_r11snorm
-    field eac_rg11unorm
-    field eac_rg11snorm
-    field astc_4x4_unorm
-    field astc_4x4_unorm_srgb
-    field astc_5x4_unorm
-    field astc_5x4_unorm_srgb
-    field astc_5x5_unorm
-    field astc_5x5_unorm_srgb
-    field astc_6x5_unorm
-    field astc_6x5_unorm_srgb
-    field astc_6x6_unorm
-    field astc_6x6_unorm_srgb
-    field astc_8x5_unorm
-    field astc_8x5_unorm_srgb
-    field astc_8x6_unorm
-    field astc_8x6_unorm_srgb
-    field astc_8x8_unorm
-    field astc_8x8_unorm_srgb
-    field astc_10x5_unorm
-    field astc_10x5_unorm_srgb
-    field astc_10x6_unorm
-    field astc_10x6_unorm_srgb
-    field astc_10x8_unorm
-    field astc_10x8_unorm_srgb
-    field astc_10x10_unorm
-    field astc_10x10_unorm_srgb
-    field astc_12x10_unorm
-    field astc_12x10_unorm_srgb
-    field astc_12x12_unorm
-    field astc_12x12_unorm_srgb
+    field r8unorm = r8unorm
+    field r8snorm = r8snorm
+    field r8uint = r8uint
+    field r8sint = r8sint
+    field r16unorm = r16unorm
+    field r16snorm = r16snorm
+    field r16uint = r16uint
+    field r16sint = r16sint
+    field r16float = r16float
+    field rg8unorm = rg8unorm
+    field rg8snorm = rg8snorm
+    field rg8uint = rg8uint
+    field rg8sint = rg8sint
+    field r32uint = r32uint
+    field r32sint = r32sint
+    field r32float = r32float
+    field rg16unorm = rg16unorm
+    field rg16snorm = rg16snorm
+    field rg16uint = rg16uint
+    field rg16sint = rg16sint
+    field rg16float = rg16float
+    field rgba8unorm = rgba8unorm
+    field rgba8unorm_srgb = rgba8unorm-srgb
+    field rgba8snorm = rgba8snorm
+    field rgba8uint = rgba8uint
+    field rgba8sint = rgba8sint
+    field bgra8unorm = bgra8unorm
+    field bgra8unorm_srgb = bgra8unorm-srgb
+    field rgb9e5ufloat = rgb9e5ufloat
+    field rgb10a2uint = rgb10a2uint
+    field rgb10a2unorm = rgb10a2unorm
+    field rg11b10ufloat = rg11b10ufloat
+    field rg32uint = rg32uint
+    field rg32sint = rg32sint
+    field rg32float = rg32float
+    field rgba16unorm = rgba16unorm
+    field rgba16snorm = rgba16snorm
+    field rgba16uint = rgba16uint
+    field rgba16sint = rgba16sint
+    field rgba16float = rgba16float
+    field rgba32uint = rgba32uint
+    field rgba32sint = rgba32sint
+    field rgba32float = rgba32float
+    field stencil8 = stencil8
+    field depth16unorm = depth16unorm
+    field depth24plus = depth24plus
+    field depth24plus_stencil8 = depth24plus-stencil8
+    field depth32float = depth32float
+    field depth32float_stencil8 = depth32float-stencil8
+    field bc1_rgba_unorm = bc1-rgba-unorm
+    field bc1_rgba_unorm_srgb = bc1-rgba-unorm-srgb
+    field bc2_rgba_unorm = bc2-rgba-unorm
+    field bc2_rgba_unorm_srgb = bc2-rgba-unorm-srgb
+    field bc3_rgba_unorm = bc3-rgba-unorm
+    field bc3_rgba_unorm_srgb = bc3-rgba-unorm-srgb
+    field bc4_r_unorm = bc4-r-unorm
+    field bc4_r_snorm = bc4-r-snorm
+    field bc5_rg_unorm = bc5-rg-unorm
+    field bc5_rg_snorm = bc5-rg-snorm
+    field bc6h_rgb_ufloat = bc6h-rgb-ufloat
+    field bc6h_rgb_float = bc6h-rgb-float
+    field bc7_rgba_unorm = bc7-rgba-unorm
+    field bc7_rgba_unorm_srgb = bc7-rgba-unorm-srgb
+    field etc2_rgb8unorm = etc2-rgb8unorm
+    field etc2_rgb8unorm_srgb = etc2-rgb8unorm-srgb
+    field etc2_rgb8a1unorm = etc2-rgb8a1unorm
+    field etc2_rgb8a1unorm_srgb = etc2-rgb8a1unorm-srgb
+    field etc2_rgba8unorm = etc2-rgba8unorm
+    field etc2_rgba8unorm_srgb = etc2-rgba8unorm-srgb
+    field eac_r11unorm = eac-r11unorm
+    field eac_r11snorm = eac-r11snorm
+    field eac_rg11unorm = eac-rg11unorm
+    field eac_rg11snorm = eac-rg11snorm
+    field astc_4x4_unorm = astc-4x4-unorm
+    field astc_4x4_unorm_srgb = astc-4x4-unorm-srgb
+    field astc_5x4_unorm = astc-5x4-unorm
+    field astc_5x4_unorm_srgb = astc-5x4-unorm-srgb
+    field astc_5x5_unorm = astc-5x5-unorm
+    field astc_5x5_unorm_srgb = astc-5x5-unorm-srgb
+    field astc_6x5_unorm = astc-6x5-unorm
+    field astc_6x5_unorm_srgb = astc-6x5-unorm-srgb
+    field astc_6x6_unorm = astc-6x6-unorm
+    field astc_6x6_unorm_srgb = astc-6x6-unorm-srgb
+    field astc_8x5_unorm = astc-8x5-unorm
+    field astc_8x5_unorm_srgb = astc-8x5-unorm-srgb
+    field astc_8x6_unorm = astc-8x6-unorm
+    field astc_8x6_unorm_srgb = astc-8x6-unorm-srgb
+    field astc_8x8_unorm = astc-8x8-unorm
+    field astc_8x8_unorm_srgb = astc-8x8-unorm-srgb
+    field astc_10x5_unorm = astc-10x5-unorm
+    field astc_10x5_unorm_srgb = astc-10x5-unorm-srgb
+    field astc_10x6_unorm = astc-10x6-unorm
+    field astc_10x6_unorm_srgb = astc-10x6-unorm-srgb
+    field astc_10x8_unorm = astc-10x8-unorm
+    field astc_10x8_unorm_srgb = astc-10x8-unorm-srgb
+    field astc_10x10_unorm = astc-10x10-unorm
+    field astc_10x10_unorm_srgb = astc-10x10-unorm-srgb
+    field astc_12x10_unorm = astc-12x10-unorm
+    field astc_12x10_unorm_srgb = astc-12x10-unorm-srgb
+    field astc_12x12_unorm = astc-12x12-unorm
+    field astc_12x12_unorm_srgb = astc-12x12-unorm-srgb
 
 enum AddressMode
-    field clamp_to_edge
-    field repeat
-    field mirror_repeat
+    field clamp_to_edge = clamp-to-edge
+    field repeat = repeat
+    field mirror_repeat = mirror-repeat
 
 enum FilterMode
-    field nearest
-    field linear
+    field nearest = nearest
+    field linear = linear
 
 enum MipmapFilterMode
-    field nearest
-    field linear
+    field nearest = nearest
+    field linear = linear
 
 enum CompareFunction
-    field never
-    field less
-    field equal
-    field less_equal
-    field greater
-    field not_equal
-    field greater_equal
-    field always
+    field never = never
+    field less = less
+    field equal = equal
+    field less_equal = less-equal
+    field greater = greater
+    field not_equal = not-equal
+    field greater_equal = greater-equal
+    field always = always
 
 enum BufferBindingType
-    field uniform
-    field storage
-    field read_only_storage
+    field uniform = uniform
+    field storage = storage
+    field read_only_storage = read-only-storage
 
 enum SamplerBindingType
-    field filtering
-    field non_filtering
-    field comparison
+    field filtering = filtering
+    field non_filtering = non-filtering
+    field comparison = comparison
 
 enum TextureSampleType
-    field float
-    field unfilterable_float
-    field depth
-    field sint
-    field uint
+    field float = float
+    field unfilterable_float = unfilterable-float
+    field depth = depth
+    field sint = sint
+    field uint = uint
 
 enum StorageTextureAccess
-    field write_only
-    field read_only
-    field read_write
+    field write_only = write-only
+    field read_only = read-only
+    field read_write = read-write
 
 enum CompilationMessageType
-    field error
-    field warning
-    field info
+    field error = error
+    field warning = warning
+    field info = info
 
 enum PipelineErrorReason
-    field validation
-    field internal
+    field validation = validation
+    field internal = internal
 
 enum AutoLayoutMode
-    field auto
+    field auto = auto
 
 enum PrimitiveTopology
-    field point_list
-    field line_list
-    field line_strip
-    field triangle_list
-    field triangle_strip
+    field point_list = point-list
+    field line_list = line-list
+    field line_strip = line-strip
+    field triangle_list = triangle-list
+    field triangle_strip = triangle-strip
 
 enum FrontFace
-    field ccw
-    field cw
+    field ccw = ccw
+    field cw = cw
 
 enum CullMode
-    field none
-    field front
-    field back
+    field none = none
+    field front = front
+    field back = back
 
 enum BlendFactor
-    field zero
-    field one
-    field src
-    field one_minus_src
-    field src_alpha
-    field one_minus_src_alpha
-    field dst
-    field one_minus_dst
-    field dst_alpha
-    field one_minus_dst_alpha
-    field src_alpha_saturated
-    field constant
-    field one_minus_constant
-    field src1
-    field one_minus_src1
-    field src1_alpha
-    field one_minus_src1_alpha
+    field zero = zero
+    field one = one
+    field src = src
+    field one_minus_src = one-minus-src
+    field src_alpha = src-alpha
+    field one_minus_src_alpha = one-minus-src-alpha
+    field dst = dst
+    field one_minus_dst = one-minus-dst
+    field dst_alpha = dst-alpha
+    field one_minus_dst_alpha = one-minus-dst-alpha
+    field src_alpha_saturated = src-alpha-saturated
+    field constant = constant
+    field one_minus_constant = one-minus-constant
+    field src1 = src1
+    field one_minus_src1 = one-minus-src1
+    field src1_alpha = src1-alpha
+    field one_minus_src1_alpha = one-minus-src1-alpha
 
 enum BlendOperation
-    field add
-    field subtract
-    field reverse_subtract
-    field min
-    field max
+    field add = add
+    field subtract = subtract
+    field reverse_subtract = reverse-subtract
+    field min = min
+    field max = max
 
 enum StencilOperation
-    field keep
-    field zero
-    field replace
-    field invert
-    field increment_clamp
-    field decrement_clamp
-    field increment_wrap
-    field decrement_wrap
+    field keep = keep
+    field zero = zero
+    field replace = replace
+    field invert = invert
+    field increment_clamp = increment-clamp
+    field decrement_clamp = decrement-clamp
+    field increment_wrap = increment-wrap
+    field decrement_wrap = decrement-wrap
 
 enum IndexFormat
-    field uint16
-    field uint32
+    field uint16 = uint16
+    field uint32 = uint32
 
 enum VertexFormat
-    field uint8
-    field uint8x2
-    field uint8x4
-    field sint8
-    field sint8x2
-    field sint8x4
-    field unorm8
-    field unorm8x2
-    field unorm8x4
-    field snorm8
-    field snorm8x2
-    field snorm8x4
-    field uint16
-    field uint16x2
-    field uint16x4
-    field sint16
-    field sint16x2
-    field sint16x4
-    field unorm16
-    field unorm16x2
-    field unorm16x4
-    field snorm16
-    field snorm16x2
-    field snorm16x4
-    field float16
-    field float16x2
-    field float16x4
-    field float32
-    field float32x2
-    field float32x3
-    field float32x4
-    field uint32
-    field uint32x2
-    field uint32x3
-    field uint32x4
-    field sint32
-    field sint32x2
-    field sint32x3
-    field sint32x4
-    field unorm10_10_10_2
-    field unorm8x4_bgra
+    field uint8 = uint8
+    field uint8x2 = uint8x2
+    field uint8x4 = uint8x4
+    field sint8 = sint8
+    field sint8x2 = sint8x2
+    field sint8x4 = sint8x4
+    field unorm8 = unorm8
+    field unorm8x2 = unorm8x2
+    field unorm8x4 = unorm8x4
+    field snorm8 = snorm8
+    field snorm8x2 = snorm8x2
+    field snorm8x4 = snorm8x4
+    field uint16 = uint16
+    field uint16x2 = uint16x2
+    field uint16x4 = uint16x4
+    field sint16 = sint16
+    field sint16x2 = sint16x2
+    field sint16x4 = sint16x4
+    field unorm16 = unorm16
+    field unorm16x2 = unorm16x2
+    field unorm16x4 = unorm16x4
+    field snorm16 = snorm16
+    field snorm16x2 = snorm16x2
+    field snorm16x4 = snorm16x4
+    field float16 = float16
+    field float16x2 = float16x2
+    field float16x4 = float16x4
+    field float32 = float32
+    field float32x2 = float32x2
+    field float32x3 = float32x3
+    field float32x4 = float32x4
+    field uint32 = uint32
+    field uint32x2 = uint32x2
+    field uint32x3 = uint32x3
+    field uint32x4 = uint32x4
+    field sint32 = sint32
+    field sint32x2 = sint32x2
+    field sint32x3 = sint32x3
+    field sint32x4 = sint32x4
+    field unorm10_10_10_2 = unorm10-10-10-2
+    field unorm8x4_bgra = unorm8x4-bgra
 
 enum VertexStepMode
-    field vertex
-    field instance
+    field vertex = vertex
+    field instance = instance
 
 enum LoadOp
-    field load
-    field clear
+    field load = load
+    field clear = clear
 
 enum StoreOp
-    field store
-    field discard
+    field store = store
+    field discard = discard
 
 enum QueryType
-    field occlusion
-    field timestamp
+    field occlusion = occlusion
+    field timestamp = timestamp
 
 enum CanvasAlphaMode
-    field opaque
-    field premultiplied
+    field opaque = opaque
+    field premultiplied = premultiplied
 
 enum CanvasToneMappingMode
-    field standard
-    field extended
+    field standard = standard
+    field extended = extended
 
 enum DeviceLostReason
-    field unknown
-    field destroyed
+    field unknown = unknown
+    field destroyed = destroyed
 
 enum ErrorFilter
-    field validation
-    field out_of_memory
-    field internal
+    field validation = validation
+    field out_of_memory = out-of-memory
+    field internal = internal
 
 # ==== structs =====================================================================================
 # ==================================================================================================
