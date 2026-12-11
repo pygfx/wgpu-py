@@ -1,8 +1,9 @@
 # diff_base.wapi
 #
 # Defines how our wgpu-py base API differs from the web-api (the one derived from webgpu.idl).
-#
 # We mostly *remove* things that we cannot replicate on desktop. So that we get an API surface that is the intersection of what we can use on desktop and web.
+#
+# See README.md for syntax details.
 
 # ==== structs =====================================================================================
 # ==================================================================================================
