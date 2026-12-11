@@ -326,6 +326,52 @@ def test_filename_validation():
         wapi_to_structure(text, "test.wapi")
 
 
+def test_redeclare_merges():
+    # An entity can be declared in multiple pieces, which are merged.
+    text = dedent(
+        """
+        class C
+            method m of int
+                arg a of int
+
+        class C
+            method m
+                arg b of int default 3
+
+        flag F
+            field A = 1
+
+        flag F
+            field B = 2
+        """
+    )
+    structure = wapi_to_structure(text)
+    assert structure["classes"]["C"]["methods"]["m"] == {
+        "returns": {"type": "int"},
+        "args": {"a": {"type": "int"}, "b": {"type": "int", "default": "3"}},
+    }
+    assert structure["flags"]["F"]["fields"] == {"A": {"value": 1}, "B": {"value": 2}}
+
+
+def test_banner_comment_is_label():
+    # A banner-style comment is ignored (usable as a label), while an
+    # ordinary comment is a doc of the preceding element.
+    text = dedent(
+        """
+        # ---- a label
+        flag F
+            field A = 1
+            # a doc
+        # ---- another label
+        enum E
+            field X = x
+        """
+    )
+    structure = wapi_to_structure(text)
+    assert structure["flags"]["F"] == {"fields": {"A": {"value": 1, "doc": "a doc"}}}
+    assert "doc" not in structure["enums"]["E"]
+
+
 def test_parse_errors():
     text = "method foo of int"
     with raises(RuntimeError, match="outside of a class"):

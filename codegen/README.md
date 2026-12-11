@@ -33,7 +33,7 @@ Python is not JavaScript:
 
 * Where in JS the input args are provided via a dict, we use kwargs directly. Nevertheless, some input args have subdicts (and sub-sub-dicts)
 * For methods that are async in JavaScript (i.e return a `Promise`), we provide both an asynchronous and synchronous variant, indicated by an `_async` and `_sync` suffix.
-* More specific changes are defined in `definitions/diff_base.toml`.
+* More specific changes are defined in `definitions/diff_base.wapi`.
 
 ### Updating the IDL
 
@@ -98,11 +98,12 @@ Afterwards:
 
 ### Introduction
 
-The API is defines in a structured data format in JSON/TOML. This means the API
+The API is defined in a structured data format (a "json-able" dict). This means the API
 (and differences to it) can be stored and manipulated easily and explicitly.
 
-The `webgpu.idl` is converted to `webgpu.toml`, which is diffed with `diff_base.toml` to produce `wgpu_api.toml`.
-The latter has documentation for every object in the API, which is defined in `diff_docs.toml`.
+The `webgpu.idl` is converted to `webgpu.wapi`, which is combined with `diff_base.wapi`
+and `diff_docs.wapi` to produce `wgpu_api.wapi`. The latter has documentation for every
+object in the API, which is defined in `diff_docs.wapi`.
 
 Each backend can also have its own diff. It should be used sparingly and differences are marked explicitly
 via a `_ext` suffix.
@@ -123,9 +124,9 @@ There is a CLI for ease of use, and to run the whole codegen pipeline with a sin
 ### The steps that this code offers
 
 * download_idl: download the latest webgpu.idl, this is only done manually from time to time.
-* extract_idl: parse the 'webgpu.idl' to produce 'webgpu.toml'.
+* extract_idl: parse the 'webgpu.idl' to produce 'webgpu.wapi'.
 * format_defs: formats the static definitions.
-* merge_defs: combines multiple definitions files into 'wgpu_api.toml'.
+* merge_defs: combines multiple definition files into 'wgpu_api.wapi' (and `.json`).
 * patch_api: produce the classes and functions in '_classes.py'.
 * patch_backend_xx: produce the API for a specific backend.
 * write_api: produce API for flags, enums and structs.
@@ -139,10 +140,12 @@ This allows generating an API definition that is precise and sort of human reada
 we can easily combine multiple structures, e.g. diff definitions, backend-specific additions,
 and docs from multiple sources.
 
-In practice we use TOML because writing *differences* to the API (additions, removals, changes)
-and multiline docstrings is much friendlier in TOML.
+In practice the definition files use the *wapi* format: a simple keyword-driven text
+format, because writing *differences* to the API (additions, removals, changes)
+and multiline docstrings is much friendlier that way. The first line of each file
+mentions its filename, followed by a comment block with a description and notes.
 
-The structure (as JSON) look like this:
+The structure (as JSON) looks like this:
 
 ```json
 {
@@ -197,7 +200,6 @@ The structure (as JSON) look like this:
         "some_method": {
           "doc": "",
           "returns": {
-            "doc": "",
             "type": "None"
           },
           "args": {
@@ -214,37 +216,30 @@ The structure (as JSON) look like this:
 }
 ```
 
-Differences can be defined (in TOML) using for example:
+Differences can be defined (in wapi) using for example:
 
-```toml
+```wapi
 
-# Removing an enum
-[structs.SomeEnum]
-diff = 'REMOVE'
+# ---- Removing a struct
+remove struct SomeStruct
 
-# Adding an enum field
-[flags.SomeEnum.fields.new_field_ext]
-doc = ''
-value = 'new-field'
+# ---- Adding a flag field (backend additions get an _ext suffix)
+flag SomeFlag
+    field NEW_FIELD_EXT = 64
 
-# Removing a property
-[classes.GPUSomeClass.properties.some_prop]
-diff = 'REMOVE'
+# ---- Removing a property
+class GPUSomeClass
+    remove property some_prop
 
-# Adding a method
-[classes.GPUSomeClass.methods.some_method]
-doc = '''
-bla bla
-'''
-returns.type = 'str'
+# ---- Adding a method
+class GPUSomeClass
+    method some_method of str
+        # bla bla
 
-args.arg1.doc = ''
-args.arg1.type = 'int'
-args1.arg1.default = '1'
+        arg arg1 of int default 1
 
-# Adding an argument to an existing method
-[classes.GPUSomeClass.methods.some_method.args.new_arg_ext]
-doc = ''
-type = 'bool'
-default = 'False'
+# ---- Adding an argument to an existing method
+class GPUSomeClass
+    method some_method
+        arg new_arg_ext of bool default False
 ```

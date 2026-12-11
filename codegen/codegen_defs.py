@@ -1,7 +1,7 @@
 import json
 import re
 
-from codegen_utils import read_file, write_file
+from codegen_utils import dict_deep_merge, read_file, write_file
 
 
 def read_definition_file(fname: str) -> dict:
@@ -388,9 +388,12 @@ def wapi_to_structure(text: str, fname=None) -> dict:
     "= <value>" tail for flag and enum field values, and the
     "remove" keyword to mark an element as removed. Docs are comments:
     a trailing comment on the element line, and/or comment lines below it
-    (classes and methods always get the latter). A doc on the return value is
-    not supported; it belongs in the method doc. Types, defaults and bases
-    are all optional - an element can e.g. be a doc-only override.
+    (classes and methods always get the latter). Banner comments (e.g.
+    "# ---- like this ----") are ignored - usable as labels. A doc on the
+    return value is not supported; it belongs in the method doc. Types,
+    defaults and bases are all optional - an element can e.g. be a
+    doc-only override. An entity may be declared in multiple pieces, which
+    are merged (for scalars, the last declaration wins).
     """
 
     structure = {"meta": {}}
@@ -418,7 +421,7 @@ def wapi_to_structure(text: str, fname=None) -> dict:
             content = line[1:]
             if content.startswith(" "):
                 content = content[1:]
-            if re.match(r"^[-=]{2}", content):  # a banner
+            if re.match(r"^[-=]{2}", content):  # a banner (usable as a label)
                 continue
             elif last is None:  # still in the meta block at the top
                 if not filename_seen:
@@ -481,7 +484,10 @@ def wapi_to_structure(text: str, fname=None) -> dict:
                 raise RuntimeError(
                     f"Nothing expected after {keyword} {name}, got {tail!r}"
                 )
-            structure.setdefault(section, {})[name] = entity
+            section_dict = structure.setdefault(section, {})
+            if name in section_dict:  # allow declaring an entity in multiple pieces
+                entity = dict_deep_merge(section_dict[name], entity)
+            section_dict[name] = entity
             cls = entity if (keyword == "class" and not delete) else None
             field_parent = entity if (keyword != "class" and not delete) else None
             field_kind = None if keyword == "class" else keyword
@@ -506,7 +512,10 @@ def wapi_to_structure(text: str, fname=None) -> dict:
                 else:
                     entity["type"] = tail.strip()
             sub_key = "methods" if keyword == "method" else "properties"
-            cls.setdefault(sub_key, {})[name] = entity
+            sub_dict = cls.setdefault(sub_key, {})
+            if name in sub_dict:  # allow declaring an entity in multiple pieces
+                entity = dict_deep_merge(sub_dict[name], entity)
+            sub_dict[name] = entity
             method = entity if (keyword == "method" and not delete) else None
             last = entity
 
@@ -543,7 +552,10 @@ def wapi_to_structure(text: str, fname=None) -> dict:
                         entity["type"] = the_type
                     if default is not None:
                         entity["default"] = default
-            field_parent.setdefault("fields", {})[name] = entity
+            fields_dict = field_parent.setdefault("fields", {})
+            if name in fields_dict:  # allow declaring an entity in multiple pieces
+                entity = dict_deep_merge(fields_dict[name], entity)
+            fields_dict[name] = entity
             last = entity
 
         elif keyword == "arg":
@@ -562,7 +574,10 @@ def wapi_to_structure(text: str, fname=None) -> dict:
                     entity["type"] = the_type
                 if default is not None:
                     entity["default"] = default
-            method.setdefault("args", {})[name] = entity
+            args_dict = method.setdefault("args", {})
+            if name in args_dict:  # allow declaring an entity in multiple pieces
+                entity = dict_deep_merge(args_dict[name], entity)
+            args_dict[name] = entity
             last = entity
 
         else:
