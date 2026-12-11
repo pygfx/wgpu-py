@@ -8,17 +8,17 @@ from codegen_utils import (
     read_file,
     write_file,
 )
-from codegen_defs import read_definition_file
+from codegen_defs import enum_name_to_value, read_definition_file
 
 
 def write_api():
     """Write the Python code for the flags, enums, and structs."""
 
-    api = read_definition_file("wgpu_api.toml")
+    api = read_definition_file("wgpu_api.wapi")
 
     # Flags, enums, and structs (and their fields) defined in specific backends are added to the global set of flags/enums/structs,
     # but they'll each have a '_ext' suffix
-    for fname in ["diff_backend_pyodide.toml", "diff_backend_wgpu_native.toml"]:
+    for fname in ["diff_backend_pyodide.wapi", "diff_backend_wgpu_native.wapi"]:
         extra_api = read_definition_file(fname)
         api = dict_deep_merge(api, extra_api)
 
@@ -103,13 +103,15 @@ def write_enums(enums_dict):
 
     # The enum definitions
     for name, enum_dict in enums_dict.items():
-        quoted_values = [f'"{f["value"]}"' for f in enum_dict["fields"].values()]
+        quoted_values = [
+            f'"{enum_name_to_value(field_name)}"' for field_name in enum_dict["fields"]
+        ]
         pylines.append(f"{name}Enum = Literal[{', '.join(quoted_values)}] | str\n\n")
         pylines.append(f"class {name}(Enum):\n")
         # pylines.append(f'    """{indent_code(enum_dict["doc"])}"""')
-        for field_name, field_dict in enum_dict["fields"].items():
+        for field_name in enum_dict["fields"]:
             pylines.append(
-                f'    {field_name} = "{field_dict["value"]}"'
+                f'    {field_name} = "{enum_name_to_value(field_name)}"'
             )  # " #: {field_dict["doc"]}'')
         pylines.append("\n")
 

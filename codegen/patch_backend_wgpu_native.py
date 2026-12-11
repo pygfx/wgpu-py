@@ -26,6 +26,7 @@ from codegen_utils import (
     format_code,
     _write_file,
 )
+from codegen_defs import enum_name_to_value
 from codegen_defs import read_definition_file
 
 
@@ -33,8 +34,8 @@ def patch_backend_wgpu_native():
     """Patch the api for the wgpu_native backend in backends/wgpu_native/_api.py."""
 
     # Get API dict
-    api_base = read_definition_file("wgpu_api.toml")
-    diff_wgpu_native = read_definition_file("diff_backend_wgpu_native.toml")
+    api_base = read_definition_file("wgpu_api.wapi")
+    diff_wgpu_native = read_definition_file("diff_backend_wgpu_native.wapi")
     api = dict_deep_merge(api_base, diff_wgpu_native)
     print(f"Found {len(api['classes'])} classes in the wgpu_native backend API")
 
@@ -144,8 +145,8 @@ def write_enum_mappings(enums_dict: dict, hp: HParser):
                 if key in hp_enum and val != hp_enum.get(key):
                     print(f"Enum field {name}.{key} overridden by wgpu.h")
                     hp_enum[key] = val
-        for e in enum_dict["fields"].values():
-            ikey = e["value"]
+        for field_name in enum_dict["fields"]:
+            ikey = enum_name_to_value(field_name)
             hkey = ikey.lower().replace("-", "")
             hkey = name_map.get(f"{name}.{hkey}") or hkey
             if hkey in hp_enum:
@@ -217,10 +218,8 @@ def write_enum_mappings(enums_dict: dict, hp: HParser):
         webgpu_names = {}
         if name in enums_dict:
             enum_fields = enums_dict[name]["fields"]
-            webgpu_names = {
-                val["value"].replace("-", ""): val["value"]
-                for val in enum_fields.values()
-            }
+            values = [enum_name_to_value(field_name) for field_name in enum_fields]
+            webgpu_names = {v.replace("-", ""): v for v in values}
             if "unknown" in webgpu_names:
                 webgpu_names["undefined"] = "unknown"
         pylines.append(f'    "{name}":' + " {")

@@ -1,0 +1,1270 @@
+# Python-flavored WebGPU API, generated from 'webgpu.idl'.
+#
+# All types are converted to the Python equivalents, all names are made Pythonic snake_case, methods that accept a single descriptor arg are *not* yet resolved to accept the descriptor args directly.
+
+# ==== flags =======================================================================================
+# ==================================================================================================
+
+flag BufferUsage
+    field MAP_READ = 1
+    field MAP_WRITE = 2
+    field COPY_SRC = 4
+    field COPY_DST = 8
+    field INDEX = 16
+    field VERTEX = 32
+    field UNIFORM = 64
+    field STORAGE = 128
+    field INDIRECT = 256
+    field QUERY_RESOLVE = 512
+
+flag MapMode
+    field READ = 1
+    field WRITE = 2
+
+flag TextureUsage
+    field COPY_SRC = 1
+    field COPY_DST = 2
+    field TEXTURE_BINDING = 4
+    field STORAGE_BINDING = 8
+    field RENDER_ATTACHMENT = 16
+    field TRANSIENT_ATTACHMENT = 32
+
+flag ShaderStage
+    field VERTEX = 1
+    field FRAGMENT = 2
+    field COMPUTE = 4
+
+flag ColorWrite
+    field RED = 1
+    field GREEN = 2
+    field BLUE = 4
+    field ALPHA = 8
+    field ALL = 15
+
+# ==== enums =======================================================================================
+# ==================================================================================================
+
+enum PowerPreference
+    field low_power
+    field high_performance
+
+enum FeatureName
+    field core_features_and_limits
+    field depth_clip_control
+    field depth32float_stencil8
+    field texture_compression_bc
+    field texture_compression_bc_sliced_d3
+    field texture_compression_etc2
+    field texture_compression_astc
+    field texture_compression_astc_sliced_d3
+    field timestamp_query
+    field indirect_first_instance
+    field shader_f16
+    field rg11b10ufloat_renderable
+    field bgra8unorm_storage
+    field float32_filterable
+    field float32_blendable
+    field clip_distances
+    field dual_source_blending
+    field subgroups
+    field texture_formats_tier1
+    field texture_formats_tier2
+    field primitive_index
+    field texture_component_swizzle
+
+enum BufferMapState
+    field unmapped
+    field pending
+    field mapped
+
+enum TextureDimension
+    field d1
+    field d2
+    field d3
+
+enum TextureViewDimension
+    field d1
+    field d2
+    field d2_array
+    field cube
+    field cube_array
+    field d3
+
+enum TextureAspect
+    field all
+    field stencil_only
+    field depth_only
+
+enum TextureFormat
+    field r8unorm
+    field r8snorm
+    field r8uint
+    field r8sint
+    field r16unorm
+    field r16snorm
+    field r16uint
+    field r16sint
+    field r16float
+    field rg8unorm
+    field rg8snorm
+    field rg8uint
+    field rg8sint
+    field r32uint
+    field r32sint
+    field r32float
+    field rg16unorm
+    field rg16snorm
+    field rg16uint
+    field rg16sint
+    field rg16float
+    field rgba8unorm
+    field rgba8unorm_srgb
+    field rgba8snorm
+    field rgba8uint
+    field rgba8sint
+    field bgra8unorm
+    field bgra8unorm_srgb
+    field rgb9e5ufloat
+    field rgb10a2uint
+    field rgb10a2unorm
+    field rg11b10ufloat
+    field rg32uint
+    field rg32sint
+    field rg32float
+    field rgba16unorm
+    field rgba16snorm
+    field rgba16uint
+    field rgba16sint
+    field rgba16float
+    field rgba32uint
+    field rgba32sint
+    field rgba32float
+    field stencil8
+    field depth16unorm
+    field depth24plus
+    field depth24plus_stencil8
+    field depth32float
+    field depth32float_stencil8
+    field bc1_rgba_unorm
+    field bc1_rgba_unorm_srgb
+    field bc2_rgba_unorm
+    field bc2_rgba_unorm_srgb
+    field bc3_rgba_unorm
+    field bc3_rgba_unorm_srgb
+    field bc4_r_unorm
+    field bc4_r_snorm
+    field bc5_rg_unorm
+    field bc5_rg_snorm
+    field bc6h_rgb_ufloat
+    field bc6h_rgb_float
+    field bc7_rgba_unorm
+    field bc7_rgba_unorm_srgb
+    field etc2_rgb8unorm
+    field etc2_rgb8unorm_srgb
+    field etc2_rgb8a1unorm
+    field etc2_rgb8a1unorm_srgb
+    field etc2_rgba8unorm
+    field etc2_rgba8unorm_srgb
+    field eac_r11unorm
+    field eac_r11snorm
+    field eac_rg11unorm
+    field eac_rg11snorm
+    field astc_4x4_unorm
+    field astc_4x4_unorm_srgb
+    field astc_5x4_unorm
+    field astc_5x4_unorm_srgb
+    field astc_5x5_unorm
+    field astc_5x5_unorm_srgb
+    field astc_6x5_unorm
+    field astc_6x5_unorm_srgb
+    field astc_6x6_unorm
+    field astc_6x6_unorm_srgb
+    field astc_8x5_unorm
+    field astc_8x5_unorm_srgb
+    field astc_8x6_unorm
+    field astc_8x6_unorm_srgb
+    field astc_8x8_unorm
+    field astc_8x8_unorm_srgb
+    field astc_10x5_unorm
+    field astc_10x5_unorm_srgb
+    field astc_10x6_unorm
+    field astc_10x6_unorm_srgb
+    field astc_10x8_unorm
+    field astc_10x8_unorm_srgb
+    field astc_10x10_unorm
+    field astc_10x10_unorm_srgb
+    field astc_12x10_unorm
+    field astc_12x10_unorm_srgb
+    field astc_12x12_unorm
+    field astc_12x12_unorm_srgb
+
+enum AddressMode
+    field clamp_to_edge
+    field repeat
+    field mirror_repeat
+
+enum FilterMode
+    field nearest
+    field linear
+
+enum MipmapFilterMode
+    field nearest
+    field linear
+
+enum CompareFunction
+    field never
+    field less
+    field equal
+    field less_equal
+    field greater
+    field not_equal
+    field greater_equal
+    field always
+
+enum BufferBindingType
+    field uniform
+    field storage
+    field read_only_storage
+
+enum SamplerBindingType
+    field filtering
+    field non_filtering
+    field comparison
+
+enum TextureSampleType
+    field float
+    field unfilterable_float
+    field depth
+    field sint
+    field uint
+
+enum StorageTextureAccess
+    field write_only
+    field read_only
+    field read_write
+
+enum CompilationMessageType
+    field error
+    field warning
+    field info
+
+enum PipelineErrorReason
+    field validation
+    field internal
+
+enum AutoLayoutMode
+    field auto
+
+enum PrimitiveTopology
+    field point_list
+    field line_list
+    field line_strip
+    field triangle_list
+    field triangle_strip
+
+enum FrontFace
+    field ccw
+    field cw
+
+enum CullMode
+    field none
+    field front
+    field back
+
+enum BlendFactor
+    field zero
+    field one
+    field src
+    field one_minus_src
+    field src_alpha
+    field one_minus_src_alpha
+    field dst
+    field one_minus_dst
+    field dst_alpha
+    field one_minus_dst_alpha
+    field src_alpha_saturated
+    field constant
+    field one_minus_constant
+    field src1
+    field one_minus_src1
+    field src1_alpha
+    field one_minus_src1_alpha
+
+enum BlendOperation
+    field add
+    field subtract
+    field reverse_subtract
+    field min
+    field max
+
+enum StencilOperation
+    field keep
+    field zero
+    field replace
+    field invert
+    field increment_clamp
+    field decrement_clamp
+    field increment_wrap
+    field decrement_wrap
+
+enum IndexFormat
+    field uint16
+    field uint32
+
+enum VertexFormat
+    field uint8
+    field uint8x2
+    field uint8x4
+    field sint8
+    field sint8x2
+    field sint8x4
+    field unorm8
+    field unorm8x2
+    field unorm8x4
+    field snorm8
+    field snorm8x2
+    field snorm8x4
+    field uint16
+    field uint16x2
+    field uint16x4
+    field sint16
+    field sint16x2
+    field sint16x4
+    field unorm16
+    field unorm16x2
+    field unorm16x4
+    field snorm16
+    field snorm16x2
+    field snorm16x4
+    field float16
+    field float16x2
+    field float16x4
+    field float32
+    field float32x2
+    field float32x3
+    field float32x4
+    field uint32
+    field uint32x2
+    field uint32x3
+    field uint32x4
+    field sint32
+    field sint32x2
+    field sint32x3
+    field sint32x4
+    field unorm10_10_10_2
+    field unorm8x4_bgra
+
+enum VertexStepMode
+    field vertex
+    field instance
+
+enum LoadOp
+    field load
+    field clear
+
+enum StoreOp
+    field store
+    field discard
+
+enum QueryType
+    field occlusion
+    field timestamp
+
+enum CanvasAlphaMode
+    field opaque
+    field premultiplied
+
+enum CanvasToneMappingMode
+    field standard
+    field extended
+
+enum DeviceLostReason
+    field unknown
+    field destroyed
+
+enum ErrorFilter
+    field validation
+    field out_of_memory
+    field internal
+
+# ==== structs =====================================================================================
+# ==================================================================================================
+
+struct RequestAdapterOptions
+    field feature_level of str default "core"
+    field power_preference of enums.PowerPreferenceEnum | None default None
+    field force_fallback_adapter of bool default False
+    field xr_compatible of bool default False
+
+struct DeviceDescriptor
+    field label of str default ""
+    field required_features of Sequence[enums.FeatureNameEnum] default ()
+    field required_limits of dict[str, int | None] | None default None
+    field default_queue of structs.QueueDescriptorStruct | None default None
+
+struct BufferDescriptor
+    field label of str default ""
+    field size of int nodefault
+    field usage of flags.BufferUsageFlags nodefault
+    field mapped_at_creation of bool default False
+
+struct TextureDescriptor
+    field label of str default ""
+    field size of tuple[int, int, int] | structs.Extent3DStruct nodefault
+    field mip_level_count of int default 1
+    field sample_count of int default 1
+    field dimension of enums.TextureDimensionEnum default "2d"
+    field format of enums.TextureFormatEnum nodefault
+    field usage of flags.TextureUsageFlags nodefault
+    field view_formats of Sequence[enums.TextureFormatEnum] default ()
+    field texture_binding_view_dimension of enums.TextureViewDimensionEnum | None default None
+
+struct TextureViewDescriptor
+    field label of str default ""
+    field format of enums.TextureFormatEnum | None default None
+    field dimension of enums.TextureViewDimensionEnum | None default None
+    field usage of flags.TextureUsageFlags default 0
+    field aspect of enums.TextureAspectEnum default "all"
+    field base_mip_level of int default 0
+    field mip_level_count of int | None default None
+    field base_array_layer of int default 0
+    field array_layer_count of int | None default None
+    field swizzle of str default "rgba"
+
+struct ExternalTextureDescriptor
+    field label of str default ""
+    field source of ArrayLike | object nodefault
+    field color_space of str default "srgb"
+
+struct SamplerDescriptor
+    field label of str default ""
+    field address_mode_u of enums.AddressModeEnum default "clamp-to-edge"
+    field address_mode_v of enums.AddressModeEnum default "clamp-to-edge"
+    field address_mode_w of enums.AddressModeEnum default "clamp-to-edge"
+    field mag_filter of enums.FilterModeEnum default "nearest"
+    field min_filter of enums.FilterModeEnum default "nearest"
+    field mipmap_filter of enums.MipmapFilterModeEnum default "nearest"
+    field lod_min_clamp of float default 0
+    field lod_max_clamp of float default 32
+    field compare of enums.CompareFunctionEnum | None default None
+    field max_anisotropy of int default 1
+
+struct BindGroupLayoutDescriptor
+    field label of str default ""
+    field entries of Sequence[structs.BindGroupLayoutEntryStruct] nodefault
+
+struct BindGroupLayoutEntry
+    field binding of int nodefault
+    field visibility of flags.ShaderStageFlags nodefault
+    field buffer of structs.BufferBindingLayoutStruct | None default None
+    field sampler of structs.SamplerBindingLayoutStruct | None default None
+    field texture of structs.TextureBindingLayoutStruct | None default None
+    field storage_texture of structs.StorageTextureBindingLayoutStruct | None default None
+    field external_texture of structs.ExternalTextureBindingLayoutStruct | None default None
+
+struct BufferBindingLayout
+    field type of enums.BufferBindingTypeEnum default "uniform"
+    field has_dynamic_offset of bool default False
+    field min_binding_size of int default 0
+
+struct SamplerBindingLayout
+    field type of enums.SamplerBindingTypeEnum default "filtering"
+
+struct TextureBindingLayout
+    field sample_type of enums.TextureSampleTypeEnum default "float"
+    field view_dimension of enums.TextureViewDimensionEnum default "2d"
+    field multisampled of bool default False
+
+struct StorageTextureBindingLayout
+    field access of enums.StorageTextureAccessEnum default "write-only"
+    field format of enums.TextureFormatEnum nodefault
+    field view_dimension of enums.TextureViewDimensionEnum default "2d"
+
+struct ExternalTextureBindingLayout
+
+struct BindGroupDescriptor
+    field label of str default ""
+    field layout of GPUBindGroupLayout nodefault
+    field entries of Sequence[structs.BindGroupEntryStruct] nodefault
+
+struct BindGroupEntry
+    field binding of int nodefault
+    field resource of GPUBuffer | GPUSampler | GPUTexture | GPUTextureView | object | structs.BufferBindingStruct nodefault
+
+struct BufferBinding
+    field buffer of GPUBuffer nodefault
+    field offset of int default 0
+    field size of int | None default None
+
+struct PipelineLayoutDescriptor
+    field label of str default ""
+    field bind_group_layouts of Sequence[GPUBindGroupLayout] nodefault
+    field immediate_size of int default 0
+
+struct ShaderModuleDescriptor
+    field label of str default ""
+    field code of str nodefault
+    field compilation_hints of Sequence[structs.ShaderModuleCompilationHintStruct] default ()
+
+struct ShaderModuleCompilationHint
+    field entry_point of str nodefault
+    field layout of GPUPipelineLayout | enums.AutoLayoutModeEnum | None default None
+
+struct PipelineErrorInit
+    field reason of enums.PipelineErrorReasonEnum nodefault
+
+struct ProgrammableStage
+    field module of GPUShaderModule nodefault
+    field entry_point of str | None default None
+    field constants of dict[str, float] | None default None
+
+struct ComputePipelineDescriptor
+    field label of str default ""
+    field layout of GPUPipelineLayout | enums.AutoLayoutModeEnum nodefault
+    field compute of structs.ProgrammableStageStruct nodefault
+
+struct RenderPipelineDescriptor
+    field label of str default ""
+    field layout of GPUPipelineLayout | enums.AutoLayoutModeEnum nodefault
+    field vertex of structs.VertexStateStruct nodefault
+    field primitive of structs.PrimitiveStateStruct | None default None
+    field depth_stencil of structs.DepthStencilStateStruct | None default None
+    field multisample of structs.MultisampleStateStruct | None default None
+    field fragment of structs.FragmentStateStruct | None default None
+
+struct PrimitiveState
+    field topology of enums.PrimitiveTopologyEnum default "triangle-list"
+    field strip_index_format of enums.IndexFormatEnum | None default None
+    field front_face of enums.FrontFaceEnum default "ccw"
+    field cull_mode of enums.CullModeEnum default "none"
+    field unclipped_depth of bool default False
+
+struct MultisampleState
+    field count of int default 1
+    field mask of int default 0xFFFFFFFF
+    field alpha_to_coverage_enabled of bool default False
+
+struct FragmentState
+    field module of GPUShaderModule nodefault
+    field entry_point of str | None default None
+    field constants of dict[str, float] | None default None
+    field targets of Sequence[structs.ColorTargetStateStruct] nodefault
+
+struct ColorTargetState
+    field format of enums.TextureFormatEnum nodefault
+    field blend of structs.BlendStateStruct | None default None
+    field write_mask of flags.ColorWriteFlags default 0xF
+
+struct BlendState
+    field color of structs.BlendComponentStruct nodefault
+    field alpha of structs.BlendComponentStruct nodefault
+
+struct BlendComponent
+    field operation of enums.BlendOperationEnum default "add"
+    field src_factor of enums.BlendFactorEnum default "one"
+    field dst_factor of enums.BlendFactorEnum default "zero"
+
+struct DepthStencilState
+    field format of enums.TextureFormatEnum nodefault
+    field depth_write_enabled of bool | None default None
+    field depth_compare of enums.CompareFunctionEnum | None default None
+    field stencil_front of structs.StencilFaceStateStruct | None default None
+    field stencil_back of structs.StencilFaceStateStruct | None default None
+    field stencil_read_mask of int default 0xFFFFFFFF
+    field stencil_write_mask of int default 0xFFFFFFFF
+    field depth_bias of int default 0
+    field depth_bias_slope_scale of float default 0
+    field depth_bias_clamp of float default 0
+
+struct StencilFaceState
+    field compare of enums.CompareFunctionEnum default "always"
+    field fail_op of enums.StencilOperationEnum default "keep"
+    field depth_fail_op of enums.StencilOperationEnum default "keep"
+    field pass_op of enums.StencilOperationEnum default "keep"
+
+struct VertexState
+    field module of GPUShaderModule nodefault
+    field entry_point of str | None default None
+    field constants of dict[str, float] | None default None
+    field buffers of Sequence[structs.VertexBufferLayoutStruct] default ()
+
+struct VertexBufferLayout
+    field array_stride of int nodefault
+    field step_mode of enums.VertexStepModeEnum default "vertex"
+    field attributes of Sequence[structs.VertexAttributeStruct] nodefault
+
+struct VertexAttribute
+    field format of enums.VertexFormatEnum nodefault
+    field offset of int nodefault
+    field shader_location of int nodefault
+
+struct TexelCopyBufferLayout
+    field offset of int default 0
+    field bytes_per_row of int | None default None
+    field rows_per_image of int | None default None
+
+struct TexelCopyBufferInfo
+    field offset of int default 0
+    field bytes_per_row of int | None default None
+    field rows_per_image of int | None default None
+    field buffer of GPUBuffer nodefault
+
+struct TexelCopyTextureInfo
+    field texture of GPUTexture nodefault
+    field mip_level of int default 0
+    field origin of tuple[int, int, int] | structs.Origin3DStruct | None default None
+    field aspect of enums.TextureAspectEnum default "all"
+
+struct CopyExternalImageDestInfo
+    field texture of GPUTexture nodefault
+    field mip_level of int default 0
+    field origin of tuple[int, int, int] | structs.Origin3DStruct | None default None
+    field aspect of enums.TextureAspectEnum default "all"
+    field color_space of str default "srgb"
+    field premultiplied_alpha of bool default False
+
+struct CopyExternalImageSourceInfo
+    field source of ArrayLike | CanvasLike | object nodefault
+    field origin of tuple[int, int] | structs.Origin2DStruct | None default None
+    field flip_y of bool default False
+
+struct CommandBufferDescriptor
+    field label of str default ""
+
+struct CommandEncoderDescriptor
+    field label of str default ""
+
+struct ComputePassTimestampWrites
+    field query_set of GPUQuerySet nodefault
+    field beginning_of_pass_write_index of int | None default None
+    field end_of_pass_write_index of int | None default None
+
+struct ComputePassDescriptor
+    field label of str default ""
+    field timestamp_writes of structs.ComputePassTimestampWritesStruct | None default None
+
+struct RenderPassTimestampWrites
+    field query_set of GPUQuerySet nodefault
+    field beginning_of_pass_write_index of int | None default None
+    field end_of_pass_write_index of int | None default None
+
+struct RenderPassDescriptor
+    field label of str default ""
+    field color_attachments of Sequence[structs.RenderPassColorAttachmentStruct] nodefault
+    field depth_stencil_attachment of structs.RenderPassDepthStencilAttachmentStruct | None default None
+    field occlusion_query_set of GPUQuerySet | None default None
+    field timestamp_writes of structs.RenderPassTimestampWritesStruct | None default None
+    field max_draw_count of int default 50000000
+
+struct RenderPassColorAttachment
+    field view of GPUTexture | GPUTextureView nodefault
+    field depth_slice of int | None default None
+    field resolve_target of GPUTexture | GPUTextureView | None default None
+    field clear_value of tuple[float, float, float, float] | structs.ColorStruct | None default None
+    field load_op of enums.LoadOpEnum nodefault
+    field store_op of enums.StoreOpEnum nodefault
+
+struct RenderPassDepthStencilAttachment
+    field view of GPUTexture | GPUTextureView nodefault
+    field depth_clear_value of float | None default None
+    field depth_load_op of enums.LoadOpEnum | None default None
+    field depth_store_op of enums.StoreOpEnum | None default None
+    field depth_read_only of bool default False
+    field stencil_clear_value of int default 0
+    field stencil_load_op of enums.LoadOpEnum | None default None
+    field stencil_store_op of enums.StoreOpEnum | None default None
+    field stencil_read_only of bool default False
+
+struct RenderPassLayout
+    field label of str default ""
+    field color_formats of Sequence[enums.TextureFormatEnum] nodefault
+    field depth_stencil_format of enums.TextureFormatEnum | None default None
+    field sample_count of int default 1
+
+struct RenderBundleDescriptor
+    field label of str default ""
+
+struct RenderBundleEncoderDescriptor
+    field label of str default ""
+    field color_formats of Sequence[enums.TextureFormatEnum] nodefault
+    field depth_stencil_format of enums.TextureFormatEnum | None default None
+    field sample_count of int default 1
+    field depth_read_only of bool default False
+    field stencil_read_only of bool default False
+
+struct QueueDescriptor
+    field label of str default ""
+
+struct QuerySetDescriptor
+    field label of str default ""
+    field type of enums.QueryTypeEnum nodefault
+    field count of int nodefault
+
+struct CanvasToneMapping
+    field mode of enums.CanvasToneMappingModeEnum default "standard"
+
+struct CanvasConfiguration
+    field device of GPUDevice nodefault
+    field format of enums.TextureFormatEnum nodefault
+    field usage of flags.TextureUsageFlags default 0x10
+    field view_formats of Sequence[enums.TextureFormatEnum] default ()
+    field color_space of str default "srgb"
+    field tone_mapping of structs.CanvasToneMappingStruct | None default None
+    field alpha_mode of enums.CanvasAlphaModeEnum default "opaque"
+
+struct UncapturedErrorEventInit
+    field error of GPUError nodefault
+
+struct Color
+    field r of float nodefault
+    field g of float nodefault
+    field b of float nodefault
+    field a of float nodefault
+
+struct Origin2D
+    field x of int default 0
+    field y of int default 0
+
+struct Origin3D
+    field x of int default 0
+    field y of int default 0
+    field z of int default 0
+
+struct Extent3D
+    field width of int nodefault
+    field height of int default 1
+    field depth_or_array_layers of int default 1
+
+# ==== classes =====================================================================================
+# ==================================================================================================
+
+class GPUObjectBase
+
+    property label of str
+
+class GPUSupportedLimits
+
+    property max_texture_dimension_1d of int
+
+    property max_texture_dimension_2d of int
+
+    property max_texture_dimension_3d of int
+
+    property max_texture_array_layers of int
+
+    property max_bind_groups of int
+
+    property max_bind_groups_plus_vertex_buffers of int
+
+    property max_immediate_size of int
+
+    property max_bindings_per_bind_group of int
+
+    property max_dynamic_uniform_buffers_per_pipeline_layout of int
+
+    property max_dynamic_storage_buffers_per_pipeline_layout of int
+
+    property max_sampled_textures_per_shader_stage of int
+
+    property max_samplers_per_shader_stage of int
+
+    property max_storage_buffers_per_shader_stage of int
+
+    property max_storage_buffers_in_vertex_stage of int
+
+    property max_storage_buffers_in_fragment_stage of int
+
+    property max_storage_textures_per_shader_stage of int
+
+    property max_storage_textures_in_vertex_stage of int
+
+    property max_storage_textures_in_fragment_stage of int
+
+    property max_uniform_buffers_per_shader_stage of int
+
+    property max_uniform_buffer_binding_size of int
+
+    property max_storage_buffer_binding_size of int
+
+    property min_uniform_buffer_offset_alignment of int
+
+    property min_storage_buffer_offset_alignment of int
+
+    property max_vertex_buffers of int
+
+    property max_buffer_size of int
+
+    property max_vertex_attributes of int
+
+    property max_vertex_buffer_array_stride of int
+
+    property max_inter_stage_shader_variables of int
+
+    property max_color_attachments of int
+
+    property max_color_attachment_bytes_per_sample of int
+
+    property max_compute_workgroup_storage_size of int
+
+    property max_compute_invocations_per_workgroup of int
+
+    property max_compute_workgroup_size_x of int
+
+    property max_compute_workgroup_size_y of int
+
+    property max_compute_workgroup_size_z of int
+
+    property max_compute_workgroups_per_dimension of int
+
+class GPUSupportedFeatures
+
+class WGSLLanguageFeatures
+
+class GPUAdapterInfo
+
+    property vendor of str
+
+    property architecture of str
+
+    property device of str
+
+    property description of str
+
+    property subgroup_min_size of int
+
+    property subgroup_max_size of int
+
+    property is_fallback_adapter of bool
+
+class NavigatorGPU
+
+    property gpu of GPU
+
+class GPU
+
+    property wgsl_language_features of set
+
+    method request_adapter of GPUPromise[GPUAdapter]
+        arg options of structs.RequestAdapterOptionsStruct | None default None
+
+    method get_preferred_canvas_format of enums.TextureFormatEnum
+
+class GPUAdapter
+
+    property features of set
+
+    property limits of dict
+
+    property info of GPUAdapterInfo
+
+    method request_device of GPUPromise[GPUDevice]
+        arg descriptor of structs.DeviceDescriptorStruct | None default None
+
+class GPUDevice(GPUObjectBase)
+
+    property features of set
+
+    property limits of dict
+
+    property adapter_info of GPUAdapterInfo
+
+    property queue of GPUQueue
+
+    property lost of GPUPromise[GPUDeviceLostInfo]
+
+    property onuncapturederror of None
+
+    method destroy of None
+
+    method create_buffer of GPUBuffer
+        arg descriptor of structs.BufferDescriptorStruct nodefault
+
+    method create_texture of GPUTexture
+        arg descriptor of structs.TextureDescriptorStruct nodefault
+
+    method create_sampler of GPUSampler
+        arg descriptor of structs.SamplerDescriptorStruct | None default None
+
+    method import_external_texture of object
+        arg descriptor of structs.ExternalTextureDescriptorStruct nodefault
+
+    method create_bind_group_layout of GPUBindGroupLayout
+        arg descriptor of structs.BindGroupLayoutDescriptorStruct nodefault
+
+    method create_pipeline_layout of GPUPipelineLayout
+        arg descriptor of structs.PipelineLayoutDescriptorStruct nodefault
+
+    method create_bind_group of GPUBindGroup
+        arg descriptor of structs.BindGroupDescriptorStruct nodefault
+
+    method create_shader_module of GPUShaderModule
+        arg descriptor of structs.ShaderModuleDescriptorStruct nodefault
+
+    method create_compute_pipeline of GPUComputePipeline
+        arg descriptor of structs.ComputePipelineDescriptorStruct nodefault
+
+    method create_render_pipeline of GPURenderPipeline
+        arg descriptor of structs.RenderPipelineDescriptorStruct nodefault
+
+    method create_compute_pipeline_async of GPUPromise[GPUComputePipeline]
+        arg descriptor of structs.ComputePipelineDescriptorStruct nodefault
+
+    method create_render_pipeline_async of GPUPromise[GPURenderPipeline]
+        arg descriptor of structs.RenderPipelineDescriptorStruct nodefault
+
+    method create_command_encoder of GPUCommandEncoder
+        arg descriptor of structs.CommandEncoderDescriptorStruct | None default None
+
+    method create_render_bundle_encoder of GPURenderBundleEncoder
+        arg descriptor of structs.RenderBundleEncoderDescriptorStruct nodefault
+
+    method create_query_set of GPUQuerySet
+        arg descriptor of structs.QuerySetDescriptorStruct nodefault
+
+    method push_error_scope of None
+        arg filter of enums.ErrorFilterEnum nodefault
+
+    method pop_error_scope of GPUPromise[GPUError]
+
+class GPUBuffer(GPUObjectBase)
+
+    property size of int
+
+    property usage of int
+
+    property map_state of enums.BufferMapStateEnum
+
+    method map_async of GPUPromise[None]
+        arg mode of flags.MapModeFlags nodefault
+        arg offset of int default 0
+        arg size of int | None default None
+
+    method get_mapped_range of ArrayLike
+        arg offset of int default 0
+        arg size of int | None default None
+
+    method unmap of None
+
+    method destroy of None
+
+class GPUTexture(GPUObjectBase)
+
+    property width of int
+
+    property height of int
+
+    property depth_or_array_layers of int
+
+    property mip_level_count of int
+
+    property sample_count of int
+
+    property dimension of enums.TextureDimensionEnum
+
+    property format of enums.TextureFormatEnum
+
+    property usage of int
+
+    property texture_binding_view_dimension of enums.TextureViewDimensionEnum | None
+
+    method create_view of GPUTextureView
+        arg descriptor of structs.TextureViewDescriptorStruct | None default None
+
+    method destroy of None
+
+class GPUTextureView(GPUObjectBase)
+
+class GPUExternalTexture(GPUObjectBase)
+
+class GPUSampler(GPUObjectBase)
+
+class GPUBindGroupLayout(GPUObjectBase)
+
+class GPUBindGroup(GPUObjectBase)
+
+class GPUPipelineLayout(GPUObjectBase)
+
+class GPUShaderModule(GPUObjectBase)
+
+    method get_compilation_info of GPUPromise[GPUCompilationInfo]
+
+class GPUCompilationMessage
+
+    property message of str
+
+    property type of enums.CompilationMessageTypeEnum
+
+    property line_num of int
+
+    property line_pos of int
+
+    property offset of int
+
+    property length of int
+
+class GPUCompilationInfo
+
+    property messages of Sequence[GPUCompilationMessage]
+
+class GPUPipelineError(Exception)
+
+    property reason of enums.PipelineErrorReasonEnum
+
+    method __init__ of None
+        arg message of str default ""
+        arg options of structs.PipelineErrorInitStruct nodefault
+
+class GPUPipelineBase
+
+    method get_bind_group_layout of GPUBindGroupLayout
+        arg index of int nodefault
+
+class GPUComputePipeline(GPUPipelineBase, GPUObjectBase)
+
+class GPURenderPipeline(GPUPipelineBase, GPUObjectBase)
+
+class GPUCommandBuffer(GPUObjectBase)
+
+class GPUCommandsMixin
+
+class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase)
+
+    method begin_render_pass of GPURenderPassEncoder
+        arg descriptor of structs.RenderPassDescriptorStruct nodefault
+
+    method begin_compute_pass of GPUComputePassEncoder
+        arg descriptor of structs.ComputePassDescriptorStruct | None default None
+
+    method copy_buffer_to_buffer of None
+        arg source of GPUBuffer nodefault
+        arg source_offset of int nodefault
+        arg destination of GPUBuffer nodefault
+        arg destination_offset of int nodefault
+        arg size of int | None default None
+
+    method copy_buffer_to_texture of None
+        arg source of structs.TexelCopyBufferInfoStruct nodefault
+        arg destination of structs.TexelCopyTextureInfoStruct nodefault
+        arg copy_size of tuple[int, int, int] | structs.Extent3DStruct nodefault
+
+    method copy_texture_to_buffer of None
+        arg source of structs.TexelCopyTextureInfoStruct nodefault
+        arg destination of structs.TexelCopyBufferInfoStruct nodefault
+        arg copy_size of tuple[int, int, int] | structs.Extent3DStruct nodefault
+
+    method copy_texture_to_texture of None
+        arg source of structs.TexelCopyTextureInfoStruct nodefault
+        arg destination of structs.TexelCopyTextureInfoStruct nodefault
+        arg copy_size of tuple[int, int, int] | structs.Extent3DStruct nodefault
+
+    method clear_buffer of None
+        arg buffer of GPUBuffer nodefault
+        arg offset of int default 0
+        arg size of int | None default None
+
+    method resolve_query_set of None
+        arg query_set of GPUQuerySet nodefault
+        arg first_query of int nodefault
+        arg query_count of int nodefault
+        arg destination of GPUBuffer nodefault
+        arg destination_offset of int nodefault
+
+    method finish of GPUCommandBuffer
+        arg descriptor of structs.CommandBufferDescriptorStruct | None default None
+
+class GPUBindingCommandsMixin
+
+    method set_bind_group of None
+        arg index of int nodefault
+        arg bind_group of GPUBindGroup nodefault
+        arg dynamic_offsets_data of ArrayLike nodefault
+        arg dynamic_offsets_data_start of int nodefault
+        arg dynamic_offsets_data_length of int nodefault
+
+    method set_immediates of None
+        arg range_offset of int nodefault
+        arg data of ArrayLike nodefault
+        arg data_offset of int default 0
+        arg data_size of int | None default None
+
+class GPUDebugCommandsMixin
+
+    method push_debug_group of None
+        arg group_label of str nodefault
+
+    method pop_debug_group of None
+
+    method insert_debug_marker of None
+        arg marker_label of str nodefault
+
+class GPUComputePassEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUBindingCommandsMixin, GPUObjectBase)
+
+    method set_pipeline of None
+        arg pipeline of GPUComputePipeline nodefault
+
+    method dispatch_workgroups of None
+        arg workgroup_count_x of int nodefault
+        arg workgroup_count_y of int default 1
+        arg workgroup_count_z of int default 1
+
+    method dispatch_workgroups_indirect of None
+        arg indirect_buffer of GPUBuffer nodefault
+        arg indirect_offset of int nodefault
+
+    method end of None
+
+class GPURenderPassEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUBindingCommandsMixin, GPURenderCommandsMixin, GPUObjectBase)
+
+    method set_viewport of None
+        arg x of float nodefault
+        arg y of float nodefault
+        arg width of float nodefault
+        arg height of float nodefault
+        arg min_depth of float nodefault
+        arg max_depth of float nodefault
+
+    method set_scissor_rect of None
+        arg x of int nodefault
+        arg y of int nodefault
+        arg width of int nodefault
+        arg height of int nodefault
+
+    method set_blend_constant of None
+        arg color of tuple[float, float, float, float] | structs.ColorStruct nodefault
+
+    method set_stencil_reference of None
+        arg reference of int nodefault
+
+    method begin_occlusion_query of None
+        arg query_index of int nodefault
+
+    method end_occlusion_query of None
+
+    method execute_bundles of None
+        arg bundles of Sequence[GPURenderBundle] nodefault
+
+    method end of None
+
+class GPURenderCommandsMixin
+
+    method set_pipeline of None
+        arg pipeline of GPURenderPipeline nodefault
+
+    method set_index_buffer of None
+        arg buffer of GPUBuffer nodefault
+        arg index_format of enums.IndexFormatEnum nodefault
+        arg offset of int default 0
+        arg size of int | None default None
+
+    method set_vertex_buffer of None
+        arg slot of int nodefault
+        arg buffer of GPUBuffer nodefault
+        arg offset of int default 0
+        arg size of int | None default None
+
+    method draw of None
+        arg vertex_count of int nodefault
+        arg instance_count of int default 1
+        arg first_vertex of int default 0
+        arg first_instance of int default 0
+
+    method draw_indexed of None
+        arg index_count of int nodefault
+        arg instance_count of int default 1
+        arg first_index of int default 0
+        arg base_vertex of int default 0
+        arg first_instance of int default 0
+
+    method draw_indirect of None
+        arg indirect_buffer of GPUBuffer nodefault
+        arg indirect_offset of int nodefault
+
+    method draw_indexed_indirect of None
+        arg indirect_buffer of GPUBuffer nodefault
+        arg indirect_offset of int nodefault
+
+class GPURenderBundle(GPUObjectBase)
+
+class GPURenderBundleEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUBindingCommandsMixin, GPURenderCommandsMixin, GPUObjectBase)
+
+    method finish of GPURenderBundle
+        arg descriptor of structs.RenderBundleDescriptorStruct | None default None
+
+class GPUQueue(GPUObjectBase)
+
+    method submit of None
+        arg command_buffers of Sequence[GPUCommandBuffer] nodefault
+
+    method on_submitted_work_done of GPUPromise[None]
+
+    method write_buffer of None
+        arg buffer of GPUBuffer nodefault
+        arg buffer_offset of int nodefault
+        arg data of ArrayLike nodefault
+        arg data_offset of int default 0
+        arg size of int | None default None
+
+    method write_texture of None
+        arg destination of structs.TexelCopyTextureInfoStruct nodefault
+        arg data of ArrayLike nodefault
+        arg data_layout of structs.TexelCopyBufferLayoutStruct nodefault
+        arg size of tuple[int, int, int] | structs.Extent3DStruct nodefault
+
+    method copy_external_image_to_texture of None
+        arg source of structs.CopyExternalImageSourceInfoStruct nodefault
+        arg destination of structs.CopyExternalImageDestInfoStruct nodefault
+        arg copy_size of tuple[int, int, int] | structs.Extent3DStruct nodefault
+
+class GPUQuerySet(GPUObjectBase)
+
+    property type of enums.QueryTypeEnum
+
+    property count of int
+
+    method destroy of None
+
+class GPUCanvasContext
+
+    property canvas of CanvasLike
+
+    method configure of None
+        arg configuration of structs.CanvasConfigurationStruct nodefault
+
+    method unconfigure of None
+
+    method get_configuration of structs.CanvasConfigurationStruct
+
+    method get_current_texture of GPUTexture
+
+class GPUDeviceLostInfo
+
+    property reason of enums.DeviceLostReasonEnum
+
+    property message of str
+
+class GPUError(Exception)
+
+    property message of str
+
+class GPUValidationError(GPUError)
+
+    method __init__ of None
+        arg message of str nodefault
+
+class GPUOutOfMemoryError(GPUError, MemoryError)
+
+    method __init__ of None
+        arg message of str nodefault
+
+class GPUInternalError(GPUError)
+
+    method __init__ of None
+        arg message of str nodefault
+
+class GPUUncapturedErrorEvent(Event)
+
+    property error of GPUError
+
+    method __init__ of None
+        arg type of str nodefault
+        arg gpu_uncaptured_error_event_init_dict of structs.UncapturedErrorEventInitStruct nodefault

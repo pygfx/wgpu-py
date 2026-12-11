@@ -39,7 +39,7 @@ def extract_idl():
     resolve_types(api, parser)
 
     # Write
-    write_definition_file(api, "webgpu.toml")
+    write_definition_file(api, "webgpu.wapi")
 
 
 def build_api_dict(parser):

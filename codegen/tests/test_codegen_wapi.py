@@ -3,16 +3,17 @@ the wapi_to_structure() parser and structure_to_wapi() writer.
 """
 
 import codegen_utils
-import tomllib
+import json
 from codegen_defs import (
     check_definition_structure,
     prepare_structure_for_wapi,
     read_definition_file,
+    structure_to_json,
     structure_to_wapi,
-    structure_to_toml,
     wapi_to_structure,
     write_definition_file,
 )
+from codegen_utils import read_file
 
 from pytest import raises
 
@@ -338,7 +339,7 @@ def test_parse_errors():
 def test_prepare_structure_for_wapi():
     structure = {
         "meta": {
-            "filename": "test.toml",
+            "filename": "test.wapi",
             "description": "A test structure.",
             "notes": "",
         },
@@ -387,17 +388,20 @@ def test_prepare_structure_for_wapi():
     assert structure["classes"]["Eater"]["methods"]["burp"]["doc"] == "gone"
 
 
+_definition_files = [
+    "diff_backend_pyodide.wapi",
+    "diff_backend_wgpu_native.wapi",
+    "diff_base.wapi",
+    "diff_docs.wapi",
+    "webgpu.wapi",
+    "wgpu_api.wapi",
+]
+
+
 def test_roundtrip_real_files():
-    # Every definition file survives a toml -> text -> structure roundtrip
-    # (after preparing it for the wapi format).
-    for fname in [
-        "diff_backend_pyodide.toml",
-        "diff_backend_wgpu_native.toml",
-        "diff_base.toml",
-        "diff_docs.toml",
-        "webgpu.toml",
-        "wgpu_api.toml",
-    ]:
+    # Every definition file survives a structure -> wapi -> structure
+    # roundtrip (after preparing it for the wapi format).
+    for fname in _definition_files:
         structure = prepare_structure_for_wapi(read_definition_file(fname))
         text = structure_to_wapi(structure)
         structure2 = wapi_to_structure(text)
@@ -405,32 +409,22 @@ def test_roundtrip_real_files():
         check_definition_structure(structure2)
 
 
-def test_api_files_up_to_date():
-    # The .wapi files in the definitions dir are the text-format equivalents
-    # of their .toml counterparts, and are valid definition files.
-    for fname in [
-        "diff_backend_pyodide",
-        "diff_backend_wgpu_native",
-        "diff_base",
-        "diff_docs",
-    ]:
-        structure = prepare_structure_for_wapi(read_definition_file(fname + ".toml"))
-        structure2 = read_definition_file(fname + ".wapi")
-        assert structure2 == structure, f"{fname}.wapi is not up to date"
+def test_wapi_files_are_formatted():
+    # The definition files are written in the canonical wapi formatting:
+    # reading and re-writing them is a no-op (this is what format_defs does).
+    for fname in _definition_files:
+        structure = read_definition_file(fname)
+        text = read_file("codegen", "definitions", fname)
+        assert structure_to_wapi(structure) == text, f"{fname} is not formatted"
 
 
-def test_api_toml_equivalence():
-    # Converting the .wapi files back to toml reproduces the exact same
+def test_api_json_equivalence():
+    # Converting the .wapi files back to json reproduces the exact same
     # structure: the wapi format neither loses nor adds information.
-    for fname in [
-        "diff_backend_pyodide",
-        "diff_backend_wgpu_native",
-        "diff_base",
-        "diff_docs",
-    ]:
-        structure = read_definition_file(fname + ".wapi")
-        toml_text = structure_to_toml(structure)
-        assert tomllib.loads(toml_text) == structure, fname
+    for fname in _definition_files:
+        structure = read_definition_file(fname)
+        json_text = structure_to_json(structure)
+        assert json.loads(json_text) == structure, fname
 
 
 def test_write_definition_file_api(monkeypatch):
@@ -441,7 +435,7 @@ def test_write_definition_file_api(monkeypatch):
         written[filename] = text
 
     monkeypatch.setattr(codegen_utils, "_write_file", mock_write_file)
-    structure = prepare_structure_for_wapi(read_definition_file("diff_base.toml"))
+    structure = prepare_structure_for_wapi(read_definition_file("diff_base.wapi"))
     write_definition_file(structure, "diff_base.wapi")
     ((filename, text),) = written.items()
     assert str(filename).endswith("diff_base.wapi")

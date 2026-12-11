@@ -33,7 +33,7 @@ def make_base_api():
 
 def make_diff_api():
     return {
-        "meta": {"filename": "test.toml", "description": "", "notes": ""},
+        "meta": {"filename": "test.wapi", "description": "", "notes": ""},
         "structs": {
             "Point": {
                 "fields": {
@@ -78,8 +78,8 @@ def test_diff_api_to_rst():
 
 
 def test_diff_api_to_rst_of_the_real_diff():
-    diff_api = read_definition_file("diff_base.toml")
-    base_api = read_definition_file("webgpu.toml")
+    diff_api = read_definition_file("diff_base.wapi")
+    base_api = read_definition_file("webgpu.wapi")
     text = diff_api_to_rst(diff_api, base_api)
 
     lines = text.splitlines()

@@ -1,6 +1,5 @@
 import json
 import re
-import tomllib
 
 from codegen_utils import read_file, write_file
 
@@ -18,8 +17,6 @@ def read_definition_file(fname: str) -> dict:
             and "filename" in structure["meta"]
             and fname == structure["meta"]["filename"]
         )
-    elif fname.endswith(".toml"):
-        structure = tomllib.loads(source)
     elif fname.endswith(".wapi"):
         structure = wapi_to_structure(source)
     else:
@@ -36,7 +33,7 @@ def write_definition_file(structure: dict, fname: str) -> None:
 
     unknown = [k for k in structure if k not in ("meta", *_section_names)]
     if unknown:
-        raise RuntimeError(f"structure_to_toml(): unknown section(s): {unknown!r}")
+        raise RuntimeError(f"structure_to_wapi(): unknown section(s): {unknown!r}")
 
     # Put sections in predefined order, with an ordered meta at the top
     meta = {"filename": fname}
@@ -50,8 +47,6 @@ def write_definition_file(structure: dict, fname: str) -> None:
 
     if fname.endswith(".json"):
         text = structure_to_json(s)
-    elif fname.endswith(".toml"):
-        text = structure_to_toml(s)
     elif fname.endswith(".wapi"):
         text = structure_to_wapi(s)
     else:
@@ -288,57 +283,11 @@ def structure_to_json(obj, indent=2, level=0, max_len=100, **kw):
         return "[\n" + body + "\n" + end + "]"
 
 
-# ----- TOML --------------------
-
-_scalar_key_order = ("doc", "diff", "value", "type", "default", "bases")
 _section_names = ("flags", "enums", "structs", "classes")
-_child_table_keys = ("methods", "properties")
 _banner_width = 100
 
 
-def structure_to_toml(structure: dict) -> str:
-    """Generate a nicely readable TOML representation of the given structure
-    (the shape checked by check_definition_structure()).
-
-    The "meta" section is written as a table first, so it survives a
-    roundtrip. Each named entity becomes a table: flags, enums, structs,
-    classes (e.g. "[flags.TextureUsageFlags]"), and the methods and
-    properties of a class (e.g. "[classes.GPU.methods.foo]"). Deeper
-    sub-dicts (fields, method args, returns) are written as dotted keys
-    inside the entity's table, e.g. "args.width.type = 'int'", with blank
-    lines between groups. Empty sub-dicts are written as inline tables
-    (e.g. "args = {}"), so that the TOML parses back into the exact same
-    structure.
-    """
-
-    lines = []
-
-    # Write the meta section as a table, in a fixed key order
-    meta = structure.get("meta", {})
-    if meta:
-        meta = {
-            key: meta[key]
-            for key in ("filename", "description", "notes")
-            if key in meta
-        }
-        _toml_write_entity_table(lines, ["meta"], meta)
-
-    # Write each section, separated by a banner
-    for section, section_dict in structure.items():
-        if section == "meta" or not section_dict:
-            continue
-        lines.append("")
-        lines.extend(_toml_banner_lines(section, double=True))
-        for name, item_dict in section_dict.items():
-            if section == "classes":
-                lines.append("")
-                lines.extend(_toml_banner_lines(name))
-            _toml_write_entity_table(lines, [section, name], item_dict)
-
-    return "\n".join(lines).lstrip() + "\n"
-
-
-def _toml_banner_lines(title: str, double: bool = False) -> list:
+def _wapi_banner_lines(title: str, double: bool = False) -> list:
     """Create a comment banner, at least 100 chars wide. Sections get a
     double-row banner (with "="), classes a single-line one (with "-").
     """
@@ -349,94 +298,6 @@ def _toml_banner_lines(title: str, double: bool = False) -> list:
     if double:
         result.append("# " + char * max(_banner_width - 2, 4))
     return result
-
-
-def _toml_write_entity_table(lines: list, path: list, d: dict) -> None:
-    """Write the given dict as a TOML table, e.g. "[classes.GPU.methods.foo]".
-    Non-dict values become plain keys, deeper sub-dicts become dotted keys,
-    and the keys in _child_table_keys become tables of their own. The header
-    is only written when the table has content of its own.
-    """
-    scalar_keys = [k for k in d if not isinstance(d[k], dict)]
-    empty_keys = [k for k in d if isinstance(d[k], dict) and not d[k]]
-    dotted_dict = {
-        k: v
-        for k, v in d.items()
-        if isinstance(v, dict) and v and k not in _child_table_keys
-    }
-    child_keys = [k for k in d if k in _child_table_keys and d[k]]
-
-    if scalar_keys or empty_keys or dotted_dict or not d:
-        lines.append("")
-        lines.append("[" + ".".join(_toml_key(p) for p in path) + "]")
-        scalar_keys = [k for k in _scalar_key_order if k in scalar_keys] + [
-            k for k in scalar_keys if k not in _scalar_key_order
-        ]
-        for key in scalar_keys:
-            lines.append(f"{_toml_key(key)} = {_value_to_toml(d[key])}")
-        for key in empty_keys:
-            lines.append(f"{_toml_key(key)} = {{}}")
-
-    if dotted_dict:
-        _toml_write_dotted_dict(lines, [], dotted_dict)
-
-    for key in child_keys:
-        for sub_name, sub_dict in d[key].items():
-            _toml_write_entity_table(lines, [*path, key, sub_name], sub_dict)
-
-
-def _toml_write_dotted_dict(lines: list, path: list, d: dict) -> None:
-    """Write the given dict as dotted keys under the given path, e.g.
-    "args.width.type = 'int'". Sub-dict groups are separated by blank lines.
-    """
-    scalar_keys = [k for k in d if not isinstance(d[k], dict) or not d[k]]
-    scalar_keys = [k for k in _scalar_key_order if k in scalar_keys] + [
-        k for k in scalar_keys if k not in _scalar_key_order
-    ]
-    for key in scalar_keys:
-        prefix = ".".join([*path, _toml_key(key)]) if path else _toml_key(key)
-        val = d[key]
-        if isinstance(val, dict):  # an empty dict, written inline
-            lines.append(f"{prefix} = {{}}")
-        else:
-            lines.append(f"{prefix} = {_value_to_toml(val)}")
-
-    first = True
-    for key, val in d.items():
-        if isinstance(val, dict) and val:
-            if not first:
-                lines.append("")
-            first = False
-            _toml_write_dotted_dict(lines, [*path, key], val)
-
-
-def _toml_key(key: str) -> str:
-    """Represent a dict key in TOML syntax, quoting it when it cannot be a bare key."""
-    if re.match(r"^[A-Za-z0-9_-]+$", key):
-        return key
-    else:
-        return json.dumps(key)
-
-
-def _value_to_toml(val):
-    """Represent a leaf value (or a list of leaf values) in TOML syntax.
-    Multi-line strings are written as literal (triple-single-quoted) strings.
-    """
-    if isinstance(val, bool):
-        return ["false", "true"][val]
-    elif isinstance(val, (int, float)):
-        return repr(val)
-    elif isinstance(val, list):
-        return "[" + ", ".join(_value_to_toml(v) for v in val) + "]"
-    elif isinstance(val, str):
-        if "\n" in val and "'''" not in val and not val.endswith("'"):
-            return "'''\n" + val + "'''"
-        elif "'" in val:
-            return json.dumps(val)  # basic string, i.e. with escapes
-        else:
-            return f"'{val}'"
-    else:
-        raise RuntimeError(f"Only expected leaf values, not {val.__class__.__name__}")
 
 
 # ----- WAPI (custom definitions format) --------------------
@@ -759,6 +620,46 @@ def prepare_structure_for_wapi(structure: dict) -> dict:
     return s
 
 
+def complete_structure(structure: dict) -> dict:
+    """Return a new structure in which the canonical keys are present even
+    when empty, and in which the keys are in a canonical order: classes
+    have bases/properties/methods, methods have args, flags/enums/structs
+    have fields. Used for the json output, which is a complete artifact -
+    the wapi format does not store empty containers.
+    """
+
+    def order(d, keys):
+        new_dict = {key: d[key] for key in keys if key in d}
+        for key, val in d.items():
+            if key not in new_dict:
+                new_dict[key] = val
+        d.clear()
+        d.update(new_dict)
+
+    s = json.loads(json.dumps(structure))
+
+    for class_dict in s.get("classes", {}).values():
+        class_dict.setdefault("bases", [])
+        class_dict.setdefault("properties", {})
+        class_dict.setdefault("methods", {})
+        order(class_dict, ("doc", "diff", "bases", "methods", "properties"))
+        for method_dict in class_dict["methods"].values():
+            method_dict.setdefault("args", {})
+            order(method_dict, ("doc", "diff", "returns", "args"))
+        for prop_dict in class_dict["properties"].values():
+            order(prop_dict, ("type", "doc", "diff"))
+    for section in ("flags", "enums", "structs"):
+        for entity_dict in s.get(section, {}).values():
+            entity_dict.setdefault("fields", {})
+            order(entity_dict, ("doc", "diff", "fields"))
+            for field_dict in entity_dict["fields"].values():
+                if section == "structs":
+                    order(field_dict, ("type", "default", "doc", "diff"))
+                else:
+                    order(field_dict, ("value", "doc", "diff"))
+    return s
+
+
 def structure_to_wapi(structure: dict) -> str:
     """Generate the wapi format for the given structure (the shape
     checked by check_definition_structure()). This is the inverse of
@@ -791,7 +692,7 @@ def structure_to_wapi(structure: dict) -> str:
             continue
         keyword = _wapi_section_keywords[section]
         add_blank()
-        lines.extend(_toml_banner_lines(section, double=True))
+        lines.extend(_wapi_banner_lines(section, double=True))
         for name, entity_dict in section_dict.items():
             add_blank()
             if entity_dict.get("diff") == "REMOVE":

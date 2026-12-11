@@ -398,13 +398,13 @@ class ApiPatcher(Patcher):
         stub = f"{class_name}.{prop_name}"
         if stub in self.implemented_on_base_class:
             print(f"Overloading s{stub} even though the base class implements it.")
-        return prop_name in self.api_dict["classes"][class_name]["properties"]
+        return prop_name in self.api_dict["classes"][class_name].get("properties", {})
 
     def method_is_known(self, class_name, method_name):
         stub = f"{class_name}.{method_name}"
         if stub in self.implemented_on_base_class:
             print(f"Overloading {stub} even though the base class implements it.")
-        return method_name in self.api_dict["classes"][class_name]["methods"]
+        return method_name in self.api_dict["classes"][class_name].get("methods", {})
 
     def get_class_names(self):
         return list(self.api_dict["classes"].keys())

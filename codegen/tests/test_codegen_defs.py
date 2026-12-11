@@ -1,19 +1,18 @@
 """Test the definition file reading/writing/checking,
-and the json/toml converters in codegen_defs.py.
+and the json converter in codegen_defs.py.
 """
 
 import json
-import tomllib
 
 import codegen_utils
 from codegen_defs import (
-    _toml_key,
-    _value_to_toml,
     check_definition_structure,
+    complete_structure,
     enum_name_to_value,
+    prepare_structure_for_wapi,
     read_definition_file,
     structure_to_json,
-    structure_to_toml,
+    wapi_to_structure,
     write_definition_file,
 )
 
@@ -23,7 +22,7 @@ from pytest import raises
 def make_structure():
     return {
         "meta": {
-            "filename": "test.toml",
+            "filename": "test.wapi",
             "description": "A test structure.",
             "notes": "Covers all sections.",
         },
@@ -84,8 +83,8 @@ def test_enum_name_to_value():
 
 
 def test_read_definition_file():
-    # Reading a toml file, also runs check_definition_structure()
-    s = read_definition_file("diff_base.toml")
+    # Reading a wapi file, also runs check_definition_structure()
+    s = read_definition_file("diff_base.wapi")
     assert "meta" in s
     assert "classes" in s
 
@@ -108,10 +107,11 @@ def test_write_definition_file(monkeypatch):
 
     monkeypatch.setattr(codegen_utils, "_write_file", mock_write_file)
 
-    # The toml version parses back to the same structure (all sections filled)
-    write_definition_file(structure, "test.toml")
-    s2 = tomllib.loads(written.popitem()[1])
-    expected = dict(structure)
+    # The wapi version parses back to the same structure (after preparing
+    # it for the wapi format, e.g. dropping the meta filename)
+    write_definition_file(structure, "test.wapi")
+    s2 = wapi_to_structure(written.popitem()[1])
+    expected = prepare_structure_for_wapi(structure)
     check_definition_structure(s2)
     assert s2 == expected
 
@@ -128,7 +128,7 @@ def test_write_definition_file(monkeypatch):
     structure = make_structure()
     structure["bogus"] = {}
     with raises(RuntimeError):
-        write_definition_file(structure, "test.toml")
+        write_definition_file(structure, "test.wapi")
 
     # An invalid extension is an error
     with raises(RuntimeError):
@@ -224,6 +224,31 @@ def test_check_definition_structure():
         )
 
 
+def test_complete_structure():
+    structure = {
+        "flags": {"F": {"doc": "A flag.", "fields": {"A": {"value": 1}}}},
+        "enums": {"E": {}},
+        "structs": {"S": {"fields": {"x": {"type": "int", "default": ""}}}},
+        "classes": {
+            "C": {
+                "doc": "A class.",
+                "methods": {"m": {"returns": {"type": "None"}}},
+            }
+        },
+    }
+    s = complete_structure(structure)
+    assert s["flags"]["F"]["fields"]["A"] == {"value": 1}
+    assert s["enums"]["E"]["fields"] == {}
+    assert s["structs"]["S"]["fields"]["x"] == {"type": "int", "default": ""}
+    assert list(s["classes"]["C"].keys()) == ["doc", "bases", "methods", "properties"]
+    assert s["classes"]["C"]["bases"] == []
+    assert s["classes"]["C"]["properties"] == {}
+    assert list(s["classes"]["C"]["methods"]["m"].keys()) == ["returns", "args"]
+    assert s["classes"]["C"]["methods"]["m"]["args"] == {}
+    # The original is not modified
+    assert "fields" not in structure["enums"]["E"]
+
+
 def test_structure_to_json():
     # Scalars
     assert structure_to_json(42) == "42"
@@ -258,74 +283,6 @@ def test_structure_to_json():
     assert text.startswith("[\n")
     assert text.endswith("\n]")
     assert '"big"' in text
-
-
-def test_toml_key():
-    assert _toml_key("foo_bar") == "foo_bar"
-    assert _toml_key("S1") == "S1"
-    assert _toml_key("a.b") == '"a.b"'
-    assert _toml_key("a b") == '"a b"'
-
-
-def test_value_to_toml():
-    assert _value_to_toml(True) == "true"
-    assert _value_to_toml(False) == "false"
-    assert _value_to_toml(3) == "3"
-    assert _value_to_toml(1.5) == "1.5"
-    assert _value_to_toml(["a", "b"]) == "['a', 'b']"
-    assert _value_to_toml("simple") == "'simple'"
-    assert _value_to_toml("it's") == '"it\'s"'
-    assert _value_to_toml("line1\nline2") == "'''\nline1\nline2'''"
-    # Strings that end with a quote cannot be literal multiline
-    assert _value_to_toml("ends with '") == json.dumps("ends with '")
-    # Only leaf values are supported
-    with raises(RuntimeError):
-        _value_to_toml(object())
-
-
-def test_structure_to_toml(monkeypatch):
-    structure = make_structure()
-
-    # Full roundtrip: the toml parses back into the same structure
-    text = structure_to_toml(structure)
-    parsed = tomllib.loads(text)
-    check_definition_structure(parsed)
-    assert parsed == structure
-
-    # The meta section is a table at the top
-    assert text.startswith("[meta]\nfilename = 'test.toml'\n")
-    # Sections are separated by banners, at least 100 chars wide
-    assert "## flags" not in text
-    for line in text.splitlines():
-        if line.startswith("# ===") or line.startswith("# ----"):
-            assert len(line) >= 100
-    # Entities become tables, with dotted keys for the fields
-    assert "[flags.Fruit]" in text
-    assert "fields.APPLE.value = 1" in text
-    assert "[enums.Color]" in text
-    assert "fields.dark_green.value = 'dark-green'" in text
-    assert "[classes.Spam.properties.size]" in text
-    assert "[classes.Spam.methods.cook]" in text
-    assert "args.keep.diff = 'REMOVE'" in text
-    # Classes get a banner of their own
-    assert any(line.startswith("# ---- Spam ") for line in text.splitlines())
-    # Methods are tables too
-    assert "[classes.Spam.methods.d1_foo]" in text
-    # Multi-line docs are written as literal strings
-    assert "'''" in text
-
-    # The actual writes also produce a matching file (via the patched _write_file)
-    written = {}
-
-    def mock_write_file(text, filename):
-        written[str(filename)] = text
-
-    monkeypatch.setattr(codegen_utils, "_write_file", mock_write_file)
-    structure["meta"]["filename"] = "test.toml"
-    write_definition_file(structure, "test.toml")
-    text2 = written.popitem()[1]
-    assert tomllib.loads(text2) == structure
-    assert text2 == text
 
 
 if __name__ == "__main__":

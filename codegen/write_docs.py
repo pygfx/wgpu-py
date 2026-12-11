@@ -1,12 +1,16 @@
 from codegen_defs import read_definition_file
 from codegen_utils import print, read_file, write_file
 
+# Sub-dicts that hold named entities (as opposed to sub-dicts that are an
+# entity themselves, like "returns").
+_container_keys = ("fields", "methods", "properties", "args")
+
 
 def write_docs():
     """Write the differences of the base API (relative to the WebGPU spec) to the docs."""
 
-    diff_api = read_definition_file("diff_base.toml")
-    base_api = read_definition_file("webgpu.toml")
+    diff_api = read_definition_file("diff_base.wapi")
+    base_api = read_definition_file("webgpu.wapi")
     text = diff_api_to_rst(diff_api, base_api).rstrip()
     print(f"Writing {len(text.splitlines())} API differences to docs/wgpu.rst")
 
@@ -67,10 +71,16 @@ def _collect_bullets(diff_node, base_node, path, bullets) -> None:
             f"* Changed: {_describe_entity(path)} {_describe_changes(changes)}."
         )
 
-    # Recurse into sub-items (fields, methods, args, returns)
+    # Recurse into sub-dicts (fields, methods, args, returns). A container
+    # sub-dict that the base does not have counts as empty (not None), so
+    # that e.g. each property that a diff adds to a class gets its own
+    # bullet; an entity that the base does not have is still an addition.
     for key, val in diff_node.items():
         if isinstance(val, dict):
-            sub_base = base_node.get(key) if isinstance(base_node, dict) else None
+            if isinstance(base_node, dict) and key in _container_keys:
+                sub_base = base_node.get(key, {})
+            else:
+                sub_base = base_node.get(key) if isinstance(base_node, dict) else None
             _collect_bullets(val, sub_base, (*path, key), bullets)
 
 

@@ -1,16 +1,21 @@
 import json
 
 from codegen_utils import print, dict_deep_merge
-from codegen_defs import read_definition_file, write_definition_file
+from codegen_defs import (
+    complete_structure,
+    enum_name_to_value,
+    read_definition_file,
+    write_definition_file,
+)
 
 
 def merge_defs():
     """Merge the structure definitions into a single definition for the base API."""
 
     # Read
-    webgpu = read_definition_file("webgpu.toml")
-    diff_base = read_definition_file("diff_base.toml")
-    diff_docs = read_definition_file("diff_docs.toml")
+    webgpu = read_definition_file("webgpu.wapi")
+    diff_base = read_definition_file("diff_base.wapi")
+    diff_docs = read_definition_file("diff_docs.wapi")
 
     # Combine
     print("Merging")
@@ -20,12 +25,28 @@ def merge_defs():
     print("Adding async props and methods")
     add_sync_properties_and_methods(api)
 
+    # The wapi format does not store the value of enum fields (it is derived
+    # from the field name), but the json output is a complete artifact, so
+    # put the values back in. The wapi writer ignores them. Note that the
+    # value is put first in the field dict, like the docs that are merged
+    # in, so that the key order in the json is stable.
+    for enum_dict in api.get("enums", {}).values():
+        for field_name, field_dict in enum_dict.get("fields", {}).items():
+            new_dict = {"value": enum_name_to_value(field_name), **field_dict}
+            field_dict.clear()
+            field_dict.update(new_dict)
+
+    # Make the json output a complete artifact: all canonical keys present
+    # (also when empty), in a canonical order. The wapi writer ignores the
+    # empty containers.
+    api = complete_structure(api)
+
     api["meta"] = {
-        "description": "Definition of the base wgpu API, derived from 'webgpu.toml', 'diff_base.toml', 'diff_docs.toml'.",
+        "description": "Definition of the base wgpu API, derived from 'webgpu.wapi', 'diff_base.wapi', 'diff_docs.wapi'.",
         "notes": "The full API, including docs, in one file. This does *not* include enums/flags/structs from any of the backends.",
     }
 
-    write_definition_file(api, "wgpu_api.toml")
+    write_definition_file(api, "wgpu_api.wapi")
     write_definition_file(api, "wgpu_api.json")
 
 
@@ -71,7 +92,6 @@ def _make_prop_or_method_async(the_name, the_dict, current_names, new_collection
             sync_dict["type"] = sync_type
         else:
             sync_dict["returns"]["type"] = sync_type
-            sync_dict["returns"]["doc"] = ""
         sync_dict["doc"] = f"The synchronous variant of {base_name}_async()."
         # Replace
         new_collection.pop(the_name)

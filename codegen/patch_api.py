@@ -6,7 +6,7 @@ from codegen_defs import read_definition_file
 def patch_api():
     """Patch the base API in _classes.py."""
 
-    api = read_definition_file("wgpu_api.toml")
+    api = read_definition_file("wgpu_api.wapi")
 
     print(f"Found {len(api['classes'])} classes in the base API")
 
