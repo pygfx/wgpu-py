@@ -5,19 +5,19 @@
 # ==== structs =====================================================================================
 # ==================================================================================================
 
-delete struct ExternalTextureBindingLayout
+remove struct ExternalTextureBindingLayout
 
-delete struct CopyExternalImageDestInfo
+remove struct CopyExternalImageDestInfo
 
-delete struct CopyExternalImageSourceInfo
+remove struct CopyExternalImageSourceInfo
 
 struct BindGroupLayoutEntry
-    delete field external_texture
+    remove field external_texture
 
 struct RequestAdapterOptions
     field power_preference of enums.PowerPreference | None default None
     field canvas of CanvasLike | None default None
-    delete field xr_compatible
+    remove field xr_compatible
 
 # ==== classes =====================================================================================
 # ==================================================================================================
@@ -42,7 +42,7 @@ class GPUCanvasContext
 
     property physical_size of tuple[int, int]  # Get the physical size of the current framebuffer.
 
-    delete property canvas
+    remove property canvas
 
     method set_physical_size of None
         # Set the current framebuffer physical size.
@@ -71,7 +71,7 @@ class GPUAdapter
 
 class GPUQueue
 
-    delete method copy_external_image_to_texture
+    remove method copy_external_image_to_texture
 
     method read_buffer of ArrayLike
         # Takes the data contents of the buffer and return them as a memoryview.
@@ -103,15 +103,15 @@ class GPUDevice
 
     property adapter of GPUAdapter  # The adapter object corresponding to this device.
 
-    delete property lost
+    remove property lost
 
-    delete property onuncapturederror
+    remove property onuncapturederror
 
-    delete method push_error_scope
+    remove method push_error_scope
 
-    delete method pop_error_scope
+    remove method pop_error_scope
 
-    delete method import_external_texture
+    remove method import_external_texture
 
     method create_buffer_with_data of GPUBuffer
         arg label of str default ""
@@ -120,7 +120,7 @@ class GPUDevice
 
 class GPUBuffer
 
-    delete method get_mapped_range
+    remove method get_mapped_range
 
     method read_mapped of ArrayLike
         # Read mapped buffer data.
@@ -186,17 +186,17 @@ class GPUBindingCommandsMixin
         arg dynamic_offsets_data_start of int | None default None
         arg dynamic_offsets_data_length of int | None default None
 
-delete class NavigatorGPU
+remove class NavigatorGPU
 
-delete class GPUExternalTexture
+remove class GPUExternalTexture
 
-delete class GPUUncapturedErrorEvent
+remove class GPUUncapturedErrorEvent
 
-delete class GPUSupportedLimits
+remove class GPUSupportedLimits
 
-delete class GPUSupportedFeatures
+remove class GPUSupportedFeatures
 
-delete class WGSLLanguageFeatures
+remove class WGSLLanguageFeatures
 
 class DrawCancelled(Exception)
     # An excepion raised to cancel a draw when the surface texture could not be obtained,

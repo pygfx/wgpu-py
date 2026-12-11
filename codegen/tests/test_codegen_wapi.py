@@ -130,7 +130,7 @@ def make_structure_text():
             method digest
                 # Digest.
 
-        delete class Ghost
+        remove class Ghost
         """
     )
 
@@ -163,25 +163,25 @@ def test_indentation_is_optional():
 def test_delete_at_every_level():
     text = dedent(
         """
-        delete flag Foo
-        delete enum Bar
-        delete struct Qux
-        delete class Baz
+        remove flag Foo
+        remove enum Bar
+        remove struct Qux
+        remove class Baz
 
         flag SomeFlag
-            delete field AAA
+            remove field AAA
 
         enum SomeEnum
-            delete field bbb
+            remove field bbb
 
         struct SomeStruct
-            delete field ccc
+            remove field ccc
 
         class SomeClass
-            delete property ppp
-            delete method mmm
+            remove property ppp
+            remove method mmm
             method mmm2 of int
-                delete arg aaa
+                remove arg aaa
         """
     )
     structure = wapi_to_structure(text)
@@ -334,8 +334,8 @@ def test_parse_errors():
     text = "class Foo(base1, base2"
     with raises(RuntimeError, match="Expected '\\(<bases>\\)'"):
         wapi_to_structure(text)
-    text = "delete class Foo(Bar)"
-    with raises(RuntimeError, match="Nothing expected after delete"):
+    text = "remove class Foo(Bar)"
+    with raises(RuntimeError, match="Nothing expected after remove"):
         wapi_to_structure(text)
 
 

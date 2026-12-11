@@ -374,13 +374,13 @@ def wapi_to_structure(text: str) -> dict:
         enum PowerPreference
             field low_power = low-power
 
-        delete class GPUFoo
+        remove class GPUFoo
 
     Keywords: class, flag, enum, struct, method, property, field, arg,
     with an "of <type>" tail for types, a "default <value>" tail for
     defaults (or "nodefault" for an explicitly empty default), an
     "= <value>" tail for flag and enum field values, and the
-    "delete" keyword to mark an element as removed. Docs are comments:
+    "remove" keyword to mark an element as removed. Docs are comments:
     a trailing comment on the element line, and/or comment lines below it
     (classes and methods always get the latter). A doc on the return value is
     not supported; it belongs in the method doc. Types, defaults and bases
@@ -431,7 +431,7 @@ def wapi_to_structure(text: str) -> dict:
 
         keyword, _, rest = body.partition(" ")
         rest = rest.strip()
-        delete = keyword == "delete"
+        delete = keyword == "remove"
         if delete:
             keyword, _, rest = rest.partition(" ")
             rest = rest.strip()
@@ -457,7 +457,7 @@ def wapi_to_structure(text: str) -> dict:
             if delete:
                 if tail or not name.isidentifier():
                     raise RuntimeError(
-                        f"Nothing expected after delete {keyword} {name}, got {tail!r}"
+                        f"Nothing expected after remove {keyword} {name}, got {tail!r}"
                     )
             elif keyword == "class":
                 if tail:
@@ -483,7 +483,7 @@ def wapi_to_structure(text: str) -> dict:
             if delete:
                 if tail or not name.isidentifier():
                     raise RuntimeError(
-                        f"Nothing expected after delete {keyword} {name}, got {rest!r}"
+                        f"Nothing expected after remove {keyword} {name}, got {rest!r}"
                     )
             elif tail:
                 if keyword == "method":
@@ -505,7 +505,7 @@ def wapi_to_structure(text: str) -> dict:
             if delete:
                 if tail:
                     raise RuntimeError(
-                        f"Nothing expected after delete field {name}, got {tail!r}"
+                        f"Nothing expected after remove field {name}, got {tail!r}"
                     )
             elif field_kind == "flag":
                 if tail:
@@ -539,7 +539,7 @@ def wapi_to_structure(text: str) -> dict:
             if delete:
                 if tail:
                     raise RuntimeError(
-                        f"Nothing expected after delete arg {name}, got {tail!r}"
+                        f"Nothing expected after remove arg {name}, got {tail!r}"
                     )
             elif tail:
                 the_type, default = _wapi_parse_type_and_default(name, tail)
@@ -698,7 +698,7 @@ def structure_to_wapi(structure: dict) -> str:
         for name, entity_dict in section_dict.items():
             add_blank()
             if entity_dict.get("diff") == "REMOVE":
-                lines.append(f"delete {keyword} {name}")
+                lines.append(f"remove {keyword} {name}")
                 continue
             if section == "classes":
                 bases = entity_dict.get("bases", [])
@@ -749,7 +749,7 @@ def _wapi_write_class_child(lines, keyword, name, d, indent):
     """Write a property or method of a class, including the method's args."""
     doc_indent = indent + _wapi_indent
     if d.get("diff") == "REMOVE":
-        lines.append(f"{indent}delete {keyword} {name}")
+        lines.append(f"{indent}remove {keyword} {name}")
         return
     if keyword == "method":
         returns_type = d.get("returns", {}).get("type")
@@ -774,7 +774,7 @@ def _wapi_write_field(lines, kind, name, d, indent):
     """Write a field of a flag, enum, or struct."""
     doc_indent = indent + _wapi_indent
     if d.get("diff") == "REMOVE":
-        lines.append(f"{indent}delete field {name}")
+        lines.append(f"{indent}remove field {name}")
         return
     if kind == "flag":
         value_str = f" = {d['value']}" if "value" in d else ""
@@ -797,7 +797,7 @@ def _wapi_write_arg(lines, name, d, indent):
     """Write an arg of a method."""
     doc_indent = indent + _wapi_indent
     if d.get("diff") == "REMOVE":
-        lines.append(f"{indent}delete arg {name}")
+        lines.append(f"{indent}remove arg {name}")
         return
     parts = [f"{indent}arg {name}"]
     if d.get("type"):
