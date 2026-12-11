@@ -344,6 +344,13 @@ def test_redeclare_merges():
 
         flag F
             field B = 2
+
+        class D
+            method m of int  # old doc
+
+        class D
+            method m  # new doc
+                arg a of int
         """
     )
     structure = wapi_to_structure(text)
@@ -352,6 +359,10 @@ def test_redeclare_merges():
         "args": {"a": {"type": "int"}, "b": {"type": "int", "default": "3"}},
     }
     assert structure["flags"]["F"]["fields"] == {"A": {"value": 1}, "B": {"value": 2}}
+    # The doc of a re-declared entity is replaced, not appended
+    m = structure["classes"]["D"]["methods"]["m"]
+    assert m["doc"] == "new doc"
+    assert m["returns"] == {"type": "int"}
 
 
 def test_banner_comment_is_label():
@@ -393,6 +404,9 @@ def test_readme_example():
     cls = s["classes"]["GPUSomeClass"]
     assert cls["properties"]["some_old_prop"] == {"diff": "REMOVE"}
     assert cls["methods"]["some_other_method"] == {"diff": "REMOVE"}
+    assert cls["methods"]["some_yet_other_method"]["args"]["old_arg"] == {
+        "diff": "REMOVE"
+    }
     # Adding a flag, an enum, and a struct
     assert s["flags"]["SomeFlag"]["fields"]["MAP_READ"] == {
         "value": 1,
@@ -414,7 +428,6 @@ def test_readme_example():
     assert method["returns"] == {"type": "str"}
     assert method["doc"] == "The method doc, one comment line per line of doc."
     assert method["args"]["new_arg_ext"] == {"type": "bool", "default": "False"}
-    assert method["args"]["old_arg"] == {"diff": "REMOVE"}
     assert method["args"]["arg1"] == {
         "type": "int",
         "default": "",  # nodefault, changed below

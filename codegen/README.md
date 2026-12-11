@@ -240,6 +240,9 @@ class GPUSomeClass
     remove property some_old_prop
     remove method some_other_method
 
+    method some_yet_other_method
+        remove arg old_arg
+
 # ---- Adding a flag (an int value per field)
 flag SomeFlag
     field MAP_READ = 1  # docs can be a trailing comment
@@ -265,7 +268,7 @@ class GPUSomeClass(GPUObjectBase)
     method some_method of str
         # The method doc, one comment line per line of doc.
 
-        arg arg1 of int default 1
+        arg arg1 of int default 1  # docs for args can be a trailing comment
         arg new_arg_ext of bool default False
 
 # ---- Changing an existing element: re-declare it with the new value
@@ -274,6 +277,5 @@ struct SomeStruct
 
 class GPUSomeClass
     method some_method
-        remove arg old_arg
         arg arg1 nodefault  # nodefault removes a previously defined default
 ```

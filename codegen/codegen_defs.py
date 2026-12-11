@@ -408,9 +408,14 @@ def wapi_to_structure(text: str, fname=None) -> dict:
     field_parent = None  # the dict of the current flag / enum / struct
     field_kind = None
     last = None  # the dict that following comment lines are attached to
+    doc_reset = set()  # ids of re-declared entities, whose old doc is replaced
 
     def add_doc(d, line):
-        d["doc"] = f"{d.get('doc', '')}\n{line}" if d.get("doc") else line
+        if id(d) in doc_reset:  # the first doc of a re-declaration replaces
+            doc_reset.discard(id(d))
+            d["doc"] = line
+        else:
+            d["doc"] = f"{d.get('doc', '')}\n{line}" if d.get("doc") else line
 
     for raw_line in text.replace("\r\n", "\n").split("\n"):
         line = raw_line.strip()
@@ -487,6 +492,7 @@ def wapi_to_structure(text: str, fname=None) -> dict:
             section_dict = structure.setdefault(section, {})
             if name in section_dict:  # allow declaring an entity in multiple pieces
                 entity = dict_deep_merge(section_dict[name], entity)
+                doc_reset.add(id(entity))
             section_dict[name] = entity
             cls = entity if (keyword == "class" and not delete) else None
             field_parent = entity if (keyword != "class" and not delete) else None
@@ -515,6 +521,7 @@ def wapi_to_structure(text: str, fname=None) -> dict:
             sub_dict = cls.setdefault(sub_key, {})
             if name in sub_dict:  # allow declaring an entity in multiple pieces
                 entity = dict_deep_merge(sub_dict[name], entity)
+                doc_reset.add(id(entity))
             sub_dict[name] = entity
             method = entity if (keyword == "method" and not delete) else None
             last = entity
@@ -555,6 +562,7 @@ def wapi_to_structure(text: str, fname=None) -> dict:
             fields_dict = field_parent.setdefault("fields", {})
             if name in fields_dict:  # allow declaring an entity in multiple pieces
                 entity = dict_deep_merge(fields_dict[name], entity)
+                doc_reset.add(id(entity))
             fields_dict[name] = entity
             last = entity
 
@@ -577,6 +585,7 @@ def wapi_to_structure(text: str, fname=None) -> dict:
             args_dict = method.setdefault("args", {})
             if name in args_dict:  # allow declaring an entity in multiple pieces
                 entity = dict_deep_merge(args_dict[name], entity)
+                doc_reset.add(id(entity))
             args_dict[name] = entity
             last = entity
 
