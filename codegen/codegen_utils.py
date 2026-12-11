@@ -108,6 +108,13 @@ def dict_deep_merge(a: dict, b: dict, allow_add: bool = True) -> dict:
                     result.pop(key, None)
                 else:
                     result[key] = dict_deep_merge(result[key], val, allow_add)
+            elif val.get("diff") == "REMOVE":
+                # A remove for an entity that is not in the base: without
+                # this check it would silently be added as a ghost entity.
+                raise RuntimeError(
+                    f"dict_deep_merge(): cannot remove {key!r}: "
+                    "it is not present in the base"
+                )
             elif allow_add:
                 result[key] = val
         else:

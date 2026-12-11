@@ -21,6 +21,19 @@
 * Reading codegen/definitions/diff_base.wapi
 * Reading codegen/definitions/diff_docs.wapi
 * Merging
+* Warning: dropped in the merge, not in base: diff_docs.structs.RequestAdapterOptions.fields.xr_compatible
+* Warning: dropped in the merge, not in base: diff_docs.structs.BindGroupLayoutEntry.fields.external_texture
+* Warning: dropped in the merge, not in base: diff_docs.structs.ExternalTextureBindingLayout
+* Warning: dropped in the merge, not in base: diff_docs.structs.CopyExternalImageDestInfo
+* Warning: dropped in the merge, not in base: diff_docs.structs.CopyExternalImageSourceInfo
+* Warning: dropped in the merge, not in base: diff_docs.classes.GPUDevice.properties.lost
+* Warning: dropped in the merge, not in base: diff_docs.classes.GPUDevice.properties.onuncapturederror
+* Warning: dropped in the merge, not in base: diff_docs.classes.GPUDevice.methods.import_external_texture
+* Warning: dropped in the merge, not in base: diff_docs.classes.GPUDevice.methods.push_error_scope
+* Warning: dropped in the merge, not in base: diff_docs.classes.GPUDevice.methods.pop_error_scope
+* Warning: dropped in the merge, not in base: diff_docs.classes.GPUBuffer.methods.get_mapped_range
+* Warning: dropped in the merge, not in base: diff_docs.classes.GPUQueue.methods.copy_external_image_to_texture
+* Warning: dropped in the merge, not in base: diff_docs.classes.GPUCanvasContext.properties.canvas
 * Adding async props and methods
 * Writing codegen/definitions/wgpu_api.wapi
 * Writing codegen/definitions/wgpu_api.json

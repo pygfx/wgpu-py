@@ -23,7 +23,7 @@ def make_base_api():
                 "methods": {
                     "bar": {
                         "args": {"x": {"type": "int", "default": ""}},
-                        "returns": {"type": "None"},
+                        "return_type": "None",
                     },
                 },
             }
@@ -33,7 +33,7 @@ def make_base_api():
 
 def make_diff_api():
     return {
-        "meta": {"filename": "test.wapi", "description": "", "notes": ""},
+        "meta": {"filename": "test.wapi", "description": ""},
         "structs": {
             "Point": {
                 "fields": {
@@ -50,9 +50,9 @@ def make_diff_api():
                 "methods": {
                     "bar": {
                         "args": {"x": {"type": "int | None", "default": "None"}},
-                        "returns": {"type": "int"},
+                        "return_type": "int",
                     },
-                    "baz": {"doc": "", "args": {}, "returns": {"type": "None"}},
+                    "baz": {"doc": "", "args": {}, "return_type": "None"},
                 }
             },
             "Spam": {"doc": "", "bases": [], "properties": {}, "methods": {}},
@@ -68,8 +68,8 @@ def test_diff_api_to_rst():
         "* Added: the ``z`` field of the ``Point`` struct.",
         "* Removed: the ``w`` field of the ``Point`` struct.",
         "* Removed: the ``Box`` struct.",
+        "* Changed: the ``Foo.bar`` method now returns ``int``.",
         "* Changed: the ``x`` argument of the ``Foo.bar`` method is now ``int | None``, defaults to ``None``.",
-        "* Changed: the return value of the ``Foo.bar`` method is now ``int``.",
         "* Added: the ``Foo.baz`` method.",
         "* Added: the ``Spam`` class.",
         "* Removed: the ``Old`` class.",

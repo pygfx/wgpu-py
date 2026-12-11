@@ -1,4 +1,5 @@
 import json
+import re
 
 from codegen_utils import print, dict_deep_merge
 from codegen_defs import complete_structure, read_definition_file, write_definition_file
@@ -15,6 +16,7 @@ def merge_defs():
     # Combine
     print("Merging")
     api = dict_deep_merge(webgpu, diff_base)
+    _report_dropped(diff_docs, api, "diff_docs")
     api = dict_deep_merge(api, diff_docs, allow_add=False)
 
     print("Adding async props and methods")
@@ -27,12 +29,24 @@ def merge_defs():
     api = complete_structure(api)
 
     api["meta"] = {
-        "description": "Definition of the base wgpu API, derived from 'webgpu.wapi', 'diff_base.wapi', 'diff_docs.wapi'.",
-        "notes": "The full API, including docs, in one file. This does *not* include enums/flags/structs from any of the backends.",
+        "description": "Definition of the base wgpu API, derived from 'webgpu.wapi', 'diff_base.wapi', 'diff_docs.wapi'.\n\nThe full API, including docs, in one file. This does *not* include enums/flags/structs from any of the backends.",
     }
 
     write_definition_file(api, "wgpu_api.wapi")
     write_definition_file(api, "wgpu_api.json")
+
+
+def _report_dropped(diff: dict, base: dict, path: str):
+    """Report diff content that the upcoming merge (with allow_add=False)
+    will silently drop, because its target is not present in the base -
+    e.g. a typo, or a doc for an entity that another diff removes.
+    """
+    for key, val in diff.items():
+        if isinstance(val, dict):
+            if isinstance(base.get(key), dict):
+                _report_dropped(val, base[key], f"{path}.{key}")
+            else:
+                print(f"Warning: dropped in the merge, not in base: {path}.{key}")
 
 
 def add_sync_properties_and_methods(api: dict):
@@ -62,7 +76,11 @@ def _make_prop_or_method_async(the_name, the_dict, current_names, new_collection
     # Add the current dict as-is
     new_collection[the_name] = the_dict
     # Need to replace?
-    type_str = the_dict["type"] if "type" in the_dict else the_dict["returns"]["type"]
+    type_str = the_dict.get("type") or the_dict.get("return_type")
+    if not type_str:
+        raise RuntimeError(
+            f"Element {the_name!r} has no type, so no sync variant can be made"
+        )
     if type_str.startswith(("GPUPromise[", "Promise[")):
         # Establish base name
         base_name = the_name
@@ -70,13 +88,14 @@ def _make_prop_or_method_async(the_name, the_dict, current_names, new_collection
             base_name = base_name[:-5].rstrip("_")
             if base_name in current_names:
                 return  # no need to replicate, e.g. create_compute_pipeline
-        # Create alt sync version
-        sync_type = type_str.split("Promise[")[1].rstrip("]")
+        # Create alt sync version. The promise wrapper is dropped, also
+        # when it is part of a union (e.g. "GPUPromise[X] | None").
+        sync_type = re.sub(r"\w*Promise\[([^\]]*)\]", r"\1", type_str)
         sync_dict = json.loads(json.dumps(the_dict))
         if "type" in sync_dict:
             sync_dict["type"] = sync_type
         else:
-            sync_dict["returns"]["type"] = sync_type
+            sync_dict["return_type"] = sync_type
         sync_dict["doc"] = f"The synchronous variant of {base_name}_async()."
         # Replace
         new_collection.pop(the_name)

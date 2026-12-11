@@ -361,7 +361,7 @@ BindGroupDescriptorStruct = BindGroupDescriptor | dict
 class BindGroupEntry(Struct):
     #:
     binding: int
-    #: `.GPUBuffer` | GPUSampler | `.GPUTexture` | GPUTextureView | object | `.structs.BufferBindingStruct`
+    #: `.GPUBuffer` | `.GPUSampler` | `.GPUTexture` | `.GPUTextureView` | object | `.structs.BufferBindingStruct`
     resource: (
         classes.GPUBuffer
         | classes.GPUSampler
@@ -418,7 +418,7 @@ ShaderModuleDescriptorStruct = ShaderModuleDescriptor | dict
 class ShaderModuleCompilationHint(Struct):
     #:
     entry_point: str
-    #: `.GPUPipelineLayout` | enums.AutoLayoutMode | None
+    #: `.GPUPipelineLayout` | `.enums.AutoLayoutMode` | None
     layout: classes.GPUPipelineLayout | enums.AutoLayoutModeEnum | None = None
 
 
@@ -451,7 +451,7 @@ ProgrammableStageStruct = ProgrammableStage | dict
 class ComputePipelineDescriptor(Struct):
     #:
     label: str = ""
-    #: `.GPUPipelineLayout` | enums.AutoLayoutMode
+    #: `.GPUPipelineLayout` | `.enums.AutoLayoutMode`
     layout: classes.GPUPipelineLayout | enums.AutoLayoutModeEnum
     #: `.structs.ProgrammableStageStruct`
     compute: ProgrammableStageStruct
@@ -464,7 +464,7 @@ ComputePipelineDescriptorStruct = ComputePipelineDescriptor | dict
 class RenderPipelineDescriptor(Struct):
     #:
     label: str = ""
-    #: `.GPUPipelineLayout` | enums.AutoLayoutMode
+    #: `.GPUPipelineLayout` | `.enums.AutoLayoutMode`
     layout: classes.GPUPipelineLayout | enums.AutoLayoutModeEnum
     #: `.structs.VertexStateStruct`
     vertex: VertexStateStruct

@@ -36,9 +36,10 @@ def write_definition_file(structure: dict, fname: str) -> None:
         raise RuntimeError(f"structure_to_wapi(): unknown section(s): {unknown!r}")
 
     # Put sections in predefined order, with an ordered meta at the top
-    meta = {"filename": fname}
-    for meta_key in ["description", "notes"]:
-        meta[meta_key] = structure["meta"][meta_key]
+    meta = {
+        "filename": fname,
+        "description": structure.get("meta", {}).get("description", ""),
+    }
     s = {"meta": meta}
     for section in _section_names:
         s[section] = structure.get(section, {})
@@ -67,7 +68,7 @@ def check_definition_structure(structure: dict):
 
         if section == "meta":
             for k, v in section_dict.items():
-                assert k in ("filename", "description", "notes")
+                assert k in ("filename", "description")
                 assert isinstance(v, str)
 
         if section == "flags":
@@ -193,20 +194,8 @@ def check_definition_structure(structure: dict):
                                     assert isinstance(method_dict_val, str)
                                 elif method_dict_key == "diff":
                                     assert method_dict_val in diff_actions
-                                elif method_dict_key == "returns":
-                                    assert isinstance(method_dict_val, dict)
-                                    for (
-                                        return_dict_key,
-                                        return_dict_val,
-                                    ) in method_dict_val.items():
-                                        if return_dict_key == "doc":
-                                            assert isinstance(return_dict_val, str)
-                                        elif return_dict_key == "type":
-                                            assert isinstance(return_dict_val, str)
-                                        else:
-                                            raise RuntimeError(
-                                                f"Invalid method returns dict key {return_dict_key!r}"
-                                            )
+                                elif method_dict_key == "return_type":
+                                    assert isinstance(method_dict_val, str)
                                 elif method_dict_key == "args":
                                     assert isinstance(method_dict_val, dict)
                                     for arg_name, arg_dict in method_dict_val.items():
@@ -311,6 +300,36 @@ _wapi_section_keywords = {
 _wapi_keyword_sections = {v: k for k, v in _wapi_section_keywords.items()}
 _wapi_indent = " " * 4
 
+# The reference to the README, written at the bottom of the meta block of
+# every wapi file, and omitted from the metadata when reading it.
+_wapi_readme_ref = "See README.md for syntax details."
+
+
+def _wapi_is_readme_ref(line: str) -> bool:
+    return bool(
+        re.search(r"readme", line, re.IGNORECASE)
+        and re.search(r"syntax", line, re.IGNORECASE)
+    )
+
+
+def _wapi_check_redeclare(old_entity: dict, new_entity: dict, kind: str, name: str):
+    """Refuse to re-declare an entity that was removed earlier in the same
+    file - the re-declared content would be silently swallowed.
+    """
+    if old_entity.get("diff") == "REMOVE" and new_entity.get("diff") != "REMOVE":
+        raise RuntimeError(
+            f"Cannot re-declare {kind} {name!r} after it was removed earlier "
+            "in the same file"
+        )
+
+
+def _wapi_check_type(the_type: str, name: str):
+    """Reject types that contain (no-)default/of keywords - these are the
+    result of a malformed line, and would end up in the generated code.
+    """
+    if the_type and re.search(r"\bof\b|\bdefault\b|\bnodefault\b", the_type):
+        raise RuntimeError(f"Invalid type {the_type!r} on {name!r}")
+
 
 def _wapi_parse_type_and_default(name, tail):
     """Parse the tail of an arg or struct-field line, e.g. "of int default 3",
@@ -340,6 +359,7 @@ def _wapi_parse_type_and_default(name, tail):
                     )
                 the_type = rest.strip() or None
                 rest = None
+        _wapi_check_type(the_type, name)
     if rest is not None:
         if rest == "nodefault":
             return the_type, ""
@@ -356,9 +376,10 @@ def wapi_to_structure(text: str, fname=None) -> dict:
 
     The file starts with a comment block for the meta: the first line
     mentions the filename (validated when the expected fname is given),
-    then an empty comment line, then the description, and after another
-    empty comment line the notes. The rest is keyword-driven; indentation
-    is only cosmetic:
+    then an empty comment line, then the description (in which empty
+    comment lines are paragraph breaks). A line referring to the README
+    for the syntax is omitted from the metadata - the writer adds it back.
+    The rest is keyword-driven; indentation is only cosmetic:
 
         # diff_base.wapi
         #
@@ -398,10 +419,9 @@ def wapi_to_structure(text: str, fname=None) -> dict:
 
     structure = {"meta": {}}
     meta = structure["meta"]
-    filename_seen = False
+    filename_seen = fname is None  # without a fname, there is no filename line
+    sep_seen = False  # whether the empty comment after the filename was seen
     desc_lines = []
-    note_lines = []
-    in_notes = False
 
     cls = None  # the dict of the current class
     method = None  # the dict of the current method
@@ -428,23 +448,23 @@ def wapi_to_structure(text: str, fname=None) -> dict:
                 content = content[1:]
             if re.match(r"^[-=]{2}", content):  # a banner (usable as a label)
                 continue
-            elif last is None:  # still in the meta block at the top
-                if not filename_seen:
-                    if fname is not None and content != fname:
-                        raise RuntimeError(
-                            f"The first line must be '# {fname}', got {line!r}"
-                        )
-                    filename_seen = True
-                elif not content and not desc_lines and not in_notes:
-                    pass  # the empty comment right after the filename
-                elif not content:
-                    in_notes = True
-                elif in_notes:
-                    note_lines.append(content)
-                else:
-                    desc_lines.append(content)
-            else:
+            # The writer escapes a doc line that looks like a banner with an
+            # extra space; lstrip so that it parses back without the space.
+            content = content.lstrip()
+            if last is not None:  # a doc line of the preceding element
                 add_doc(last, content)
+            elif not filename_seen:
+                if fname is not None and content != fname:
+                    raise RuntimeError(
+                        f"The first line must be '# {fname}', got {line!r}"
+                    )
+                filename_seen = True
+            elif not content and not desc_lines and not sep_seen:
+                sep_seen = True  # the empty comment right after the filename
+            elif _wapi_is_readme_ref(content):
+                pass  # omitted from the metadata; the writer adds it back
+            else:
+                desc_lines.append(content)
             continue
 
         # Split off a trailing doc, e.g. "field MAP_READ = 1  # Can be read"
@@ -491,6 +511,7 @@ def wapi_to_structure(text: str, fname=None) -> dict:
                 )
             section_dict = structure.setdefault(section, {})
             if name in section_dict:  # allow declaring an entity in multiple pieces
+                _wapi_check_redeclare(section_dict[name], entity, keyword, name)
                 entity = dict_deep_merge(section_dict[name], entity)
                 doc_reset.add(id(entity))
             section_dict[name] = entity
@@ -512,14 +533,18 @@ def wapi_to_structure(text: str, fname=None) -> dict:
                     raise RuntimeError(
                         f"Nothing expected after remove {keyword} {name}, got {rest!r}"
                     )
+            elif not name.isidentifier():
+                raise RuntimeError(f"Invalid {keyword} name {name!r} in: {body!r}")
             elif tail:
+                _wapi_check_type(tail.strip(), name)
                 if keyword == "method":
-                    entity["returns"] = {"type": tail.strip()}
+                    entity["return_type"] = tail.strip()
                 else:
                     entity["type"] = tail.strip()
             sub_key = "methods" if keyword == "method" else "properties"
             sub_dict = cls.setdefault(sub_key, {})
             if name in sub_dict:  # allow declaring an entity in multiple pieces
+                _wapi_check_redeclare(sub_dict[name], entity, keyword, name)
                 entity = dict_deep_merge(sub_dict[name], entity)
                 doc_reset.add(id(entity))
             sub_dict[name] = entity
@@ -538,6 +563,8 @@ def wapi_to_structure(text: str, fname=None) -> dict:
                     raise RuntimeError(
                         f"Nothing expected after remove field {name}, got {tail!r}"
                     )
+            elif not name.isidentifier():
+                raise RuntimeError(f"Invalid field name {name!r} in: {body!r}")
             elif field_kind == "flag":
                 if tail:
                     if not tail.startswith("= "):
@@ -561,6 +588,7 @@ def wapi_to_structure(text: str, fname=None) -> dict:
                         entity["default"] = default
             fields_dict = field_parent.setdefault("fields", {})
             if name in fields_dict:  # allow declaring an entity in multiple pieces
+                _wapi_check_redeclare(fields_dict[name], entity, "field", name)
                 entity = dict_deep_merge(fields_dict[name], entity)
                 doc_reset.add(id(entity))
             fields_dict[name] = entity
@@ -576,6 +604,8 @@ def wapi_to_structure(text: str, fname=None) -> dict:
                     raise RuntimeError(
                         f"Nothing expected after remove arg {name}, got {tail!r}"
                     )
+            elif not name.isidentifier():
+                raise RuntimeError(f"Invalid arg name {name!r} in: {body!r}")
             elif tail:
                 the_type, default = _wapi_parse_type_and_default(name, tail)
                 if the_type is not None:
@@ -584,6 +614,7 @@ def wapi_to_structure(text: str, fname=None) -> dict:
                     entity["default"] = default
             args_dict = method.setdefault("args", {})
             if name in args_dict:  # allow declaring an entity in multiple pieces
+                _wapi_check_redeclare(args_dict[name], entity, "arg", name)
                 entity = dict_deep_merge(args_dict[name], entity)
                 doc_reset.add(id(entity))
             args_dict[name] = entity
@@ -595,8 +626,12 @@ def wapi_to_structure(text: str, fname=None) -> dict:
         if trailing_doc is not None:
             add_doc(entity, trailing_doc)
 
+    # Trim blank lines at the start and end of the description
+    while desc_lines and not desc_lines[0]:
+        desc_lines.pop(0)
+    while desc_lines and not desc_lines[-1]:
+        desc_lines.pop()
     meta["description"] = "\n".join(desc_lines)
-    meta["notes"] = "\n".join(note_lines)
 
     if fname is not None and not filename_seen:
         raise RuntimeError(f"Expected '# {fname}' as the first line, got no comments")
@@ -607,10 +642,6 @@ def wapi_to_structure(text: str, fname=None) -> dict:
 def prepare_structure_for_wapi(structure: dict) -> dict:
     """Prepare a structure for the wapi format, returning a new structure:
 
-    * Any returns doc is folded into the method's doc, as a "Returns: ..."
-      paragraph (dropping trivial None-docs), and a returns dict without a
-      type is dropped - the wapi format has no place for a doc on the
-      return value.
     * Entities marked with diff REMOVE are reduced to just that marker.
     * Empty doc strings, empty sub-dicts, and the meta filename are dropped
       - the wapi format does not store them. An empty default is kept: it
@@ -619,17 +650,7 @@ def prepare_structure_for_wapi(structure: dict) -> dict:
     """
     s = json.loads(json.dumps(structure))
     s.get("meta", {}).pop("filename", None)
-
-    for class_dict in s.get("classes", {}).values():
-        for method_dict in class_dict.get("methods", {}).values():
-            returns = method_dict.get("returns")
-            if returns:
-                rdoc = returns.pop("doc", "").strip()
-                if rdoc and rdoc not in ("None", "None."):
-                    doc = method_dict.get("doc", "").rstrip()
-                    method_dict["doc"] = f"{doc}\n\nReturns: {rdoc}".strip()
-                if not returns:
-                    del method_dict["returns"]
+    s.get("meta", {}).pop("notes", None)  # legacy: notes folded into description
 
     # Sub-dicts that hold named entities (args, fields, methods, ...) are
     # not representable when empty, unlike an entity dict that is empty
@@ -640,15 +661,20 @@ def prepare_structure_for_wapi(structure: dict) -> dict:
         "fields",
         "properties",
         "methods",
-        "returns",
     ]
 
     def fix(d):
+        if d.get("diff") == "REMOVE":
+            # A removed entity is just the marker (plus its doc - a remove
+            # line can carry a doc, e.g. the reason of the removal)
+            doc = d.get("doc", "")
+            d.clear()
+            d["diff"] = "REMOVE"
+            if doc:
+                d["doc"] = doc
+            return
         for key, val in list(d.items()):
-            if key == "diff" and val == "REMOVE":
-                d.clear()
-                d["diff"] = "REMOVE"
-            elif isinstance(val, dict):
+            if isinstance(val, dict):
                 fix(val)
                 if not val and key in container_keys:
                     del d[key]
@@ -686,7 +712,7 @@ def complete_structure(structure: dict) -> dict:
         order(class_dict, ("doc", "diff", "bases", "methods", "properties"))
         for method_dict in class_dict["methods"].values():
             method_dict.setdefault("args", {})
-            order(method_dict, ("doc", "diff", "returns", "args"))
+            order(method_dict, ("doc", "diff", "return_type", "args"))
         for prop_dict in class_dict["properties"].values():
             order(prop_dict, ("type", "doc", "diff"))
     for section in ("flags", "enums", "structs"):
@@ -711,8 +737,9 @@ def structure_to_wapi(structure: dict, fname: str) -> str:
     wapi_to_structure(): parsing the result reproduces the structure.
 
     The first line mentions the given filename, then the meta section is
-    written as a comment block: an empty comment line, the description,
-    and after another empty comment line the notes. Docs are written as a
+    written as a comment block: an empty comment line, the description
+    (empty comment lines are paragraph breaks), and after another empty
+    comment line the reference to the README. Docs are written as a
     trailing comment (single line) or as comment lines below the element
     (multi-line doc, and always for classes and methods). Elements are
     written in a fixed indentation (4 spaces per level), and sections are
@@ -728,14 +755,19 @@ def structure_to_wapi(structure: dict, fname: str) -> str:
     # Write the meta section as a comment block at the top
     lines.append(f"# {fname}")
     meta = structure.get("meta", {})
-    if meta.get("description"):
+    description_lines = [
+        line
+        for line in meta.get("description", "").split("\n")
+        if not _wapi_is_readme_ref(line)
+    ]
+    while description_lines and not description_lines[-1]:
+        description_lines.pop()
+    if description_lines:
         lines.append("#")
-        for line in meta["description"].split("\n"):
-            lines.append(("# " + line).rstrip())
-    if meta.get("notes"):
-        lines.append("#")
-        for line in meta["notes"].split("\n"):
-            lines.append(("# " + line).rstrip())
+        for line in description_lines:
+            lines.append(_wapi_comment_line(line))
+    lines.append("#")
+    lines.append("# " + _wapi_readme_ref)
 
     for section, section_dict in structure.items():
         if section == "meta" or not section_dict:
@@ -746,7 +778,12 @@ def structure_to_wapi(structure: dict, fname: str) -> str:
         for name, entity_dict in section_dict.items():
             add_blank()
             if entity_dict.get("diff") == "REMOVE":
-                lines.append(f"remove {keyword} {name}")
+                _wapi_write_element(
+                    lines,
+                    f"remove {keyword} {name}",
+                    entity_dict.get("doc", ""),
+                    _wapi_indent,
+                )
                 continue
             if section == "classes":
                 bases = entity_dict.get("bases", [])
@@ -779,6 +816,19 @@ def structure_to_wapi(structure: dict, fname: str) -> str:
     return "\n".join(lines).lstrip() + "\n"
 
 
+def _wapi_comment_line(line: str) -> str:
+    """Write a line of meta text or doc text as a comment. A line that
+    looks like a banner is escaped with an extra space; a blank line
+    becomes an empty comment (a paragraph break).
+    """
+    if not line:
+        return "#"
+    elif re.match(r"^[-=]{2}", line):
+        return "#  " + line
+    else:
+        return ("# " + line).rstrip()
+
+
 def _wapi_write_element(lines, element_line, doc, doc_indent, doc_on_new_line=False):
     """Write an element line, with its doc as a trailing comment (when the
     doc is a single line) or as comment lines below it (multi-line doc, and
@@ -790,18 +840,21 @@ def _wapi_write_element(lines, element_line, doc, doc_indent, doc_on_new_line=Fa
         lines.append(element_line)
         if doc:
             for line in doc.split("\n"):
-                lines.append((doc_indent + "# " + line).rstrip())
+                comment = _wapi_comment_line(line)
+                lines.append((doc_indent + comment).rstrip())
 
 
 def _wapi_write_class_child(lines, keyword, name, d, indent):
     """Write a property or method of a class, including the method's args."""
     doc_indent = indent + _wapi_indent
     if d.get("diff") == "REMOVE":
-        lines.append(f"{indent}remove {keyword} {name}")
+        _wapi_write_element(
+            lines, f"{indent}remove {keyword} {name}", d.get("doc", ""), doc_indent
+        )
         return
     if keyword == "method":
-        returns_type = d.get("returns", {}).get("type")
-        type_str = f" of {returns_type}" if returns_type else ""
+        return_type = d.get("return_type")
+        type_str = f" of {return_type}" if return_type else ""
         _wapi_write_element(
             lines,
             f"{indent}method {name}{type_str}",
@@ -822,7 +875,9 @@ def _wapi_write_field(lines, kind, name, d, indent):
     """Write a field of a flag, enum, or struct."""
     doc_indent = indent + _wapi_indent
     if d.get("diff") == "REMOVE":
-        lines.append(f"{indent}remove field {name}")
+        _wapi_write_element(
+            lines, f"{indent}remove field {name}", d.get("doc", ""), doc_indent
+        )
         return
     if kind == "flag":
         value_str = f" = {d['value']}" if "value" in d else ""
@@ -845,7 +900,9 @@ def _wapi_write_arg(lines, name, d, indent):
     """Write an arg of a method."""
     doc_indent = indent + _wapi_indent
     if d.get("diff") == "REMOVE":
-        lines.append(f"{indent}remove arg {name}")
+        _wapi_write_element(
+            lines, f"{indent}remove arg {name}", d.get("doc", ""), doc_indent
+        )
         return
     parts = [f"{indent}arg {name}"]
     if d.get("type"):

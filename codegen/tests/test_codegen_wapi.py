@@ -7,6 +7,7 @@ import json
 import re
 from codegen_defs import (
     check_definition_structure,
+    complete_structure,
     prepare_structure_for_wapi,
     read_definition_file,
     structure_to_json,
@@ -23,8 +24,7 @@ def make_structure():
     """A structure that covers all features of the wapi format."""
     return {
         "meta": {
-            "description": "A test structure.",
-            "notes": "Covers all sections.",
+            "description": "A test structure.\n\nCovers all sections.",
         },
         "flags": {
             "Fruit": {
@@ -63,7 +63,7 @@ def make_structure():
                 "methods": {
                     "eat_async": {
                         "doc": "Eat some fruit.",
-                        "returns": {"type": "GPUPromise[FruitBasket]"},
+                        "return_type": "GPUPromise[FruitBasket]",
                         "args": {
                             "fruit": {"type": "Fruit", "doc": "the fruit to eat"},
                             "count": {
@@ -90,6 +90,8 @@ def make_structure_text():
         # A test structure.
         #
         # Covers all sections.
+        #
+        # See README.md for syntax details.
 
         # ==== flags =======================================================================================
         # ==================================================================================================
@@ -139,7 +141,7 @@ def make_structure_text():
 
 
 def test_parse():
-    structure = wapi_to_structure(make_structure_text())
+    structure = wapi_to_structure(make_structure_text(), "test.wapi")
     check_definition_structure(structure)
     assert structure == make_structure()
 
@@ -152,7 +154,7 @@ def test_write():
 def test_roundtrip_synthetic():
     structure = make_structure()
     text = structure_to_wapi(structure, "test.wapi")
-    structure2 = wapi_to_structure(text)
+    structure2 = wapi_to_structure(text, "test.wapi")
     assert structure2 == structure
 
 
@@ -224,7 +226,7 @@ def test_docs_trailing_block_and_meta():
     doc = structure["flags"]["SomeFlag"]["fields"]["MAP_READ"]["doc"]
     assert doc == "first line of the doc\nsecond line of the doc"
     assert "doc" not in structure["flags"]["SomeFlag"]["fields"]["MAP_WRITE"]
-    assert structure["meta"] == {"description": "One-line description.", "notes": ""}
+    assert structure["meta"] == {"description": "One-line description."}
 
 
 def test_defaults_and_nodefault():
@@ -313,7 +315,7 @@ def test_empty_default_roundtrip():
     ] = ""
     text = structure_to_wapi(structure, "test.wapi")
     assert "arg count of int nodefault" in text
-    assert wapi_to_structure(text) == structure
+    assert wapi_to_structure(text, "test.wapi") == structure
 
 
 def test_filename_validation():
@@ -355,14 +357,14 @@ def test_redeclare_merges():
     )
     structure = wapi_to_structure(text)
     assert structure["classes"]["C"]["methods"]["m"] == {
-        "returns": {"type": "int"},
+        "return_type": "int",
         "args": {"a": {"type": "int"}, "b": {"type": "int", "default": "3"}},
     }
     assert structure["flags"]["F"]["fields"] == {"A": {"value": 1}, "B": {"value": 2}}
     # The doc of a re-declared entity is replaced, not appended
     m = structure["classes"]["D"]["methods"]["m"]
     assert m["doc"] == "new doc"
-    assert m["returns"] == {"type": "int"}
+    assert m["return_type"] == "int"
 
 
 def test_banner_comment_is_label():
@@ -425,7 +427,7 @@ def test_readme_example():
     assert cls["doc"] == "The class doc, one comment line per line of doc."
     assert cls["properties"]["some_prop"] == {"type": "int", "doc": "the property doc"}
     method = cls["methods"]["some_method"]
-    assert method["returns"] == {"type": "str"}
+    assert method["return_type"] == "str"
     assert method["doc"] == "The method doc, one comment line per line of doc."
     assert method["args"]["new_arg_ext"] == {"type": "bool", "default": "False"}
     assert method["args"]["arg1"] == {
@@ -433,6 +435,83 @@ def test_readme_example():
         "default": "",  # nodefault, changed below
         "doc": "nodefault removes a previously defined default",
     }
+
+
+def test_meta_readme_ref():
+    # The metadata is limited to the description; the reference to the
+    # README is omitted from it when reading, and added back (after a
+    # blank comment line) when writing.
+    text = dedent(
+        """
+        # test.wapi
+        #
+        # A description.
+        #
+        # See README.md for syntax details.
+
+        flag F
+            field A = 1
+        """
+    )
+    structure = wapi_to_structure(text, "test.wapi")
+    assert structure["meta"] == {"description": "A description."}
+
+    text2 = structure_to_wapi(structure, "test.wapi")
+    head = text2.split("\n\n")[0]
+    assert (
+        head
+        == dedent(
+            """
+        # test.wapi
+        #
+        # A description.
+        #
+        # See README.md for syntax details.
+        """
+        ).strip()
+    )
+    assert wapi_to_structure(text2, "test.wapi")["meta"] == {
+        "description": "A description."
+    }
+
+
+def test_review_fixes():
+    # An empty description roundtrips
+    s = {
+        "meta": {"description": ""},
+        "flags": {"F": {"fields": {"A": {"value": 1}}}},
+    }
+    assert wapi_to_structure(structure_to_wapi(s, "test.wapi"), "test.wapi") == s
+
+    # Doc lines that look like a banner are escaped by the writer
+    s = {
+        "meta": {"description": ""},
+        "flags": {"F": {"doc": "Line1\n--force flag info\nLine3"}},
+    }
+    assert wapi_to_structure(structure_to_wapi(s, "test.wapi"), "test.wapi") == s
+
+    # The doc of a removed entity is written and parsed back
+    s = {
+        "meta": {"description": ""},
+        "flags": {"F": {"diff": "REMOVE", "doc": "reason: deprecated"}},
+    }
+    assert wapi_to_structure(structure_to_wapi(s, "test.wapi"), "test.wapi") == s
+
+    # prepare() works on a completed structure that has removed entities
+    s = complete_structure({"classes": {"C": {"diff": "REMOVE"}}})
+    assert prepare_structure_for_wapi(s)["classes"]["C"] == {"diff": "REMOVE"}
+
+    # Garbage that used to be accepted silently is now an error
+    for text in [
+        "remove flag F\n\nflag F\n    field A = 1\n",  # re-declare after remove
+        "class C\n    property belly int\n",  # missing "of"
+        "class C\n    method m of int default nodefault\n",  # bad tail
+        "class C\n    method m of of int\n",  # double "of"
+        "flag F\n    field a-b = 1\n",  # invalid field name
+        "class C\n    method m\n        arg x of int default 3 default 4\n",
+    ]:
+        with raises(RuntimeError):
+            wapi_to_structure(text)
 
 
 def test_parse_errors():
@@ -470,7 +549,6 @@ def test_prepare_structure_for_wapi():
         "meta": {
             "filename": "test.wapi",
             "description": "A test structure.",
-            "notes": "",
         },
         "enums": {
             "Color": {
@@ -483,11 +561,12 @@ def test_prepare_structure_for_wapi():
                 "methods": {
                     "eat": {
                         "doc": "Eat some fruit.",
-                        "returns": {"type": "None", "doc": "A fruit."},
+                        "return_type": "None",
                         "args": {"fruit": {"type": "Fruit", "default": ""}},
                     },
                     "sniff": {
-                        "returns": {"doc": "Nothing."},
+                        "doc": "",
+                        "return_type": "None",
                         "args": {},
                     },
                     "burp": {"diff": "REMOVE", "doc": "gone"},
@@ -497,18 +576,18 @@ def test_prepare_structure_for_wapi():
     }
     prepared = prepare_structure_for_wapi(structure)
     assert prepared == {
-        "meta": {"description": "A test structure.", "notes": ""},
+        "meta": {"description": "A test structure."},
         "enums": {"Color": {"fields": {"red": {"value": "red"}}}},
         "classes": {
             "Eater": {
                 "methods": {
                     "eat": {
-                        "doc": "Eat some fruit.\n\nReturns: A fruit.",
-                        "returns": {"type": "None"},
+                        "doc": "Eat some fruit.",
+                        "return_type": "None",
                         "args": {"fruit": {"type": "Fruit", "default": ""}},
                     },
-                    "sniff": {"doc": "Returns: Nothing."},
-                    "burp": {"diff": "REMOVE"},
+                    "sniff": {"return_type": "None"},
+                    "burp": {"diff": "REMOVE", "doc": "gone"},
                 }
             }
         },
@@ -569,7 +648,7 @@ def test_write_definition_file_api(monkeypatch):
     ((filename, text),) = written.items()
     assert str(filename).endswith("diff_base.wapi")
     assert text == structure_to_wapi(structure, "diff_base.wapi")
-    assert wapi_to_structure(text) == structure
+    assert wapi_to_structure(text, "diff_base.wapi") == structure
 
 
 def dedent(text):

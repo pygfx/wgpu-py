@@ -23,8 +23,7 @@ def make_structure():
     return {
         "meta": {
             "filename": "test.wapi",
-            "description": "A test structure.",
-            "notes": "Covers all sections.",
+            "description": "A test structure.\n\nCovers all sections.",
         },
         "flags": {
             "Fruit": {
@@ -61,13 +60,13 @@ def make_structure():
                 "methods": {
                     "cook": {
                         "doc": "cook doc",
-                        "returns": {"type": "int", "doc": ""},
+                        "return_type": "int",
                         "args": {
                             "temp": {"type": "int", "default": "100", "doc": ""},
                             "keep": {"type": "bool", "default": "", "diff": "REMOVE"},
                         },
                     },
-                    "d1_foo": {"doc": "", "returns": {"type": "None"}, "args": {}},
+                    "d1_foo": {"doc": "", "return_type": "None", "args": {}},
                 },
             }
         },
@@ -110,7 +109,7 @@ def test_write_definition_file(monkeypatch):
     # The wapi version parses back to the same structure (after preparing
     # it for the wapi format, e.g. dropping the meta filename)
     write_definition_file(structure, "test.wapi")
-    s2 = wapi_to_structure(written.popitem()[1])
+    s2 = wapi_to_structure(written.popitem()[1], "test.wapi")
     expected = prepare_structure_for_wapi(structure)
     check_definition_structure(s2)
     assert s2 == expected
@@ -210,9 +209,9 @@ def test_check_definition_structure():
         check_definition_structure(
             {"classes": {"C": {"methods": {"ok": {"bogus": 1}}}}}
         )
-    with raises(RuntimeError):
+    with raises(AssertionError):
         check_definition_structure(
-            {"classes": {"C": {"methods": {"ok": {"returns": {"bogus": "int"}}}}}}
+            {"classes": {"C": {"methods": {"ok": {"return_type": 3}}}}}
         )
     with raises(RuntimeError):
         check_definition_structure(
@@ -232,7 +231,7 @@ def test_complete_structure():
         "classes": {
             "C": {
                 "doc": "A class.",
-                "methods": {"m": {"returns": {"type": "None"}}},
+                "methods": {"m": {"return_type": "None"}},
             }
         },
     }
@@ -243,7 +242,7 @@ def test_complete_structure():
     assert list(s["classes"]["C"].keys()) == ["doc", "bases", "methods", "properties"]
     assert s["classes"]["C"]["bases"] == []
     assert s["classes"]["C"]["properties"] == {}
-    assert list(s["classes"]["C"]["methods"]["m"].keys()) == ["returns", "args"]
+    assert list(s["classes"]["C"]["methods"]["m"].keys()) == ["return_type", "args"]
     assert s["classes"]["C"]["methods"]["m"]["args"] == {}
     # The original is not modified
     assert "fields" not in structure["enums"]["E"]
@@ -291,3 +290,73 @@ if __name__ == "__main__":
             print(f"Running {func.__name__} ...")
             func()
     print("Done")
+
+
+def test_resolve_crossrefs():
+    # Both refs are resolved, also when they are close together
+    from write_api import resolve_crossrefs
+
+    out = resolve_crossrefs(" flags.BufferUsage and flags.TextureUsage ")
+    assert "`.flags.BufferUsage`" in out
+    assert "`.flags.TextureUsage`" in out
+    assert out.count("`") == 4
+
+
+def test_make_prop_or_method_async_promise_union():
+    # A promise type in a union produces a correct sync type
+    from merge_defs import _make_prop_or_method_async
+
+    d = {"return_type": "GPUPromise[GPUAdapter] | None"}
+    new_collection = {}
+    _make_prop_or_method_async("request_adapter_async", d, set(), new_collection)
+    assert new_collection["request_adapter_sync"]["return_type"] == "GPUAdapter | None"
+
+
+def test_write_structs_empty_struct(monkeypatch):
+    # An empty struct produces a valid (pass) body
+    import codegen_utils
+    import write_api
+
+    written = {}
+
+    def mock_write_file(text, filename):
+        written[str(filename)] = text
+
+    monkeypatch.setattr(codegen_utils, "_write_file", mock_write_file)
+    write_api.write_structs(
+        {"EmptyStruct": {"fields": {}}, "Full": {"fields": {"x": {"type": "int"}}}}
+    )
+    (code,) = written.values()
+    assert "class EmptyStruct(Struct):" in code
+    assert "\n    pass\n" in code
+
+
+def test_idl_comments_and_eof():
+    from extract_idl import IdlParser
+
+    # A source without a trailing newline must not hang the parser
+    p = IdlParser("interface GPUFoo {\nattribute DOMString bar;\n};")
+    p.parse(verbose=False)
+    assert "GPUFoo" in p.classes
+
+    # Block comments: multi-line, code after the close, and a // inside a string
+    p = IdlParser(
+        "/* see\nhttps://webgpu.spec */\n"
+        "interface GPUFoo {\n"
+        "attribute DOMString bar;\n"
+        "};\n"
+    )
+    p.parse(verbose=False)
+    assert "bar" in p.classes["GPUFoo"].properties
+
+    # Comment removal leaves string literals alone, and block comments
+    # keep code that follows the close (also on the same line)
+    text = IdlParser._remove_comments(
+        None,
+        'attribute DOMString url = "http://example.com"; // comment\n',
+    )
+    assert text == 'attribute DOMString url = "http://example.com"; \n'
+    text = IdlParser._remove_comments(
+        None, "/* multi\nline */ attribute DOMString bar;\n"
+    )
+    assert text == "\n attribute DOMString bar;\n"

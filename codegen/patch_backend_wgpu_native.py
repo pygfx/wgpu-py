@@ -456,9 +456,9 @@ class CStructPatcher(Patcher):
             for c in line.strip():
                 if c == "#":
                     break  # we can ignore this line past the comment in terms of nested structures
-                elif c == "(":
+                elif c in "([{":
                     brace_count += 1
-                elif c == ")":
+                elif c in ")]}":
                     brace_count -= 1
             if brace_count == 0:
                 # here we finished through the multi line structure

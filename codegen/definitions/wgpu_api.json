@@ -1,8 +1,7 @@
 {
   "meta": {
     "filename": "wgpu_api.json",
-    "description": "Definition of the base wgpu API, derived from 'webgpu.wapi', 'diff_base.wapi', 'diff_docs.wapi'.",
-    "notes": "The full API, including docs, in one file. This does *not* include enums/flags/structs from any of the backends."
+    "description": "Definition of the base wgpu API, derived from 'webgpu.wapi', 'diff_base.wapi', 'diff_docs.wapi'.\n\nThe full API, including docs, in one file. This does *not* include enums/flags/structs from any of the backends."
   },
   "flags": {
     "BufferUsage": {
@@ -2272,7 +2271,7 @@
       "methods": {
         "request_adapter_async": {
           "doc": "Request a GPUAdapter, which represents a physical GPU (or a software equivalent).\n\nThe adapter can be used to inspect the capabilities (features and limits) of the GPU,\nand to request a GPUDevice. If no suitable adapter is available, None is returned.\n\nReturns: A GPUAdapter, or None if no suitable adapter was found.",
-          "returns": { "type": "GPUPromise[GPUAdapter]" },
+          "return_type": "GPUPromise[GPUAdapter]",
           "args": {
             "options": {
               "type": "structs.RequestAdapterOptionsStruct | None",
@@ -2283,7 +2282,7 @@
         },
         "request_adapter_sync": {
           "doc": "The synchronous variant of request_adapter_async().",
-          "returns": { "type": "GPUAdapter" },
+          "return_type": "GPUAdapter",
           "args": {
             "options": {
               "type": "structs.RequestAdapterOptionsStruct | None",
@@ -2294,22 +2293,22 @@
         },
         "get_preferred_canvas_format": {
           "doc": "Get the preferred texture format for presenting to a canvas.\n\nUsing this format for the format field of structs.CanvasConfiguration avoids a conversion when presenting.\n\nReturns: An enums.TextureFormat, either rgba8unorm or bgra8unorm.",
-          "returns": { "type": "enums.TextureFormatEnum" },
+          "return_type": "enums.TextureFormatEnum",
           "args": {  }
         },
         "enumerate_adapters_async": {
           "doc": "Get a list of adapter objects available on the current system.",
-          "returns": { "type": "GPUPromise[list[GPUAdapter]]" },
+          "return_type": "GPUPromise[list[GPUAdapter]]",
           "args": {  }
         },
         "enumerate_adapters_sync": {
           "doc": "Get a list of adapter objects available on the current system.",
-          "returns": { "type": "list[GPUAdapter]" },
+          "return_type": "list[GPUAdapter]",
           "args": {  }
         },
         "get_canvas_context": {
           "doc": "Get the GPUCanvasContext object for the appropriate backend.\n\nNote that the recommended way to get a context is to instead use the ``rendercanvas`` library.\n\nThe ``present_info`` dict should have a ``window`` field containing the window id. On Linux there should also be ``platform`` field to distinguish between 'wayland' and 'x11', and a ``display`` field for the display id. For the Pyodide backend, the ``window`` is the ``<canvas>`` object. This dict is an interface between `rendercanvas`` and ``wgpu-py``.",
-          "returns": { "type": "GPUCanvasContext" },
+          "return_type": "GPUCanvasContext",
           "args": {
             "present_info": { "type": "dict", "default": "", "doc": "The low-level presentation info." }
           }
@@ -2325,7 +2324,7 @@
       "methods": {
         "request_device_async": {
           "doc": "Request a GPUDevice from the adapter.\n\nThe device is the main object used to create resources and to submit work. An adapter can\nonly provide a single device; if it was already used, or if the requested features or limits\nare not supported, the request fails.\n\nReturns: A GPUDevice.",
-          "returns": { "type": "GPUPromise[GPUDevice]" },
+          "return_type": "GPUPromise[GPUDevice]",
           "args": {
             "descriptor": {
               "type": "structs.DeviceDescriptorStruct | None",
@@ -2336,7 +2335,7 @@
         },
         "request_device_sync": {
           "doc": "The synchronous variant of request_device_async().",
-          "returns": { "type": "GPUDevice" },
+          "return_type": "GPUDevice",
           "args": {
             "descriptor": {
               "type": "structs.DeviceDescriptorStruct | None",
@@ -2365,12 +2364,12 @@
       "methods": {
         "destroy": {
           "doc": "Destroy the device, preventing further operations on it.\n\nOutstanding asynchronous operations fail. The device is lost with the reason enums.DeviceLostReason.destroyed, and all resources\ncreated by the device become unusable. Destroying a device multiple times is allowed.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {  }
         },
         "create_buffer": {
           "doc": "Create a GPUBuffer, a block of memory that can be used by the GPU.\n\nData can be written to the buffer using GPUQueue.write_buffer(), copy commands, or by mapping it (see GPUBuffer.map_async()).\n\nReturns: A GPUBuffer.",
-          "returns": { "type": "GPUBuffer" },
+          "return_type": "GPUBuffer",
           "args": {
             "descriptor": {
               "type": "structs.BufferDescriptorStruct",
@@ -2381,7 +2380,7 @@
         },
         "create_texture": {
           "doc": "Create a GPUTexture, an image resource (1D, 2D or 3D) that can be sampled or rendered to.\n\nTextures are not accessed directly by shaders; use GPUTexture.create_view() to obtain a GPUTextureView.\n\nReturns: A GPUTexture.",
-          "returns": { "type": "GPUTexture" },
+          "return_type": "GPUTexture",
           "args": {
             "descriptor": {
               "type": "structs.TextureDescriptorStruct",
@@ -2392,7 +2391,7 @@
         },
         "create_sampler": {
           "doc": "Create a GPUSampler, which defines how a texture is sampled (filtering and addressing) in a shader.\n\nReturns: A GPUSampler.",
-          "returns": { "type": "GPUSampler" },
+          "return_type": "GPUSampler",
           "args": {
             "descriptor": {
               "type": "structs.SamplerDescriptorStruct | None",
@@ -2403,7 +2402,7 @@
         },
         "create_bind_group_layout": {
           "doc": "Create a GPUBindGroupLayout, which describes the types and visibility of the resources in a bind group.\n\nA bind group layout is used in create_bind_group() and create_pipeline_layout().\n\nReturns: A GPUBindGroupLayout.",
-          "returns": { "type": "GPUBindGroupLayout" },
+          "return_type": "GPUBindGroupLayout",
           "args": {
             "descriptor": {
               "type": "structs.BindGroupLayoutDescriptorStruct",
@@ -2414,7 +2413,7 @@
         },
         "create_pipeline_layout": {
           "doc": "Create a GPUPipelineLayout, which describes all bind groups (and immediate data) used by a pipeline.\n\nReturns: A GPUPipelineLayout.",
-          "returns": { "type": "GPUPipelineLayout" },
+          "return_type": "GPUPipelineLayout",
           "args": {
             "descriptor": {
               "type": "structs.PipelineLayoutDescriptorStruct",
@@ -2425,7 +2424,7 @@
         },
         "create_bind_group": {
           "doc": "Create a GPUBindGroup, which binds actual resources (buffers, textures, samplers) to the slots described by a layout.\n\nBind groups are set on a pass encoder with GPUBindingCommandsMixin.set_bind_group().\n\nReturns: A GPUBindGroup.",
-          "returns": { "type": "GPUBindGroup" },
+          "return_type": "GPUBindGroup",
           "args": {
             "descriptor": {
               "type": "structs.BindGroupDescriptorStruct",
@@ -2436,7 +2435,7 @@
         },
         "create_shader_module": {
           "doc": "Create a GPUShaderModule from shader source code (WGSL).\n\nCompilation errors do not raise immediately; use GPUShaderModule.get_compilation_info() to inspect messages,\nor use error scopes (see push_error_scope()).\n\nReturns: A GPUShaderModule.",
-          "returns": { "type": "GPUShaderModule" },
+          "return_type": "GPUShaderModule",
           "args": {
             "descriptor": {
               "type": "structs.ShaderModuleDescriptorStruct",
@@ -2447,7 +2446,7 @@
         },
         "create_compute_pipeline": {
           "doc": "Create a GPUComputePipeline, which describes a compute shader and its resources.\n\nThe pipeline is created immediately, which may block while the shader is compiled. Prefer create_compute_pipeline_async() when possible.\n\nReturns: A GPUComputePipeline.",
-          "returns": { "type": "GPUComputePipeline" },
+          "return_type": "GPUComputePipeline",
           "args": {
             "descriptor": {
               "type": "structs.ComputePipelineDescriptorStruct",
@@ -2458,7 +2457,7 @@
         },
         "create_render_pipeline": {
           "doc": "Create a GPURenderPipeline, which describes the full state of the graphics pipeline: shaders, vertex layout, rasterization, depth/stencil, blending and render targets.\n\nThe pipeline is created immediately, which may block while the shaders are compiled. Prefer create_render_pipeline_async() when possible.\n\nReturns: A GPURenderPipeline.",
-          "returns": { "type": "GPURenderPipeline" },
+          "return_type": "GPURenderPipeline",
           "args": {
             "descriptor": {
               "type": "structs.RenderPipelineDescriptorStruct",
@@ -2469,7 +2468,7 @@
         },
         "create_compute_pipeline_async": {
           "doc": "Asynchronous version of create_compute_pipeline().\n\nThe result is ready to be used without additional delay once the promise (or future) resolves. If creation fails, a GPUPipelineError is raised instead of an error being generated on the device.\nUsing this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.\n\nReturns: A GPUComputePipeline (awaitable).",
-          "returns": { "type": "GPUPromise[GPUComputePipeline]" },
+          "return_type": "GPUPromise[GPUComputePipeline]",
           "args": {
             "descriptor": {
               "type": "structs.ComputePipelineDescriptorStruct",
@@ -2480,7 +2479,7 @@
         },
         "create_render_pipeline_async": {
           "doc": "Asynchronous version of create_render_pipeline().\n\nThe result is ready to be used without additional delay once the promise (or future) resolves. If creation fails, a GPUPipelineError is raised instead of an error being generated on the device.\nUsing this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.\n\nReturns: A GPURenderPipeline (awaitable).",
-          "returns": { "type": "GPUPromise[GPURenderPipeline]" },
+          "return_type": "GPUPromise[GPURenderPipeline]",
           "args": {
             "descriptor": {
               "type": "structs.RenderPipelineDescriptorStruct",
@@ -2491,7 +2490,7 @@
         },
         "create_command_encoder": {
           "doc": "Create a GPUCommandEncoder, used to record GPU commands (passes and copies).\n\nFinish the encoder with GPUCommandEncoder.finish() and submit the result with GPUQueue.submit().\n\nReturns: A GPUCommandEncoder.",
-          "returns": { "type": "GPUCommandEncoder" },
+          "return_type": "GPUCommandEncoder",
           "args": {
             "descriptor": {
               "type": "structs.CommandEncoderDescriptorStruct | None",
@@ -2502,7 +2501,7 @@
         },
         "create_render_bundle_encoder": {
           "doc": "Create a GPURenderBundleEncoder, used to pre-record a sequence of render commands that can be replayed in many render passes.\n\nThe attachment formats given in the descriptor determine in which render passes the resulting bundle can be used.\n\nReturns: A GPURenderBundleEncoder.",
-          "returns": { "type": "GPURenderBundleEncoder" },
+          "return_type": "GPURenderBundleEncoder",
           "args": {
             "descriptor": {
               "type": "structs.RenderBundleEncoderDescriptorStruct",
@@ -2513,7 +2512,7 @@
         },
         "create_query_set": {
           "doc": "Create a GPUQuerySet, a set of queries that hold e.g. occlusion or timestamp results.\n\nResults are written during passes and can be retrieved with GPUCommandEncoder.resolve_query_set().\n\nReturns: A GPUQuerySet.",
-          "returns": { "type": "GPUQuerySet" },
+          "return_type": "GPUQuerySet",
           "args": {
             "descriptor": {
               "type": "structs.QuerySetDescriptorStruct",
@@ -2523,7 +2522,7 @@
           }
         },
         "create_buffer_with_data": {
-          "returns": { "type": "GPUBuffer" },
+          "return_type": "GPUBuffer",
           "args": {
             "label": { "type": "str", "default": "\"\"" },
             "data": { "type": "ArrayLike", "default": "" },
@@ -2554,7 +2553,7 @@
       "methods": {
         "map_async": {
           "doc": "Map (a part of) the buffer so its memory can be accessed by the CPU.\n\nThe returned promise or future resolves when the buffer is mapped. Once mapped, use get_mapped_range()\nto access the data, and call unmap() when done to give the buffer back to the GPU.\nResolving only indicates that this buffer is mapped, not that other work has completed. However, when GPUQueue.on_submitted_work_done()\nresolves, earlier map_async() calls on buffers last used exclusively on that queue have completed.\n\nReturns: None (awaitable); resolves when the buffer is mapped.",
-          "returns": { "type": "GPUPromise[None]" },
+          "return_type": "GPUPromise[None]",
           "args": {
             "mode": {
               "type": "flags.MapModeFlags",
@@ -2575,7 +2574,7 @@
         },
         "map_sync": {
           "doc": "The synchronous variant of map_async().",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "mode": {
               "type": "flags.MapModeFlags",
@@ -2596,17 +2595,17 @@
         },
         "unmap": {
           "doc": "Unmap the buffer, making any mapped memory invalid, and handing the buffer back to the GPU.\n\nIf the buffer was mapped for writing, the written data becomes visible to the GPU.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {  }
         },
         "destroy": {
           "doc": "Destroy the buffer and free its memory.\n\nThe buffer can no longer be used. Calling this multiple times is allowed.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {  }
         },
         "read_mapped": {
           "doc": "Read mapped buffer data.\n\nThis method must only be called when the buffer is in a mapped state.\nThis is the Python alternative to WebGPU's ``getMappedRange``.\nReturns a memoryview that is a copy of the mapped data (it won't\nbecome invalid when the buffer is ummapped).\n",
-          "returns": { "type": "ArrayLike" },
+          "return_type": "ArrayLike",
           "args": {
             "buffer_offset": {
               "type": "int | None",
@@ -2627,7 +2626,7 @@
         },
         "write_mapped": {
           "doc": "Write mapped buffer data.\n\nThis method must only be called when the buffer is in a mapped state.\nThis is the Python alternative to WebGPU's ``getMappedRange``.\nSince the data can also be a view into a larger array, this method\nallows updating the buffer with minimal data copying.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "data": {
               "type": "ArrayLike",
@@ -2657,7 +2656,7 @@
       "methods": {
         "create_view": {
           "doc": "Create a GPUTextureView, a specific view of (part of) the texture.\n\nThe view is what gets bound to shaders or used as a render attachment.\n\nReturns: A GPUTextureView.",
-          "returns": { "type": "GPUTextureView" },
+          "return_type": "GPUTextureView",
           "args": {
             "descriptor": {
               "type": "structs.TextureViewDescriptorStruct | None",
@@ -2668,7 +2667,7 @@
         },
         "destroy": {
           "doc": "Destroy the texture and free its memory.\n\nThe texture can no longer be used. Calling this multiple times is allowed.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {  }
         }
       },
@@ -2736,12 +2735,12 @@
       "methods": {
         "get_compilation_info_async": {
           "doc": "Get diagnostic messages (errors, warnings, info) produced when compiling the shader.\n\nThe locations, order and contents of the messages are implementation-defined; in particular, they are not necessarily ordered by line number.\n\nReturns: A GPUCompilationInfo (awaitable) with the list of messages.",
-          "returns": { "type": "GPUPromise[GPUCompilationInfo]" },
+          "return_type": "GPUPromise[GPUCompilationInfo]",
           "args": {  }
         },
         "get_compilation_info_sync": {
           "doc": "The synchronous variant of get_compilation_info_async().",
-          "returns": { "type": "GPUCompilationInfo" },
+          "return_type": "GPUCompilationInfo",
           "args": {  }
         }
       },
@@ -2789,7 +2788,7 @@
       "methods": {
         "__init__": {
           "doc": "Create a GPUPipelineError.\n\nNormally these are created by the implementation rather than by user code.\n\nReturns: A GPUPipelineError.",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "message": { "type": "str", "default": "\"\"", "doc": "The human-readable error message." },
             "options": {
@@ -2813,7 +2812,7 @@
       "methods": {
         "get_bind_group_layout": {
           "doc": "Get the GPUBindGroupLayout of the pipeline for the given bind group index.\n\nThis is especially useful for pipelines created with enums.AutoLayoutMode.auto, where the layouts are derived from the shader.\n\nReturns: A GPUBindGroupLayout.",
-          "returns": { "type": "GPUBindGroupLayout" },
+          "return_type": "GPUBindGroupLayout",
           "args": {
             "index": {
               "type": "int",
@@ -2855,7 +2854,7 @@
       "methods": {
         "begin_render_pass": {
           "doc": "Begin a render pass, returning a GPURenderPassEncoder to record draw commands with.\n\nThe pass must be ended with GPURenderPassEncoder.end() before the encoder can be used again.\n\nReturns: A GPURenderPassEncoder.",
-          "returns": { "type": "GPURenderPassEncoder" },
+          "return_type": "GPURenderPassEncoder",
           "args": {
             "descriptor": {
               "type": "structs.RenderPassDescriptorStruct",
@@ -2866,7 +2865,7 @@
         },
         "begin_compute_pass": {
           "doc": "Begin a compute pass, returning a GPUComputePassEncoder to record dispatch commands with.\n\nThe pass must be ended with GPUComputePassEncoder.end() before the encoder can be used again.\n\nReturns: A GPUComputePassEncoder.",
-          "returns": { "type": "GPUComputePassEncoder" },
+          "return_type": "GPUComputePassEncoder",
           "args": {
             "descriptor": {
               "type": "structs.ComputePassDescriptorStruct | None",
@@ -2877,7 +2876,7 @@
         },
         "copy_buffer_to_buffer": {
           "doc": "Copy data from one GPUBuffer to another.\n\nThe source needs flags.BufferUsage.COPY_SRC and the destination flags.BufferUsage.COPY_DST.\nOffsets and size must be multiples of 4, and the ranges must not overlap if the buffers are the same.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "source": { "type": "GPUBuffer", "default": "", "doc": "The GPUBuffer to copy from." },
             "source_offset": {
@@ -2900,7 +2899,7 @@
         },
         "copy_buffer_to_texture": {
           "doc": "Copy data from a GPUBuffer to a GPUTexture.\n\nThe source buffer needs flags.BufferUsage.COPY_SRC and the texture flags.TextureUsage.COPY_DST.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "source": {
               "type": "structs.TexelCopyBufferInfoStruct",
@@ -2921,7 +2920,7 @@
         },
         "copy_texture_to_buffer": {
           "doc": "Copy data from a GPUTexture to a GPUBuffer.\n\nThe texture needs flags.TextureUsage.COPY_SRC and the destination buffer flags.BufferUsage.COPY_DST.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "source": {
               "type": "structs.TexelCopyTextureInfoStruct",
@@ -2942,7 +2941,7 @@
         },
         "copy_texture_to_texture": {
           "doc": "Copy data from one GPUTexture to another.\n\nThe source needs flags.TextureUsage.COPY_SRC and the destination flags.TextureUsage.COPY_DST.\nThe formats must be compatible, and the sample counts equal.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "source": {
               "type": "structs.TexelCopyTextureInfoStruct",
@@ -2963,7 +2962,7 @@
         },
         "clear_buffer": {
           "doc": "Fill (a part of) a GPUBuffer with zeros.\n\nThe buffer needs flags.BufferUsage.COPY_DST.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "buffer": { "type": "GPUBuffer", "default": "", "doc": "The GPUBuffer to clear." },
             "offset": {
@@ -2980,7 +2979,7 @@
         },
         "resolve_query_set": {
           "doc": "Resolve the results of queries in a GPUQuerySet into a GPUBuffer.\n\nThe destination buffer needs flags.BufferUsage.QUERY_RESOLVE. Each result is written as a 64-bit unsigned integer.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "query_set": { "type": "GPUQuerySet", "default": "", "doc": "The GPUQuerySet to read results from." },
             "first_query": { "type": "int", "default": "", "doc": "The index of the first query to resolve." },
@@ -2995,7 +2994,7 @@
         },
         "finish": {
           "doc": "Finish recording and return a GPUCommandBuffer.\n\nThe command buffer can be submitted with GPUQueue.submit(). The encoder cannot be used after this call.\n\nReturns: A GPUCommandBuffer.",
-          "returns": { "type": "GPUCommandBuffer" },
+          "return_type": "GPUCommandBuffer",
           "args": {
             "descriptor": {
               "type": "structs.CommandBufferDescriptorStruct | None",
@@ -3013,7 +3012,7 @@
       "methods": {
         "set_bind_group": {
           "doc": "Set a GPUBindGroup for the given bind group index, to be used by subsequent draw or dispatch commands.\n\nThe bind group must be compatible with the layout of the pipeline. If the layout has entries with\ndynamic offsets (see the has_dynamic_offset field of structs.BufferBindingLayout), offsets must be provided.\nThe dynamic offsets can be given as a list, or as a range of an array (using the start and length arguments).\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "index": {
               "type": "int",
@@ -3040,7 +3039,7 @@
         },
         "set_immediates": {
           "doc": "Set immediate data: a small amount of data (typically a few hundred bytes at most) that is passed to shaders directly without a buffer.\n\nThe size of the immediate data is determined by the immediate_size field of structs.PipelineLayoutDescriptor.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "range_offset": {
               "type": "int",
@@ -3073,19 +3072,19 @@
       "methods": {
         "push_debug_group": {
           "doc": "Begin a labeled debug group. Every call must be matched with a call to pop_debug_group().\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "group_label": { "type": "str", "default": "", "doc": "The label of the debug group." }
           }
         },
         "pop_debug_group": {
           "doc": "End the most recent debug group that was started with push_debug_group().\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {  }
         },
         "insert_debug_marker": {
           "doc": "Insert a single labeled marker into the command stream.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "marker_label": { "type": "str", "default": "", "doc": "The label of the marker." }
           }
@@ -3099,14 +3098,14 @@
       "methods": {
         "set_pipeline": {
           "doc": "Set the GPUComputePipeline to use for subsequent dispatch commands.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "pipeline": { "type": "GPUComputePipeline", "default": "", "doc": "The GPUComputePipeline to use." }
           }
         },
         "dispatch_workgroups": {
           "doc": "Run the compute shader of the current pipeline for a grid of workgroups.\n\nThe total number of invocations is the number of workgroups times the workgroup size defined in the shader.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "workgroup_count_x": { "type": "int", "default": "", "doc": "The number of workgroups in the x dimension." },
             "workgroup_count_y": { "type": "int", "default": "1", "doc": "The number of workgroups in the y dimension. Defaults to 1." },
@@ -3115,7 +3114,7 @@
         },
         "dispatch_workgroups_indirect": {
           "doc": "Like dispatch_workgroups(), but the workgroup counts are read from a GPUBuffer.\n\nThe buffer must have flags.BufferUsage.INDIRECT, and contain three consecutive 32-bit unsigned integers (x, y, z) at the given offset.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "indirect_buffer": { "type": "GPUBuffer", "default": "", "doc": "The GPUBuffer that contains the workgroup counts." },
             "indirect_offset": {
@@ -3127,7 +3126,7 @@
         },
         "end": {
           "doc": "End the compute pass. The encoder can no longer be used afterwards.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {  }
         }
       },
@@ -3145,7 +3144,7 @@
       "methods": {
         "set_viewport": {
           "doc": "Set the viewport: the region of the attachments that the clip-space output is mapped to.\n\nDefaults to the full size of the attachments.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "x": {
               "type": "float",
@@ -3165,7 +3164,7 @@
         },
         "set_scissor_rect": {
           "doc": "Set the scissor rectangle: fragments outside of this rectangle are discarded.\n\nDefaults to the full size of the attachments.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "x": {
               "type": "int",
@@ -3183,7 +3182,7 @@
         },
         "set_blend_constant": {
           "doc": "Set the blend constant color, used by blend factors enums.BlendFactor.constant and enums.BlendFactor.one_minus_constant.\n\nDefaults to transparent black (0, 0, 0, 0).\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "color": {
               "type": "tuple[float, float, float, float] | structs.ColorStruct",
@@ -3194,26 +3193,26 @@
         },
         "set_stencil_reference": {
           "doc": "Set the stencil reference value, used in stencil comparisons and by enums.StencilOperation.replace.\n\nDefaults to 0.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "reference": { "type": "int", "default": "", "doc": "The stencil reference value (an unsigned integer)." }
           }
         },
         "begin_occlusion_query": {
           "doc": "Begin an occlusion query, which counts the samples that pass the depth and stencil tests.\n\nThe result is stored in the occlusion_query_set of the pass (see structs.RenderPassDescriptor).\nEnd the query with end_occlusion_query().\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "query_index": { "type": "int", "default": "", "doc": "The index in the query set where the result is stored." }
           }
         },
         "end_occlusion_query": {
           "doc": "End the occlusion query that was started with begin_occlusion_query().\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {  }
         },
         "execute_bundles": {
           "doc": "Execute pre-recorded GPURenderBundle objects as part of this pass.\n\nBundles do not inherit the pipeline, bind groups or vertex/index buffers of the pass. After executing bundles (even zero of them),\nthat state is cleared, not restored, so it needs to be set again.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "bundles": {
               "type": "Sequence[GPURenderBundle]",
@@ -3224,7 +3223,7 @@
         },
         "end": {
           "doc": "End the render pass. The encoder can no longer be used afterwards.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {  }
         }
       },
@@ -3236,14 +3235,14 @@
       "methods": {
         "set_pipeline": {
           "doc": "Set the GPURenderPipeline to use for subsequent draw commands.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "pipeline": { "type": "GPURenderPipeline", "default": "", "doc": "The GPURenderPipeline to use." }
           }
         },
         "set_index_buffer": {
           "doc": "Set the index buffer to use for subsequent indexed draw commands.\n\nThe buffer needs flags.BufferUsage.INDEX.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "buffer": { "type": "GPUBuffer", "default": "", "doc": "The GPUBuffer that contains the indices." },
             "index_format": {
@@ -3265,7 +3264,7 @@
         },
         "set_vertex_buffer": {
           "doc": "Set a vertex buffer for the given slot, to be used by subsequent draw commands.\n\nThe buffer needs flags.BufferUsage.VERTEX. The layout is defined by the buffers field of structs.VertexState.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "slot": {
               "type": "int",
@@ -3291,7 +3290,7 @@
         },
         "draw": {
           "doc": "Draw primitives using the current pipeline and vertex buffers.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "vertex_count": { "type": "int", "default": "", "doc": "The number of vertices to draw." },
             "instance_count": { "type": "int", "default": "1", "doc": "The number of instances to draw. Defaults to 1." },
@@ -3309,7 +3308,7 @@
         },
         "draw_indexed": {
           "doc": "Draw primitives using the current pipeline, vertex buffers and index buffer (see set_index_buffer()).\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "index_count": { "type": "int", "default": "", "doc": "The number of indices to draw." },
             "instance_count": { "type": "int", "default": "1", "doc": "The number of instances to draw. Defaults to 1." },
@@ -3332,7 +3331,7 @@
         },
         "draw_indirect": {
           "doc": "Like draw(), but the parameters are read from a GPUBuffer.\n\nThe buffer must have flags.BufferUsage.INDIRECT, and contain a tightly packed block of four 32-bit unsigned integers (16 bytes)\nat the given offset: vertex_count, instance_count, first_vertex and first_instance.\nA non-zero first_instance requires enums.FeatureName.indirect_first_instance.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "indirect_buffer": { "type": "GPUBuffer", "default": "", "doc": "The GPUBuffer that contains the draw parameters." },
             "indirect_offset": {
@@ -3344,7 +3343,7 @@
         },
         "draw_indexed_indirect": {
           "doc": "Like draw_indexed(), but the parameters are read from a GPUBuffer.\n\nThe buffer must have flags.BufferUsage.INDIRECT, and contain a tightly packed block of five 32-bit values (20 bytes) at the given offset:\nindex_count, instance_count, first_index, base_vertex and first_instance.\nA non-zero first_instance requires enums.FeatureName.indirect_first_instance.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "indirect_buffer": { "type": "GPUBuffer", "default": "", "doc": "The GPUBuffer that contains the draw parameters." },
             "indirect_offset": {
@@ -3375,7 +3374,7 @@
       "methods": {
         "finish": {
           "doc": "Finish recording and return a GPURenderBundle.\n\nThe encoder cannot be used after this call.\n\nReturns: A GPURenderBundle.",
-          "returns": { "type": "GPURenderBundle" },
+          "return_type": "GPURenderBundle",
           "args": {
             "descriptor": {
               "type": "structs.RenderBundleDescriptorStruct | None",
@@ -3393,7 +3392,7 @@
       "methods": {
         "submit": {
           "doc": "Submit a list of command buffers for execution on the GPU.\n\nEach command buffer can only be submitted once.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "command_buffers": {
               "type": "Sequence[GPUCommandBuffer]",
@@ -3404,17 +3403,17 @@
         },
         "on_submitted_work_done_async": {
           "doc": "Wait until all work that was submitted so far has been completed by the GPU.\n\nResolving also implies completion of earlier GPUBuffer.map_async() calls on buffers last used exclusively on this queue.\n\nReturns: None (awaitable); resolves when the submitted work is done.",
-          "returns": { "type": "GPUPromise[None]" },
+          "return_type": "GPUPromise[None]",
           "args": {  }
         },
         "on_submitted_work_done_sync": {
           "doc": "The synchronous variant of on_submitted_work_done_async().",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {  }
         },
         "write_buffer": {
           "doc": "Write data to a GPUBuffer.\n\nThis is a convenient way to upload data. The buffer needs flags.BufferUsage.COPY_DST.\nThe size of the data to write and the offset must be multiples of 4.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "buffer": { "type": "GPUBuffer", "default": "", "doc": "The GPUBuffer to write to." },
             "buffer_offset": { "type": "int", "default": "", "doc": "The offset in bytes in the buffer where the data is written." },
@@ -3437,7 +3436,7 @@
         },
         "write_texture": {
           "doc": "Write data to a GPUTexture.\n\nThis is a convenient way to upload texture data. The texture needs flags.TextureUsage.COPY_DST.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "destination": {
               "type": "structs.TexelCopyTextureInfoStruct",
@@ -3463,7 +3462,7 @@
         },
         "read_buffer": {
           "doc": "Takes the data contents of the buffer and return them as a memoryview.\n\nThis copies the data in the given buffer to a temporary buffer\nand then maps that buffer to read the data. The given buffer's\nusage must include COPY_SRC.\n\nAlso see `GPUBuffer._sync()` and `GPUBuffer._async()`.\n",
-          "returns": { "type": "ArrayLike" },
+          "return_type": "ArrayLike",
           "args": {
             "buffer": { "type": "GPUBuffer", "default": "", "doc": "The `GPUBuffer` object to read from." },
             "buffer_offset": { "type": "int", "default": "0", "doc": "The offset in the buffer to start reading from." },
@@ -3476,7 +3475,7 @@
         },
         "read_texture": {
           "doc": "Takes the data contents and schedules a write operation of\nthese contents to the destination texture in the queue. A\nsnapshot of the data is taken; any changes to the data after\nthis function is called do not affect the texture contents.\n\nUnlike `GPUCommandEncoder.copyBufferToTexture()`, there is\nno alignment requirement on `bytes_per_row`.\n",
-          "returns": { "type": "GPUTexture" },
+          "return_type": "GPUTexture",
           "args": {
             "source": {
               "type": "structs.TexelCopyTextureInfoStruct",
@@ -3504,7 +3503,7 @@
       "methods": {
         "destroy": {
           "doc": "Destroy the query set and free its resources.\n\nThe query set can no longer be used. Calling this multiple times is allowed.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {  }
         }
       },
@@ -3519,7 +3518,7 @@
       "methods": {
         "configure": {
           "doc": "Configure the context for use with a device, so that textures can be obtained from it.\n\nCalling this again replaces the previous configuration. It also clears the drawing buffer to transparent black.\nUse get_configuration() to detect support for optional configuration members.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "configuration": {
               "type": "structs.CanvasConfigurationStruct",
@@ -3530,22 +3529,22 @@
         },
         "unconfigure": {
           "doc": "Remove the configuration and destroy any textures produced while configured.\n\nAfter this, get_current_texture() cannot be used until the context is configured again.\n",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {  }
         },
         "get_configuration": {
           "doc": "Get the current configuration of the context, or None if it is not configured.\n\nThis is mainly useful for feature detection of optional members of structs.CanvasConfiguration; for supported members it returns the originally supplied values.\n\nReturns: The structs.CanvasConfiguration that was last passed to configure(), or None if the context is not configured.",
-          "returns": { "type": "structs.CanvasConfigurationStruct" },
+          "return_type": "structs.CanvasConfigurationStruct",
           "args": {  }
         },
         "get_current_texture": {
           "doc": "Get the GPUTexture to render to for the current frame.\n\nThe texture has the size of the canvas, and is the texture that will be composited to the canvas next. The same GPUTexture object is returned\nuntil the frame is presented (even if it was destroyed or failed validation); a new one is returned for the next frame.\n\nReturns: A GPUTexture.",
-          "returns": { "type": "GPUTexture" },
+          "return_type": "GPUTexture",
           "args": {  }
         },
         "set_physical_size": {
           "doc": "Set the current framebuffer physical size.",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "width": { "type": "int", "default": "", "doc": "The new width of the framebuffer." },
             "height": { "type": "int", "default": "", "doc": "The new height of the framebuffer." }
@@ -3553,14 +3552,14 @@
         },
         "get_preferred_format": {
           "doc": "Get the preferred surface texture format.",
-          "returns": { "type": "enums.TextureFormat" },
+          "return_type": "enums.TextureFormat",
           "args": {
             "adapter": { "type": "GPUAdapter", "default": "" }
           }
         },
         "present": {
           "doc": "Present what has been drawn to the current texture, by compositing it to the canvas.",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {  }
         }
       },
@@ -3597,7 +3596,7 @@
       "methods": {
         "__init__": {
           "doc": "Create a GPUValidationError.\n\nNormally these are created by the implementation rather than by user code.\n\nReturns: A GPUValidationError.",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "message": { "type": "str", "default": "", "doc": "The human-readable error message." }
           }
@@ -3611,7 +3610,7 @@
       "methods": {
         "__init__": {
           "doc": "Create a GPUOutOfMemoryError.\n\nNormally these are created by the implementation rather than by user code.\n\nReturns: A GPUOutOfMemoryError.",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "message": { "type": "str", "default": "", "doc": "The human-readable error message." }
           }
@@ -3625,7 +3624,7 @@
       "methods": {
         "__init__": {
           "doc": "Create a GPUInternalError.\n\nNormally these are created by the implementation rather than by user code.\n\nReturns: A GPUInternalError.",
-          "returns": { "type": "None" },
+          "return_type": "None",
           "args": {
             "message": { "type": "str", "default": "", "doc": "The human-readable error message." }
           }

@@ -1,8 +1,8 @@
 from codegen_defs import read_definition_file
 from codegen_utils import print, read_file, write_file
 
-# Sub-dicts that hold named entities (as opposed to sub-dicts that are an
-# entity themselves, like "returns").
+# Sub-dicts that hold named entities, as opposed to sub-dicts that are an
+# entity themselves.
 _container_keys = ("fields", "methods", "properties", "args")
 
 
@@ -71,7 +71,7 @@ def _collect_bullets(diff_node, base_node, path, bullets) -> None:
             f"* Changed: {_describe_entity(path)} {_describe_changes(changes)}."
         )
 
-    # Recurse into sub-dicts (fields, methods, args, returns). A container
+    # Recurse into sub-dicts (fields, methods, args). A container
     # sub-dict that the base does not have counts as empty (not None), so
     # that e.g. each property that a diff adds to a class gets its own
     # bullet; an entity that the base does not have is still an addition.
@@ -108,8 +108,6 @@ def _describe_entity(path) -> str:
             return f"the {stub} {kind}"
         elif path[4] == "args":
             return f"the ``{path[5]}`` argument of the {stub} {kind}"
-        elif path[4] == "returns":
-            return f"the return value of the {stub} {kind}"
     return f"``{'.'.join(path)}``"
 
 
@@ -119,6 +117,8 @@ def _describe_changes(changes: dict) -> str:
     parts = []
     if "type" in changes:
         parts.append(f"is now ``{changes['type']}``")
+    if "return_type" in changes:
+        parts.append(f"now returns ``{changes['return_type']}``")
     if "bases" in changes:
         bases = changes["bases"]
         if bases:
@@ -133,7 +133,7 @@ def _describe_changes(changes: dict) -> str:
         else:
             parts.append("no longer has a default value")
     for key in changes:
-        if key not in ("type", "bases", "default"):
+        if key not in ("type", "return_type", "bases", "default"):
             parts.append(f"has a new value for {key}")  # future-proof fallback
     return ", ".join(parts)
 
