@@ -4,6 +4,7 @@ the wapi_to_structure() parser and structure_to_wapi() writer.
 
 import codegen_utils
 import json
+import re
 from codegen_defs import (
     check_definition_structure,
     prepare_structure_for_wapi,
@@ -370,6 +371,55 @@ def test_banner_comment_is_label():
     structure = wapi_to_structure(text)
     assert structure["flags"]["F"] == {"fields": {"A": {"value": 1, "doc": "a doc"}}}
     assert "doc" not in structure["enums"]["E"]
+
+
+def test_readme_example():
+    # The wapi example in the README covers every kind of element, and is
+    # validated here, so that the docs cannot drift from the implementation.
+    src = open("codegen/README.md").read()
+    block = re.search(r"```wapi\n(.*?)```", src, re.DOTALL).group(1)
+    s = wapi_to_structure(block)
+    check_definition_structure(s)
+
+    # Removing an entity of each kind
+    assert s["flags"]["SomeOldFlag"] == {"diff": "REMOVE"}
+    assert s["enums"]["SomeOldEnum"] == {"diff": "REMOVE"}
+    assert s["structs"]["SomeOldStruct"] == {"diff": "REMOVE"}
+    assert s["classes"]["SomeOldClass"] == {"diff": "REMOVE"}
+    # Removing part of an entity
+    assert s["flags"]["SomeFlag"]["fields"]["OLD_FIELD"] == {"diff": "REMOVE"}
+    assert s["enums"]["SomeEnum"]["fields"]["old_field"] == {"diff": "REMOVE"}
+    assert s["structs"]["SomeStruct"]["fields"]["old_field"] == {"diff": "REMOVE"}
+    cls = s["classes"]["GPUSomeClass"]
+    assert cls["properties"]["some_old_prop"] == {"diff": "REMOVE"}
+    assert cls["methods"]["some_other_method"] == {"diff": "REMOVE"}
+    # Adding a flag, an enum, and a struct
+    assert s["flags"]["SomeFlag"]["fields"]["MAP_READ"] == {
+        "value": 1,
+        "doc": "docs can be a trailing comment",
+    }
+    assert s["enums"]["SomeEnum"]["fields"]["low_power"] == {"value": "low-power"}
+    fields = s["structs"]["SomeStruct"]["fields"]
+    assert fields["power_preference"] == {
+        "type": "enums.PowerPreference | None",
+        "default": "None",
+    }
+    assert fields["count"] == {"type": "int", "default": "5"}  # changed below
+    assert fields["name"] == {"type": "str", "default": ""}  # nodefault
+    # Adding a class (with bases), a property, and a method
+    assert cls["bases"] == ["GPUObjectBase"]
+    assert cls["doc"] == "The class doc, one comment line per line of doc."
+    assert cls["properties"]["some_prop"] == {"type": "int", "doc": "the property doc"}
+    method = cls["methods"]["some_method"]
+    assert method["returns"] == {"type": "str"}
+    assert method["doc"] == "The method doc, one comment line per line of doc."
+    assert method["args"]["new_arg_ext"] == {"type": "bool", "default": "False"}
+    assert method["args"]["old_arg"] == {"diff": "REMOVE"}
+    assert method["args"]["arg1"] == {
+        "type": "int",
+        "default": "",  # nodefault, changed below
+        "doc": "nodefault removes a previously defined default",
+    }
 
 
 def test_parse_errors():

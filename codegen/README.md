@@ -220,26 +220,60 @@ Differences can be defined (in wapi) using for example:
 
 ```wapi
 
-# ---- Removing a struct
-remove struct SomeStruct
+# ---- Removing an entity of each kind
+remove flag SomeOldFlag
+remove enum SomeOldEnum
+remove struct SomeOldStruct
+remove class SomeOldClass
 
-# ---- Adding a flag field (backend additions get an _ext suffix)
+# ---- Removing part of an entity
 flag SomeFlag
+    remove field OLD_FIELD
+
+enum SomeEnum
+    remove field old_field
+
+struct SomeStruct
+    remove field old_field
+
+class GPUSomeClass
+    remove property some_old_prop
+    remove method some_other_method
+
+# ---- Adding a flag (an int value per field)
+flag SomeFlag
+    field MAP_READ = 1  # docs can be a trailing comment
     field NEW_FIELD_EXT = 64
 
-# ---- Removing a property
-class GPUSomeClass
-    remove property some_prop
+# ---- Adding an enum (a string value per field)
+enum SomeEnum
+    field low_power = low-power
+    field new_field_ext = new-field-ext  # backend additions get an _ext suffix
 
-# ---- Adding a method
-class GPUSomeClass
+# ---- Adding a struct
+struct SomeStruct
+    field power_preference of enums.PowerPreference | None default None
+    field count of int default 3
+    field name of str nodefault
+
+# ---- Adding a class (with bases), a property, and a method
+class GPUSomeClass(GPUObjectBase)
+    # The class doc, one comment line per line of doc.
+
+    property some_prop of int  # the property doc
+
     method some_method of str
-        # bla bla
+        # The method doc, one comment line per line of doc.
 
         arg arg1 of int default 1
+        arg new_arg_ext of bool default False
 
-# ---- Adding an argument to an existing method
+# ---- Changing an existing element: re-declare it with the new value
+struct SomeStruct
+    field count of int default 5
+
 class GPUSomeClass
     method some_method
-        arg new_arg_ext of bool default False
+        remove arg old_arg
+        arg arg1 nodefault  # nodefault removes a previously defined default
 ```
