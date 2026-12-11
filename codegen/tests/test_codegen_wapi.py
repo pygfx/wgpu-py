@@ -84,6 +84,8 @@ def make_structure():
 def make_structure_text():
     return dedent(
         """
+        # test.wapi
+        #
         # A test structure.
         #
         # Covers all sections.
@@ -142,13 +144,13 @@ def test_parse():
 
 
 def test_write():
-    text = structure_to_wapi(make_structure())
+    text = structure_to_wapi(make_structure(), "test.wapi")
     assert text == make_structure_text()
 
 
 def test_roundtrip_synthetic():
     structure = make_structure()
-    text = structure_to_wapi(structure)
+    text = structure_to_wapi(structure, "test.wapi")
     structure2 = wapi_to_structure(text)
     assert structure2 == structure
 
@@ -202,8 +204,12 @@ def test_delete_at_every_level():
 def test_docs_trailing_block_and_meta():
     # A doc can be a trailing comment, comment lines below the element,
     # or both - and is preserved verbatim (multi-line, blank lines and all).
+    # The meta block starts with the filename, and is validated when the
+    # expected fname is given.
     text = dedent(
         """
+        # test.wapi
+        #
         # One-line description.
 
         flag SomeFlag
@@ -213,7 +219,7 @@ def test_docs_trailing_block_and_meta():
             field MAP_WRITE = 2
         """
     )
-    structure = wapi_to_structure(text)
+    structure = wapi_to_structure(text, "test.wapi")
     doc = structure["flags"]["SomeFlag"]["fields"]["MAP_READ"]["doc"]
     assert doc == "first line of the doc\nsecond line of the doc"
     assert "doc" not in structure["flags"]["SomeFlag"]["fields"]["MAP_WRITE"]
@@ -304,9 +310,20 @@ def test_empty_default_roundtrip():
     structure["classes"]["Eater"]["methods"]["eat_async"]["args"]["count"][
         "default"
     ] = ""
-    text = structure_to_wapi(structure)
+    text = structure_to_wapi(structure, "test.wapi")
     assert "arg count of int nodefault" in text
     assert wapi_to_structure(text) == structure
+
+
+def test_filename_validation():
+    # The first line must mention the expected filename.
+    text = "# wrong.wapi\n#\n# Description.\n\nflag SomeFlag\n"
+    with raises(RuntimeError, match="first line must be"):
+        wapi_to_structure(text, "test.wapi")
+    # Also when there are no comments at all
+    text = "flag SomeFlag\n"
+    with raises(RuntimeError, match="as the first line"):
+        wapi_to_structure(text, "test.wapi")
 
 
 def test_parse_errors():
@@ -406,8 +423,8 @@ def test_roundtrip_real_files():
     # roundtrip (after preparing it for the wapi format).
     for fname in _definition_files:
         structure = prepare_structure_for_wapi(read_definition_file(fname))
-        text = structure_to_wapi(structure)
-        structure2 = wapi_to_structure(text)
+        text = structure_to_wapi(structure, fname)
+        structure2 = wapi_to_structure(text, fname)
         assert structure2 == structure, f"roundtrip failed for {fname}"
         check_definition_structure(structure2)
 
@@ -418,7 +435,7 @@ def test_wapi_files_are_formatted():
     for fname in _definition_files:
         structure = read_definition_file(fname)
         text = read_file("codegen", "definitions", fname)
-        assert structure_to_wapi(structure) == text, f"{fname} is not formatted"
+        assert structure_to_wapi(structure, fname) == text, f"{fname} is not formatted"
 
 
 def test_api_json_equivalence():
@@ -442,7 +459,7 @@ def test_write_definition_file_api(monkeypatch):
     write_definition_file(structure, "diff_base.wapi")
     ((filename, text),) = written.items()
     assert str(filename).endswith("diff_base.wapi")
-    assert text == structure_to_wapi(structure)
+    assert text == structure_to_wapi(structure, "diff_base.wapi")
     assert wapi_to_structure(text) == structure
 
 

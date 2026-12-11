@@ -18,7 +18,7 @@ def read_definition_file(fname: str) -> dict:
             and fname == structure["meta"]["filename"]
         )
     elif fname.endswith(".wapi"):
-        structure = wapi_to_structure(source)
+        structure = wapi_to_structure(source, fname)
     else:
         raise RuntimeError(
             f"read_definition_file(): invalid definition file extension for {fname!r}."
@@ -48,7 +48,7 @@ def write_definition_file(structure: dict, fname: str) -> None:
     if fname.endswith(".json"):
         text = structure_to_json(s)
     elif fname.endswith(".wapi"):
-        text = structure_to_wapi(s)
+        text = structure_to_wapi(s, fname)
     else:
         raise RuntimeError(
             f"write_definition_file(): invalid definition file extension for {fname!r}."
@@ -350,12 +350,18 @@ def _wapi_parse_type_and_default(name, tail):
     return the_type, None
 
 
-def wapi_to_structure(text: str) -> dict:
+def wapi_to_structure(text: str, fname=None) -> dict:
     """Parse the wapi format for API definitions into a structure
     dict (the shape checked by check_definition_structure()).
 
-    The format is keyword-driven; indentation is only cosmetic:
+    The file starts with a comment block for the meta: the first line
+    mentions the filename (validated when the expected fname is given),
+    then an empty comment line, then the description, and after another
+    empty comment line the notes. The rest is keyword-driven; indentation
+    is only cosmetic:
 
+        # diff_base.wapi
+        #
         # Description of the file.
         #
         # Notes for the file.
@@ -389,6 +395,7 @@ def wapi_to_structure(text: str) -> dict:
 
     structure = {"meta": {}}
     meta = structure["meta"]
+    filename_seen = False
     desc_lines = []
     note_lines = []
     in_notes = False
@@ -414,7 +421,15 @@ def wapi_to_structure(text: str) -> dict:
             if re.match(r"^[-=]{2}", content):  # a banner
                 continue
             elif last is None:  # still in the meta block at the top
-                if not content:
+                if not filename_seen:
+                    if fname is not None and content != fname:
+                        raise RuntimeError(
+                            f"The first line must be '# {fname}', got {line!r}"
+                        )
+                    filename_seen = True
+                elif not content and not desc_lines and not in_notes:
+                    pass  # the empty comment right after the filename
+                elif not content:
                     in_notes = True
                 elif in_notes:
                     note_lines.append(content)
@@ -558,6 +573,10 @@ def wapi_to_structure(text: str) -> dict:
 
     meta["description"] = "\n".join(desc_lines)
     meta["notes"] = "\n".join(note_lines)
+
+    if fname is not None and not filename_seen:
+        raise RuntimeError(f"Expected '# {fname}' as the first line, got no comments")
+
     return structure
 
 
@@ -662,16 +681,18 @@ def complete_structure(structure: dict) -> dict:
     return s
 
 
-def structure_to_wapi(structure: dict) -> str:
+def structure_to_wapi(structure: dict, fname: str) -> str:
     """Generate the wapi format for the given structure (the shape
     checked by check_definition_structure()). This is the inverse of
     wapi_to_structure(): parsing the result reproduces the structure.
 
-    The meta section is written as a comment block at the top. Docs are
-    written as a trailing comment (single line) or as comment lines below
-    the element (multi-line doc, and always for classes and methods).
-    Elements are written in a fixed indentation (4 spaces per level), and
-    sections are separated by banner comments.
+    The first line mentions the given filename, then the meta section is
+    written as a comment block: an empty comment line, the description,
+    and after another empty comment line the notes. Docs are written as a
+    trailing comment (single line) or as comment lines below the element
+    (multi-line doc, and always for classes and methods). Elements are
+    written in a fixed indentation (4 spaces per level), and sections are
+    separated by banner comments.
     """
 
     lines = []
@@ -681,9 +702,12 @@ def structure_to_wapi(structure: dict) -> str:
             lines.append("")
 
     # Write the meta section as a comment block at the top
+    lines.append(f"# {fname}")
     meta = structure.get("meta", {})
-    for line in meta.get("description", "").split("\n"):
-        lines.append(("# " + line).rstrip())
+    if meta.get("description"):
+        lines.append("#")
+        for line in meta["description"].split("\n"):
+            lines.append(("# " + line).rstrip())
     if meta.get("notes"):
         lines.append("#")
         for line in meta["notes"].split("\n"):

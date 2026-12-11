@@ -1,3 +1,5 @@
+# wgpu_api.wapi
+#
 # Definition of the base wgpu API, derived from 'webgpu.wapi', 'diff_base.wapi', 'diff_docs.wapi'.
 #
 # The full API, including docs, in one file. This does *not* include enums/flags/structs from any of the backends.

@@ -1,3 +1,5 @@
+# webgpu.wapi
+#
 # Python-flavored WebGPU API, generated from 'webgpu.idl'.
 #
 # All types are converted to the Python equivalents, all names are made Pythonic snake_case, methods that accept a single descriptor arg are *not* yet resolved to accept the descriptor args directly.
