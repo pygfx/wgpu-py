@@ -5,10 +5,8 @@ All types are converted to the Python equivalents, all names are made Pythonic s
 """
 
 from collections.abc import Sequence
-from markers import Enum, Flag, Struct
+from markers import ArrayLike, CanvasLike, Enum, Flag, GPUPromise, Struct
 from wgpu import enums, flags, structs
-from wgpu._classes import GPUPromise
-from wgpu._coreutils import ArrayLike, CanvasLike
 
 class BufferUsage(Flag):
     MAP_READ = 1

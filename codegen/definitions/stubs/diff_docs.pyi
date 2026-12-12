@@ -1,4 +1,4 @@
-# Codegen input: codegen/codegen_stubs.py reads this file with ast. Nothing imports it.
+# Codegen input: lists only differences, which the codegen merges. See codegen/README.md.
 """Complete documentation for the wgpu API.
 
 This defines the base API docs. Backends add docs to their added/changed elements. This file was first populated with Claude AI, which was fed the Typescript definition ('index.d.ts' with docstrings).

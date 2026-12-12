@@ -363,8 +363,10 @@ In the last section, `count` gets a new default, and `label` gets a new type and
 default. `old_arg` is removed, and `arg1` becomes required. Making an argument required
 restates its type, because an annotation must be a type.
 
-The diff files import the names they use (markers from `stubs/markers.pyi`, types from `wgpu`),
-so that `ruff` and `ty` can check them. The codegen ignores the imports. The module docstring
+The diff files import the names they use, so that `ruff` and `ty` can check them. The markers
+and the helper types `GPUPromise`, `ArrayLike` and `CanvasLike` come from `stubs/markers.pyi`.
+Only the `enums`, `flags` and `structs` modules come from `wgpu`, because the type strings in
+the data name aliases such as `enums.TextureFormatEnum` that only those modules define. The codegen ignores the imports. The module docstring
 holds the description of the file, then a blank line, then the notes.
 
 Backend diffs (`stubs/diff_backend_*.pyi`) use the same syntax. Names that a backend adds get an

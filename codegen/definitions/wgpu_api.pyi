@@ -5,10 +5,8 @@ The full API, including docs, in one file. This does *not* include enums/flags/s
 """
 
 from collections.abc import Sequence
-from markers import Enum, Flag, Struct
+from markers import ArrayLike, CanvasLike, Enum, Flag, GPUPromise, Struct
 from wgpu import enums, flags, structs
-from wgpu._classes import GPUPromise
-from wgpu._coreutils import ArrayLike, CanvasLike
 
 class BufferUsage(Flag):
     """Bit flags describing how a GPUBuffer can be used. Combine them with the bitwise OR operator.

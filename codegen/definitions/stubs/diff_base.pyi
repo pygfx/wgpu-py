@@ -1,14 +1,12 @@
-# Codegen input: codegen/codegen_stubs.py reads this file with ast. Nothing imports it.
+# Codegen input: lists only differences, which the codegen merges. See codegen/README.md.
 """Defines how our wgpu-py base API differs from the web-api (the one derived from webgpu.idl).
 
 We mostly *remove* things that we cannot replicate on desktop. So that we get an API surface that is the intersection of what we can use on desktop and web.
 """
 
 from collections.abc import Sequence
-from markers import Removed, Struct
+from markers import ArrayLike, CanvasLike, GPUPromise, Removed, Struct
 from wgpu import enums, flags, structs
-from wgpu._classes import GPUPromise
-from wgpu._coreutils import ArrayLike, CanvasLike
 
 class ExternalTextureBindingLayout(Struct, Removed): ...
 class CopyExternalImageDestInfo(Struct, Removed): ...

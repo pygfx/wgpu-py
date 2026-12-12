@@ -1,2 +1,2 @@
-# Codegen input: codegen/codegen_stubs.py reads this file with ast. Nothing imports it.
+# Codegen input: lists only differences, which the codegen merges. See codegen/README.md.
 """Defines how the native/desktop API differs from the base API."""
