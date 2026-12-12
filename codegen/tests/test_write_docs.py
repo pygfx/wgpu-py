@@ -78,8 +78,8 @@ def test_diff_api_to_rst():
 
 
 def test_diff_api_to_rst_of_the_real_diff():
-    diff_api = read_definition_file("diff_base.toml")
-    base_api = read_definition_file("webgpu.toml")
+    diff_api = read_definition_file("stubs/diff_base.pyi")
+    base_api = read_definition_file("webgpu.pyi")
     text = diff_api_to_rst(diff_api, base_api)
 
     lines = text.splitlines()

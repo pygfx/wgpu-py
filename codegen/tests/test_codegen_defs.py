@@ -85,7 +85,7 @@ def test_enum_name_to_value():
 
 def test_read_definition_file():
     # Reading a toml file, also runs check_definition_structure()
-    s = read_definition_file("diff_base.toml")
+    s = read_definition_file("stubs/diff_base.pyi")
     assert "meta" in s
     assert "classes" in s
 
