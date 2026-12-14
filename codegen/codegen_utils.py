@@ -98,16 +98,17 @@ def to_snake_case(name, separator="_"):
 
 
 def dict_deep_merge(a: dict, b: dict, allow_add: bool = True) -> dict:
-    """Return a new dict: b merged into a, recursing into nested dicts."""
+    """Return a new dict: b merged into a, recursing into nested dicts.
+    An entity (or sub-entity) in b that is the string "REMOVE" removes
+    the corresponding key from the result.
+    """
     result = dict(a)
     for key, val in b.items():
-        if isinstance(val, dict):
+        if val == "REMOVE":
+            result.pop(key, None)
+        elif isinstance(val, dict):
             if key in result and isinstance(result[key], dict):
-                if "diff" in val:
-                    assert val["diff"] == "REMOVE"
-                    result.pop(key, None)
-                else:
-                    result[key] = dict_deep_merge(result[key], val, allow_add)
+                result[key] = dict_deep_merge(result[key], val, allow_add)
             elif allow_add:
                 result[key] = val
         else:

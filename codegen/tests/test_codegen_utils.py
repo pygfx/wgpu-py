@@ -316,7 +316,7 @@ def test_dict_deep_merge():
     assert "d" not in dict_deep_merge(a, b2, allow_add=False)
 
     # Remove a key
-    merged = dict_deep_merge(a, {"a": {"diff": "REMOVE"}})
+    merged = dict_deep_merge(a, {"a": "REMOVE"})
     assert "a" not in merged
     assert merged["b"] == 1
 

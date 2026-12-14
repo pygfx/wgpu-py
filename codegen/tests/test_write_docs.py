@@ -40,10 +40,10 @@ def make_diff_api():
                     "x": {"type": "int", "default": "0"},
                     "y": {"type": "float", "default": "0.0"},
                     "z": {"type": "int", "default": ""},
-                    "w": {"diff": "REMOVE"},
+                    "w": "REMOVE",
                 }
             },
-            "Box": {"diff": "REMOVE"},
+            "Box": "REMOVE",
         },
         "classes": {
             "Foo": {
@@ -56,7 +56,7 @@ def make_diff_api():
                 }
             },
             "Spam": {"doc": "", "bases": [], "properties": {}, "methods": {}},
-            "Old": {"diff": "REMOVE"},
+            "Old": "REMOVE",
         },
     }
 
