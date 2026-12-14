@@ -65,7 +65,7 @@ def make_structure():
                         "return_type": "int",
                         "args": {
                             "temp": {"type": "int", "default": "100", "doc": ""},
-                            "keep": {"type": "bool", "default": "", "diff": "REMOVE"},
+                            "keep": "REMOVE",
                         },
                     },
                     "d1_foo": {"doc": "", "return_type": "None", "args": {}},
@@ -159,7 +159,7 @@ def test_check_definition_structure():
     with raises(RuntimeError):
         check_definition_structure({"flags": {"F": {"fields": {"A": {"bogus": 1}}}}})
     with raises(AssertionError):
-        check_definition_structure({"flags": {"F": {"diff": "bogus"}}})
+        check_definition_structure({"flags": {"F": "bogus"}})
 
     # Enums: bad name, bad attr, bad field name, mismatching value, bad key
     with raises(AssertionError):
@@ -306,7 +306,7 @@ def test_structure_to_toml(monkeypatch):
     assert "fields.dark_green.value = 'dark-green'" in text
     assert "[classes.Spam.properties.size]" in text
     assert "[classes.Spam.methods.cook]" in text
-    assert "args.keep.diff = 'REMOVE'" in text
+    assert "args.keep = 'REMOVE'" in text
     # Classes get a banner of their own
     assert any(line.startswith("# ---- Spam ") for line in text.splitlines())
     # Methods are tables too

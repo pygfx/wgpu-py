@@ -60,8 +60,6 @@ def write_definition_file(structure: dict, fname: str) -> None:
 def check_definition_structure(structure: dict):
     """Check the dict of a definition structure."""
 
-    diff_actions = ("REMOVE",)
-
     for section, section_dict in structure.items():
         assert section in ("meta", "flags", "enums", "structs", "classes")
         assert isinstance(section_dict, dict)
@@ -74,21 +72,22 @@ def check_definition_structure(structure: dict):
         if section == "flags":
             for flag_name, flag_dict in structure[section].items():
                 assert "_" not in flag_name
+                if flag_dict == "REMOVE":
+                    continue
+                assert isinstance(flag_dict, dict)
                 for flag_attr_key, flag_attr_value in flag_dict.items():
                     if flag_attr_key == "doc":
                         assert isinstance(flag_attr_value, str)
-                    elif flag_attr_key == "diff":
-                        assert flag_attr_value in diff_actions
                     elif flag_attr_key == "fields":
                         assert isinstance(flag_attr_value, dict)
                         for field_name, field_dict in flag_attr_value.items():
                             assert field_name.upper() == field_name
+                            if field_dict == "REMOVE":
+                                continue
                             assert isinstance(field_dict, dict)
                             for field_dict_key, field_dict_val in field_dict.items():
                                 if field_dict_key == "doc":
                                     assert isinstance(field_dict_val, str)
-                                elif field_dict_key == "diff":
-                                    assert field_dict_val in diff_actions
                                 elif field_dict_key == "value":
                                     assert isinstance(field_dict_val, int)
                                 else:
@@ -101,21 +100,22 @@ def check_definition_structure(structure: dict):
         if section == "enums":
             for enum_name, enum_dict in structure[section].items():
                 assert "_" not in enum_name
+                if enum_dict == "REMOVE":
+                    continue
+                assert isinstance(enum_dict, dict)
                 for enum_attr_key, enum_attr_value in enum_dict.items():
                     if enum_attr_key == "doc":
                         assert isinstance(enum_attr_value, str)
-                    elif enum_attr_key == "diff":
-                        assert enum_attr_value in diff_actions
                     elif enum_attr_key == "fields":
                         assert isinstance(enum_attr_value, dict)
                         for field_name, field_dict in enum_attr_value.items():
                             assert field_name.lower() == field_name
+                            if field_dict == "REMOVE":
+                                continue
                             assert isinstance(field_dict, dict)
                             for field_dict_key, field_dict_val in field_dict.items():
                                 if field_dict_key == "doc":
                                     assert isinstance(field_dict_val, str)
-                                elif field_dict_key == "diff":
-                                    assert field_dict_val in diff_actions
                                 elif field_dict_key == "value":
                                     assert isinstance(field_dict_val, str)
                                     assert field_dict_val == enum_name_to_value(
@@ -131,21 +131,22 @@ def check_definition_structure(structure: dict):
         if section == "structs":
             for struct_name, struct_dict in structure[section].items():
                 assert "_" not in struct_name
+                if struct_dict == "REMOVE":
+                    continue
+                assert isinstance(struct_dict, dict)
                 for struct_attr_key, struct_attr_value in struct_dict.items():
                     if struct_attr_key == "doc":
                         assert isinstance(struct_attr_value, str)
-                    elif struct_attr_key == "diff":
-                        assert struct_attr_value in diff_actions
                     elif struct_attr_key == "fields":
                         assert isinstance(struct_attr_value, dict)
                         for field_name, field_dict in struct_attr_value.items():
                             assert field_name.lower() == field_name
+                            if field_dict == "REMOVE":
+                                continue
                             assert isinstance(field_dict, dict)
                             for field_dict_key, field_dict_val in field_dict.items():
                                 if field_dict_key == "doc":
                                     assert isinstance(field_dict_val, str)
-                                elif field_dict_key == "diff":
-                                    assert field_dict_val in diff_actions
                                 elif field_dict_key == "type":
                                     assert isinstance(field_dict_val, str)
                                 elif field_dict_key == "default":
@@ -160,11 +161,12 @@ def check_definition_structure(structure: dict):
         if section == "classes":
             for class_name, class_dict in structure[section].items():
                 assert "_" not in class_name
+                if class_dict == "REMOVE":
+                    continue
+                assert isinstance(class_dict, dict)
                 for class_attr_key, class_attr_value in class_dict.items():
                     if class_attr_key == "doc":
                         assert isinstance(class_attr_value, str)
-                    elif class_attr_key == "diff":
-                        assert class_attr_value in diff_actions
                     elif class_attr_key == "bases":
                         assert isinstance(class_attr_value, list)
                         assert all(isinstance(x, str) for x in class_attr_value)
@@ -172,12 +174,12 @@ def check_definition_structure(structure: dict):
                         assert isinstance(class_attr_value, dict)
                         for prop_name, prop_dict in class_attr_value.items():
                             assert prop_name.lower() == prop_name
+                            if prop_dict == "REMOVE":
+                                continue
                             assert isinstance(prop_dict, dict)
                             for prop_dict_key, prop_dict_val in prop_dict.items():
                                 if prop_dict_key == "doc":
                                     assert isinstance(prop_dict_val, str)
-                                elif prop_dict_key == "diff":
-                                    assert prop_dict_val in diff_actions
                                 elif prop_dict_key == "type":
                                     assert isinstance(prop_dict_val, str)
                                 else:
@@ -188,18 +190,20 @@ def check_definition_structure(structure: dict):
                         assert isinstance(class_attr_value, dict)
                         for method_name, method_dict in class_attr_value.items():
                             assert method_name.lower() == method_name
+                            if method_dict == "REMOVE":
+                                continue
                             assert isinstance(method_dict, dict)
                             for method_dict_key, method_dict_val in method_dict.items():
                                 if method_dict_key == "doc":
                                     assert isinstance(method_dict_val, str)
-                                elif method_dict_key == "diff":
-                                    assert method_dict_val in diff_actions
                                 elif method_dict_key == "return_type":
                                     assert isinstance(method_dict_val, str)
                                 elif method_dict_key == "args":
                                     assert isinstance(method_dict_val, dict)
                                     for arg_name, arg_dict in method_dict_val.items():
                                         assert arg_name.lower() == arg_name
+                                        if arg_dict == "REMOVE":
+                                            continue
                                         assert isinstance(arg_dict, dict)
                                         for (
                                             arg_dict_key,
@@ -207,8 +211,6 @@ def check_definition_structure(structure: dict):
                                         ) in arg_dict.items():
                                             if arg_dict_key == "doc":
                                                 assert isinstance(arg_dict_val, str)
-                                            elif arg_dict_key == "diff":
-                                                assert arg_dict_val in diff_actions
                                             elif arg_dict_key == "type":
                                                 assert isinstance(arg_dict_val, str)
                                             elif arg_dict_key == "default":
@@ -274,15 +276,7 @@ def structure_to_json(obj, indent=2, level=0, max_len=100, **kw):
 
 # ----- TOML --------------------
 
-_scalar_key_order = (
-    "doc",
-    "diff",
-    "value",
-    "type",
-    "return_type",
-    "default",
-    "bases",
-)
+_scalar_key_order = ("doc", "value", "type", "return_type", "default", "bases")
 _section_names = ("flags", "enums", "structs", "classes")
 _child_table_keys = ("methods", "properties")
 _banner_width = 100
@@ -293,7 +287,9 @@ def structure_to_toml(structure: dict) -> str:
     (the shape checked by check_definition_structure()).
 
     The "meta" section is written as a table first, so it survives a
-    roundtrip. Each named entity becomes a table: flags, enums, structs,
+    roundtrip. An entity (or sub-entity) that is the string "REMOVE" is
+    simply assigned that string (e.g. "Foo = 'REMOVE'").
+    Each named entity becomes a table: flags, enums, structs,
     classes (e.g. "[flags.TextureUsageFlags]"), and the methods and
     properties of a class (e.g. "[classes.GPU.methods.foo]"). Deeper
     sub-dicts (fields, method args) are written as dotted keys
@@ -315,13 +311,23 @@ def structure_to_toml(structure: dict) -> str:
         }
         _toml_write_entity_table(lines, ["meta"], meta)
 
-    # Write each section, separated by a banner
+    # Write each section, separated by a banner. An entity that is the
+    # string "REMOVE" is written as an assignment (e.g. "Foo = 'REMOVE'")
+    # in the section's own table.
     for section, section_dict in structure.items():
         if section == "meta" or not section_dict:
             continue
         lines.append("")
         lines.extend(_toml_banner_lines(section, double=True))
+        remove_names = [name for name, e in section_dict.items() if e == "REMOVE"]
+        if remove_names:
+            lines.append("")
+            lines.append(f"[{section}]")
+            for name in remove_names:
+                lines.append(f"{_toml_key(name)} = 'REMOVE'")
         for name, item_dict in section_dict.items():
+            if item_dict == "REMOVE":
+                continue
             if section == "classes":
                 lines.append("")
                 lines.extend(_toml_banner_lines(name))
@@ -346,8 +352,10 @@ def _toml_banner_lines(title: str, double: bool = False) -> list:
 def _toml_write_entity_table(lines: list, path: list, d: dict) -> None:
     """Write the given dict as a TOML table, e.g. "[classes.GPU.methods.foo]".
     Non-dict values become plain keys, deeper sub-dicts become dotted keys,
-    and the keys in _child_table_keys become tables of their own. The header
-    is only written when the table has content of its own.
+    and the keys in _child_table_keys become tables of their own. A child in
+    _child_table_keys that is the string "REMOVE" becomes a dotted
+    assignment (e.g. "methods.foo = 'REMOVE'") in this table. The header is
+    only written when the table has content of its own.
     """
     scalar_keys = [k for k in d if not isinstance(d[k], dict)]
     empty_keys = [k for k in d if isinstance(d[k], dict) and not d[k]]
@@ -357,8 +365,14 @@ def _toml_write_entity_table(lines: list, path: list, d: dict) -> None:
         if isinstance(v, dict) and v and k not in _child_table_keys
     }
     child_keys = [k for k in d if k in _child_table_keys and d[k]]
+    removed_children = [
+        (k, sub_name)
+        for k in child_keys
+        for sub_name, sub in d[k].items()
+        if sub == "REMOVE"
+    ]
 
-    if scalar_keys or empty_keys or dotted_dict or not d:
+    if scalar_keys or empty_keys or dotted_dict or removed_children or not d:
         lines.append("")
         lines.append("[" + ".".join(_toml_key(p) for p in path) + "]")
         scalar_keys = [k for k in _scalar_key_order if k in scalar_keys] + [
@@ -368,12 +382,16 @@ def _toml_write_entity_table(lines: list, path: list, d: dict) -> None:
             lines.append(f"{_toml_key(key)} = {_value_to_toml(d[key])}")
         for key in empty_keys:
             lines.append(f"{_toml_key(key)} = {{}}")
+        for key, sub_name in removed_children:
+            lines.append(f"{key}.{_toml_key(sub_name)} = 'REMOVE'")
 
     if dotted_dict:
         _toml_write_dotted_dict(lines, [], dotted_dict)
 
     for key in child_keys:
         for sub_name, sub_dict in d[key].items():
+            if sub_dict == "REMOVE":
+                continue
             _toml_write_entity_table(lines, [*path, key, sub_name], sub_dict)
 
 
