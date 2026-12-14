@@ -34,13 +34,13 @@ fields.xr_compatible.diff = 'REMOVE'
 
 [classes.GPU.methods.enumerate_adapters_async]
 doc = 'Get a list of adapter objects available on the current system.'
+return_type = 'GPUPromise[list[GPUAdapter]]'
 args = {}
-returns.type = 'GPUPromise[list[GPUAdapter]]'
 
 [classes.GPU.methods.enumerate_adapters_sync]
 doc = 'Get a list of adapter objects available on the current system.'
+return_type = 'list[GPUAdapter]'
 args = {}
-returns.type = 'list[GPUAdapter]'
 
 [classes.GPU.methods.get_canvas_context]
 doc = '''
@@ -49,8 +49,7 @@ Get the GPUCanvasContext object for the appropriate backend.
 Note that the recommended way to get a context is to instead use the ``rendercanvas`` library.
 
 The ``present_info`` dict should have a ``window`` field containing the window id. On Linux there should also be ``platform`` field to distinguish between 'wayland' and 'x11', and a ``display`` field for the display id. For the Pyodide backend, the ``window`` is the ``<canvas>`` object. This dict is an interface between `rendercanvas`` and ``wgpu-py``.'''
-returns.type = 'GPUCanvasContext'
-
+return_type = 'GPUCanvasContext'
 args.present_info.doc = 'The low-level presentation info.'
 args.present_info.type = 'dict'
 args.present_info.default = ''
@@ -66,8 +65,7 @@ diff = 'REMOVE'
 
 [classes.GPUCanvasContext.methods.set_physical_size]
 doc = 'Set the current framebuffer physical size.'
-returns.type = 'None'
-
+return_type = 'None'
 args.width.doc = 'The new width of the framebuffer.'
 args.width.type = 'int'
 args.width.default = ''
@@ -78,15 +76,14 @@ args.height.default = ''
 
 [classes.GPUCanvasContext.methods.get_preferred_format]
 doc = 'Get the preferred surface texture format.'
-returns.type = 'enums.TextureFormat'
-
+return_type = 'enums.TextureFormat'
 args.adapter.type = 'GPUAdapter'
 args.adapter.default = ''
 
 [classes.GPUCanvasContext.methods.present]
 doc = 'Present what has been drawn to the current texture, by compositing it to the canvas.'
+return_type = 'None'
 args = {}
-returns.type = 'None'
 
 # ---- GPUAdapterInfo ------------------------------------------------------------------------------
 
@@ -123,8 +120,7 @@ usage must include COPY_SRC.
 
 Also see `GPUBuffer._sync()` and `GPUBuffer._async()`.
 '''
-returns.type = 'ArrayLike'
-
+return_type = 'ArrayLike'
 args.buffer.doc = 'The `GPUBuffer` object to read from.'
 args.buffer.type = 'GPUBuffer'
 args.buffer.default = ''
@@ -147,8 +143,7 @@ this function is called do not affect the texture contents.
 Unlike `GPUCommandEncoder.copyBufferToTexture()`, there is
 no alignment requirement on `bytes_per_row`.
 '''
-returns.type = 'GPUTexture'
-
+return_type = 'GPUTexture'
 args.source.doc = "A dict with fields: 'texture' (a texture object), 'origin' (a 3-tuple), 'mip_level' (an int, default 0)."
 args.source.type = 'structs.TexelCopyTextureInfoStruct'
 args.source.default = ''
@@ -183,8 +178,7 @@ diff = 'REMOVE'
 diff = 'REMOVE'
 
 [classes.GPUDevice.methods.create_buffer_with_data]
-returns.type = 'GPUBuffer'
-
+return_type = 'GPUBuffer'
 args.label.type = 'str'
 args.label.default = '""'
 
@@ -208,8 +202,7 @@ This is the Python alternative to WebGPU's ``getMappedRange``.
 Returns a memoryview that is a copy of the mapped data (it won't
 become invalid when the buffer is ummapped).
 '''
-returns.type = 'ArrayLike'
-
+return_type = 'ArrayLike'
 args.buffer_offset.doc = '''
 the buffer offset in bytes.
 Must be at least as large as the offset specified in ``map()``. The default
@@ -246,8 +239,7 @@ This is the Python alternative to WebGPU's ``getMappedRange``.
 Since the data can also be a view into a larger array, this method
 allows updating the buffer with minimal data copying.
 '''
-returns.type = 'None'
-
+return_type = 'None'
 args.data.doc = '''
 The data to write to the buffer.
 Must be an object that supports the buffer protocol,

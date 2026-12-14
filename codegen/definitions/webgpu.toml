@@ -1575,14 +1575,13 @@ bases = []
 type = 'set'
 
 [classes.GPU.methods.request_adapter]
-returns.type = 'GPUPromise[GPUAdapter]'
-
+return_type = 'GPUPromise[GPUAdapter]'
 args.options.type = 'structs.RequestAdapterOptionsStruct | None'
 args.options.default = 'None'
 
 [classes.GPU.methods.get_preferred_canvas_format]
+return_type = 'enums.TextureFormatEnum'
 args = {}
-returns.type = 'enums.TextureFormatEnum'
 
 # ---- GPUAdapter ----------------------------------------------------------------------------------
 
@@ -1599,8 +1598,7 @@ type = 'dict'
 type = 'GPUAdapterInfo'
 
 [classes.GPUAdapter.methods.request_device]
-returns.type = 'GPUPromise[GPUDevice]'
-
+return_type = 'GPUPromise[GPUDevice]'
 args.descriptor.type = 'structs.DeviceDescriptorStruct | None'
 args.descriptor.default = 'None'
 
@@ -1628,108 +1626,92 @@ type = 'GPUPromise[GPUDeviceLostInfo]'
 type = 'None'
 
 [classes.GPUDevice.methods.destroy]
+return_type = 'None'
 args = {}
-returns.type = 'None'
 
 [classes.GPUDevice.methods.create_buffer]
-returns.type = 'GPUBuffer'
-
+return_type = 'GPUBuffer'
 args.descriptor.type = 'structs.BufferDescriptorStruct'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_texture]
-returns.type = 'GPUTexture'
-
+return_type = 'GPUTexture'
 args.descriptor.type = 'structs.TextureDescriptorStruct'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_sampler]
-returns.type = 'GPUSampler'
-
+return_type = 'GPUSampler'
 args.descriptor.type = 'structs.SamplerDescriptorStruct | None'
 args.descriptor.default = 'None'
 
 [classes.GPUDevice.methods.import_external_texture]
-returns.type = 'object'
-
+return_type = 'object'
 args.descriptor.type = 'structs.ExternalTextureDescriptorStruct'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_bind_group_layout]
-returns.type = 'GPUBindGroupLayout'
-
+return_type = 'GPUBindGroupLayout'
 args.descriptor.type = 'structs.BindGroupLayoutDescriptorStruct'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_pipeline_layout]
-returns.type = 'GPUPipelineLayout'
-
+return_type = 'GPUPipelineLayout'
 args.descriptor.type = 'structs.PipelineLayoutDescriptorStruct'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_bind_group]
-returns.type = 'GPUBindGroup'
-
+return_type = 'GPUBindGroup'
 args.descriptor.type = 'structs.BindGroupDescriptorStruct'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_shader_module]
-returns.type = 'GPUShaderModule'
-
+return_type = 'GPUShaderModule'
 args.descriptor.type = 'structs.ShaderModuleDescriptorStruct'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_compute_pipeline]
-returns.type = 'GPUComputePipeline'
-
+return_type = 'GPUComputePipeline'
 args.descriptor.type = 'structs.ComputePipelineDescriptorStruct'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_render_pipeline]
-returns.type = 'GPURenderPipeline'
-
+return_type = 'GPURenderPipeline'
 args.descriptor.type = 'structs.RenderPipelineDescriptorStruct'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_compute_pipeline_async]
-returns.type = 'GPUPromise[GPUComputePipeline]'
-
+return_type = 'GPUPromise[GPUComputePipeline]'
 args.descriptor.type = 'structs.ComputePipelineDescriptorStruct'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_render_pipeline_async]
-returns.type = 'GPUPromise[GPURenderPipeline]'
-
+return_type = 'GPUPromise[GPURenderPipeline]'
 args.descriptor.type = 'structs.RenderPipelineDescriptorStruct'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_command_encoder]
-returns.type = 'GPUCommandEncoder'
-
+return_type = 'GPUCommandEncoder'
 args.descriptor.type = 'structs.CommandEncoderDescriptorStruct | None'
 args.descriptor.default = 'None'
 
 [classes.GPUDevice.methods.create_render_bundle_encoder]
-returns.type = 'GPURenderBundleEncoder'
-
+return_type = 'GPURenderBundleEncoder'
 args.descriptor.type = 'structs.RenderBundleEncoderDescriptorStruct'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_query_set]
-returns.type = 'GPUQuerySet'
-
+return_type = 'GPUQuerySet'
 args.descriptor.type = 'structs.QuerySetDescriptorStruct'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.push_error_scope]
-returns.type = 'None'
-
+return_type = 'None'
 args.filter.type = 'enums.ErrorFilterEnum'
 args.filter.default = ''
 
 [classes.GPUDevice.methods.pop_error_scope]
+return_type = 'GPUPromise[GPUError]'
 args = {}
-returns.type = 'GPUPromise[GPUError]'
 
 # ---- GPUBuffer -----------------------------------------------------------------------------------
 
@@ -1746,8 +1728,7 @@ type = 'int'
 type = 'enums.BufferMapStateEnum'
 
 [classes.GPUBuffer.methods.map_async]
-returns.type = 'GPUPromise[None]'
-
+return_type = 'GPUPromise[None]'
 args.mode.type = 'flags.MapModeFlags'
 args.mode.default = ''
 
@@ -1758,8 +1739,7 @@ args.size.type = 'int | None'
 args.size.default = 'None'
 
 [classes.GPUBuffer.methods.get_mapped_range]
-returns.type = 'ArrayLike'
-
+return_type = 'ArrayLike'
 args.offset.type = 'int'
 args.offset.default = '0'
 
@@ -1767,12 +1747,12 @@ args.size.type = 'int | None'
 args.size.default = 'None'
 
 [classes.GPUBuffer.methods.unmap]
+return_type = 'None'
 args = {}
-returns.type = 'None'
 
 [classes.GPUBuffer.methods.destroy]
+return_type = 'None'
 args = {}
-returns.type = 'None'
 
 # ---- GPUTexture ----------------------------------------------------------------------------------
 
@@ -1807,14 +1787,13 @@ type = 'int'
 type = 'enums.TextureViewDimensionEnum | None'
 
 [classes.GPUTexture.methods.create_view]
-returns.type = 'GPUTextureView'
-
+return_type = 'GPUTextureView'
 args.descriptor.type = 'structs.TextureViewDescriptorStruct | None'
 args.descriptor.default = 'None'
 
 [classes.GPUTexture.methods.destroy]
+return_type = 'None'
 args = {}
-returns.type = 'None'
 
 # ---- GPUTextureView ------------------------------------------------------------------------------
 
@@ -1865,8 +1844,8 @@ bases = ['GPUObjectBase']
 properties = {}
 
 [classes.GPUShaderModule.methods.get_compilation_info]
+return_type = 'GPUPromise[GPUCompilationInfo]'
 args = {}
-returns.type = 'GPUPromise[GPUCompilationInfo]'
 
 # ---- GPUCompilationMessage -----------------------------------------------------------------------
 
@@ -1910,8 +1889,7 @@ bases = ['Exception']
 type = 'enums.PipelineErrorReasonEnum'
 
 [classes.GPUPipelineError.methods.__init__]
-returns.type = 'None'
-
+return_type = 'None'
 args.message.type = 'str'
 args.message.default = '""'
 
@@ -1925,8 +1903,7 @@ bases = []
 properties = {}
 
 [classes.GPUPipelineBase.methods.get_bind_group_layout]
-returns.type = 'GPUBindGroupLayout'
-
+return_type = 'GPUBindGroupLayout'
 args.index.type = 'int'
 args.index.default = ''
 
@@ -1965,20 +1942,17 @@ bases = ['GPUCommandsMixin', 'GPUDebugCommandsMixin', 'GPUObjectBase']
 properties = {}
 
 [classes.GPUCommandEncoder.methods.begin_render_pass]
-returns.type = 'GPURenderPassEncoder'
-
+return_type = 'GPURenderPassEncoder'
 args.descriptor.type = 'structs.RenderPassDescriptorStruct'
 args.descriptor.default = ''
 
 [classes.GPUCommandEncoder.methods.begin_compute_pass]
-returns.type = 'GPUComputePassEncoder'
-
+return_type = 'GPUComputePassEncoder'
 args.descriptor.type = 'structs.ComputePassDescriptorStruct | None'
 args.descriptor.default = 'None'
 
 [classes.GPUCommandEncoder.methods.copy_buffer_to_buffer]
-returns.type = 'None'
-
+return_type = 'None'
 args.source.type = 'GPUBuffer'
 args.source.default = ''
 
@@ -1995,8 +1969,7 @@ args.size.type = 'int | None'
 args.size.default = 'None'
 
 [classes.GPUCommandEncoder.methods.copy_buffer_to_texture]
-returns.type = 'None'
-
+return_type = 'None'
 args.source.type = 'structs.TexelCopyBufferInfoStruct'
 args.source.default = ''
 
@@ -2007,8 +1980,7 @@ args.copy_size.type = 'tuple[int, int, int] | structs.Extent3DStruct'
 args.copy_size.default = ''
 
 [classes.GPUCommandEncoder.methods.copy_texture_to_buffer]
-returns.type = 'None'
-
+return_type = 'None'
 args.source.type = 'structs.TexelCopyTextureInfoStruct'
 args.source.default = ''
 
@@ -2019,8 +1991,7 @@ args.copy_size.type = 'tuple[int, int, int] | structs.Extent3DStruct'
 args.copy_size.default = ''
 
 [classes.GPUCommandEncoder.methods.copy_texture_to_texture]
-returns.type = 'None'
-
+return_type = 'None'
 args.source.type = 'structs.TexelCopyTextureInfoStruct'
 args.source.default = ''
 
@@ -2031,8 +2002,7 @@ args.copy_size.type = 'tuple[int, int, int] | structs.Extent3DStruct'
 args.copy_size.default = ''
 
 [classes.GPUCommandEncoder.methods.clear_buffer]
-returns.type = 'None'
-
+return_type = 'None'
 args.buffer.type = 'GPUBuffer'
 args.buffer.default = ''
 
@@ -2043,8 +2013,7 @@ args.size.type = 'int | None'
 args.size.default = 'None'
 
 [classes.GPUCommandEncoder.methods.resolve_query_set]
-returns.type = 'None'
-
+return_type = 'None'
 args.query_set.type = 'GPUQuerySet'
 args.query_set.default = ''
 
@@ -2061,8 +2030,7 @@ args.destination_offset.type = 'int'
 args.destination_offset.default = ''
 
 [classes.GPUCommandEncoder.methods.finish]
-returns.type = 'GPUCommandBuffer'
-
+return_type = 'GPUCommandBuffer'
 args.descriptor.type = 'structs.CommandBufferDescriptorStruct | None'
 args.descriptor.default = 'None'
 
@@ -2073,8 +2041,7 @@ bases = []
 properties = {}
 
 [classes.GPUBindingCommandsMixin.methods.set_bind_group]
-returns.type = 'None'
-
+return_type = 'None'
 args.index.type = 'int'
 args.index.default = ''
 
@@ -2091,8 +2058,7 @@ args.dynamic_offsets_data_length.type = 'int'
 args.dynamic_offsets_data_length.default = ''
 
 [classes.GPUBindingCommandsMixin.methods.set_immediates]
-returns.type = 'None'
-
+return_type = 'None'
 args.range_offset.type = 'int'
 args.range_offset.default = ''
 
@@ -2112,18 +2078,16 @@ bases = []
 properties = {}
 
 [classes.GPUDebugCommandsMixin.methods.push_debug_group]
-returns.type = 'None'
-
+return_type = 'None'
 args.group_label.type = 'str'
 args.group_label.default = ''
 
 [classes.GPUDebugCommandsMixin.methods.pop_debug_group]
+return_type = 'None'
 args = {}
-returns.type = 'None'
 
 [classes.GPUDebugCommandsMixin.methods.insert_debug_marker]
-returns.type = 'None'
-
+return_type = 'None'
 args.marker_label.type = 'str'
 args.marker_label.default = ''
 
@@ -2134,14 +2098,12 @@ bases = ['GPUCommandsMixin', 'GPUDebugCommandsMixin', 'GPUBindingCommandsMixin',
 properties = {}
 
 [classes.GPUComputePassEncoder.methods.set_pipeline]
-returns.type = 'None'
-
+return_type = 'None'
 args.pipeline.type = 'GPUComputePipeline'
 args.pipeline.default = ''
 
 [classes.GPUComputePassEncoder.methods.dispatch_workgroups]
-returns.type = 'None'
-
+return_type = 'None'
 args.workgroup_count_x.type = 'int'
 args.workgroup_count_x.default = ''
 
@@ -2152,8 +2114,7 @@ args.workgroup_count_z.type = 'int'
 args.workgroup_count_z.default = '1'
 
 [classes.GPUComputePassEncoder.methods.dispatch_workgroups_indirect]
-returns.type = 'None'
-
+return_type = 'None'
 args.indirect_buffer.type = 'GPUBuffer'
 args.indirect_buffer.default = ''
 
@@ -2161,8 +2122,8 @@ args.indirect_offset.type = 'int'
 args.indirect_offset.default = ''
 
 [classes.GPUComputePassEncoder.methods.end]
+return_type = 'None'
 args = {}
-returns.type = 'None'
 
 # ---- GPURenderPassEncoder ------------------------------------------------------------------------
 
@@ -2171,8 +2132,7 @@ bases = ['GPUCommandsMixin', 'GPUDebugCommandsMixin', 'GPUBindingCommandsMixin',
 properties = {}
 
 [classes.GPURenderPassEncoder.methods.set_viewport]
-returns.type = 'None'
-
+return_type = 'None'
 args.x.type = 'float'
 args.x.default = ''
 
@@ -2192,8 +2152,7 @@ args.max_depth.type = 'float'
 args.max_depth.default = ''
 
 [classes.GPURenderPassEncoder.methods.set_scissor_rect]
-returns.type = 'None'
-
+return_type = 'None'
 args.x.type = 'int'
 args.x.default = ''
 
@@ -2207,36 +2166,32 @@ args.height.type = 'int'
 args.height.default = ''
 
 [classes.GPURenderPassEncoder.methods.set_blend_constant]
-returns.type = 'None'
-
+return_type = 'None'
 args.color.type = 'tuple[float, float, float, float] | structs.ColorStruct'
 args.color.default = ''
 
 [classes.GPURenderPassEncoder.methods.set_stencil_reference]
-returns.type = 'None'
-
+return_type = 'None'
 args.reference.type = 'int'
 args.reference.default = ''
 
 [classes.GPURenderPassEncoder.methods.begin_occlusion_query]
-returns.type = 'None'
-
+return_type = 'None'
 args.query_index.type = 'int'
 args.query_index.default = ''
 
 [classes.GPURenderPassEncoder.methods.end_occlusion_query]
+return_type = 'None'
 args = {}
-returns.type = 'None'
 
 [classes.GPURenderPassEncoder.methods.execute_bundles]
-returns.type = 'None'
-
+return_type = 'None'
 args.bundles.type = 'Sequence[GPURenderBundle]'
 args.bundles.default = ''
 
 [classes.GPURenderPassEncoder.methods.end]
+return_type = 'None'
 args = {}
-returns.type = 'None'
 
 # ---- GPURenderCommandsMixin ----------------------------------------------------------------------
 
@@ -2245,14 +2200,12 @@ bases = []
 properties = {}
 
 [classes.GPURenderCommandsMixin.methods.set_pipeline]
-returns.type = 'None'
-
+return_type = 'None'
 args.pipeline.type = 'GPURenderPipeline'
 args.pipeline.default = ''
 
 [classes.GPURenderCommandsMixin.methods.set_index_buffer]
-returns.type = 'None'
-
+return_type = 'None'
 args.buffer.type = 'GPUBuffer'
 args.buffer.default = ''
 
@@ -2266,8 +2219,7 @@ args.size.type = 'int | None'
 args.size.default = 'None'
 
 [classes.GPURenderCommandsMixin.methods.set_vertex_buffer]
-returns.type = 'None'
-
+return_type = 'None'
 args.slot.type = 'int'
 args.slot.default = ''
 
@@ -2281,8 +2233,7 @@ args.size.type = 'int | None'
 args.size.default = 'None'
 
 [classes.GPURenderCommandsMixin.methods.draw]
-returns.type = 'None'
-
+return_type = 'None'
 args.vertex_count.type = 'int'
 args.vertex_count.default = ''
 
@@ -2296,8 +2247,7 @@ args.first_instance.type = 'int'
 args.first_instance.default = '0'
 
 [classes.GPURenderCommandsMixin.methods.draw_indexed]
-returns.type = 'None'
-
+return_type = 'None'
 args.index_count.type = 'int'
 args.index_count.default = ''
 
@@ -2314,8 +2264,7 @@ args.first_instance.type = 'int'
 args.first_instance.default = '0'
 
 [classes.GPURenderCommandsMixin.methods.draw_indirect]
-returns.type = 'None'
-
+return_type = 'None'
 args.indirect_buffer.type = 'GPUBuffer'
 args.indirect_buffer.default = ''
 
@@ -2323,8 +2272,7 @@ args.indirect_offset.type = 'int'
 args.indirect_offset.default = ''
 
 [classes.GPURenderCommandsMixin.methods.draw_indexed_indirect]
-returns.type = 'None'
-
+return_type = 'None'
 args.indirect_buffer.type = 'GPUBuffer'
 args.indirect_buffer.default = ''
 
@@ -2345,8 +2293,7 @@ bases = ['GPUCommandsMixin', 'GPUDebugCommandsMixin', 'GPUBindingCommandsMixin',
 properties = {}
 
 [classes.GPURenderBundleEncoder.methods.finish]
-returns.type = 'GPURenderBundle'
-
+return_type = 'GPURenderBundle'
 args.descriptor.type = 'structs.RenderBundleDescriptorStruct | None'
 args.descriptor.default = 'None'
 
@@ -2357,18 +2304,16 @@ bases = ['GPUObjectBase']
 properties = {}
 
 [classes.GPUQueue.methods.submit]
-returns.type = 'None'
-
+return_type = 'None'
 args.command_buffers.type = 'Sequence[GPUCommandBuffer]'
 args.command_buffers.default = ''
 
 [classes.GPUQueue.methods.on_submitted_work_done]
+return_type = 'GPUPromise[None]'
 args = {}
-returns.type = 'GPUPromise[None]'
 
 [classes.GPUQueue.methods.write_buffer]
-returns.type = 'None'
-
+return_type = 'None'
 args.buffer.type = 'GPUBuffer'
 args.buffer.default = ''
 
@@ -2385,8 +2330,7 @@ args.size.type = 'int | None'
 args.size.default = 'None'
 
 [classes.GPUQueue.methods.write_texture]
-returns.type = 'None'
-
+return_type = 'None'
 args.destination.type = 'structs.TexelCopyTextureInfoStruct'
 args.destination.default = ''
 
@@ -2400,8 +2344,7 @@ args.size.type = 'tuple[int, int, int] | structs.Extent3DStruct'
 args.size.default = ''
 
 [classes.GPUQueue.methods.copy_external_image_to_texture]
-returns.type = 'None'
-
+return_type = 'None'
 args.source.type = 'structs.CopyExternalImageSourceInfoStruct'
 args.source.default = ''
 
@@ -2423,8 +2366,8 @@ type = 'enums.QueryTypeEnum'
 type = 'int'
 
 [classes.GPUQuerySet.methods.destroy]
+return_type = 'None'
 args = {}
-returns.type = 'None'
 
 # ---- GPUCanvasContext ----------------------------------------------------------------------------
 
@@ -2435,22 +2378,21 @@ bases = []
 type = 'CanvasLike'
 
 [classes.GPUCanvasContext.methods.configure]
-returns.type = 'None'
-
+return_type = 'None'
 args.configuration.type = 'structs.CanvasConfigurationStruct'
 args.configuration.default = ''
 
 [classes.GPUCanvasContext.methods.unconfigure]
+return_type = 'None'
 args = {}
-returns.type = 'None'
 
 [classes.GPUCanvasContext.methods.get_configuration]
+return_type = 'structs.CanvasConfigurationStruct'
 args = {}
-returns.type = 'structs.CanvasConfigurationStruct'
 
 [classes.GPUCanvasContext.methods.get_current_texture]
+return_type = 'GPUTexture'
 args = {}
-returns.type = 'GPUTexture'
 
 # ---- GPUDeviceLostInfo ---------------------------------------------------------------------------
 
@@ -2480,8 +2422,7 @@ bases = ['GPUError']
 properties = {}
 
 [classes.GPUValidationError.methods.__init__]
-returns.type = 'None'
-
+return_type = 'None'
 args.message.type = 'str'
 args.message.default = ''
 
@@ -2492,8 +2433,7 @@ bases = ['GPUError', 'MemoryError']
 properties = {}
 
 [classes.GPUOutOfMemoryError.methods.__init__]
-returns.type = 'None'
-
+return_type = 'None'
 args.message.type = 'str'
 args.message.default = ''
 
@@ -2504,8 +2444,7 @@ bases = ['GPUError']
 properties = {}
 
 [classes.GPUInternalError.methods.__init__]
-returns.type = 'None'
-
+return_type = 'None'
 args.message.type = 'str'
 args.message.default = ''
 
@@ -2518,8 +2457,7 @@ bases = ['Event']
 type = 'GPUError'
 
 [classes.GPUUncapturedErrorEvent.methods.__init__]
-returns.type = 'None'
-
+return_type = 'None'
 args.type.type = 'str'
 args.type.default = ''
 

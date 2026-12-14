@@ -80,7 +80,7 @@ def make_api_dict():
                     "bar": {
                         "doc": "Do bar.",
                         "args": {"x": {"type": "int", "default": ""}},
-                        "returns": {"type": "None", "doc": ""},
+                        "return_type": "None",
                     },
                     "from_struct": {
                         "doc": "",
@@ -90,12 +90,12 @@ def make_api_dict():
                                 "default": "None",
                             }
                         },
-                        "returns": {"type": "None", "doc": ""},
+                        "return_type": "None",
                     },
                     "cook": {
                         "doc": "",
                         "args": {"temp": {"type": "int", "default": "100"}},
-                        "returns": {"type": "int", "doc": ""},
+                        "return_type": "int",
                     },
                 },
             },
@@ -104,7 +104,7 @@ def make_api_dict():
                 "doc": "",
                 "properties": {},
                 "methods": {
-                    "spam": {"doc": "", "args": {}, "returns": {"type": "str"}},
+                    "spam": {"doc": "", "args": {}, "return_type": "str"},
                 },
             },
         },

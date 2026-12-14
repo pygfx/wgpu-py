@@ -194,20 +194,8 @@ def check_definition_structure(structure: dict):
                                     assert isinstance(method_dict_val, str)
                                 elif method_dict_key == "diff":
                                     assert method_dict_val in diff_actions
-                                elif method_dict_key == "returns":
-                                    assert isinstance(method_dict_val, dict)
-                                    for (
-                                        return_dict_key,
-                                        return_dict_val,
-                                    ) in method_dict_val.items():
-                                        if return_dict_key == "doc":
-                                            assert isinstance(return_dict_val, str)
-                                        elif return_dict_key == "type":
-                                            assert isinstance(return_dict_val, str)
-                                        else:
-                                            raise RuntimeError(
-                                                f"Invalid method returns dict key {return_dict_key!r}"
-                                            )
+                                elif method_dict_key == "return_type":
+                                    assert isinstance(method_dict_val, str)
                                 elif method_dict_key == "args":
                                     assert isinstance(method_dict_val, dict)
                                     for arg_name, arg_dict in method_dict_val.items():
@@ -286,7 +274,15 @@ def structure_to_json(obj, indent=2, level=0, max_len=100, **kw):
 
 # ----- TOML --------------------
 
-_scalar_key_order = ("doc", "diff", "value", "type", "default", "bases")
+_scalar_key_order = (
+    "doc",
+    "diff",
+    "value",
+    "type",
+    "return_type",
+    "default",
+    "bases",
+)
 _section_names = ("flags", "enums", "structs", "classes")
 _child_table_keys = ("methods", "properties")
 _banner_width = 100
@@ -300,7 +296,7 @@ def structure_to_toml(structure: dict) -> str:
     roundtrip. Each named entity becomes a table: flags, enums, structs,
     classes (e.g. "[flags.TextureUsageFlags]"), and the methods and
     properties of a class (e.g. "[classes.GPU.methods.foo]"). Deeper
-    sub-dicts (fields, method args, returns) are written as dotted keys
+    sub-dicts (fields, method args) are written as dotted keys
     inside the entity's table, e.g. "args.width.type = 'int'", with blank
     lines between groups. Empty sub-dicts are written as inline tables
     (e.g. "args = {}"), so that the TOML parses back into the exact same

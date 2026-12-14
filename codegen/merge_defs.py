@@ -56,7 +56,7 @@ def _make_prop_or_method_async(the_name, the_dict, current_names, new_collection
     # Add the current dict as-is
     new_collection[the_name] = the_dict
     # Need to replace?
-    type_str = the_dict["type"] if "type" in the_dict else the_dict["returns"]["type"]
+    type_str = the_dict["type"] if "type" in the_dict else the_dict["return_type"]
     if type_str.startswith(("GPUPromise[", "Promise[")):
         # Establish base name
         base_name = the_name
@@ -70,8 +70,7 @@ def _make_prop_or_method_async(the_name, the_dict, current_names, new_collection
         if "type" in sync_dict:
             sync_dict["type"] = sync_type
         else:
-            sync_dict["returns"]["type"] = sync_type
-            sync_dict["returns"]["doc"] = ""
+            sync_dict["return_type"] = sync_type
         sync_dict["doc"] = f"The synchronous variant of {base_name}_async()."
         # Replace
         new_collection.pop(the_name)
