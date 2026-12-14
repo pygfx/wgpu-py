@@ -62,13 +62,13 @@ def make_structure():
                 "methods": {
                     "cook": {
                         "doc": "cook doc",
-                        "returns": {"type": "int", "doc": ""},
+                        "return_type": "int",
                         "args": {
                             "temp": {"type": "int", "default": "100", "doc": ""},
                             "keep": {"type": "bool", "default": "", "diff": "REMOVE"},
                         },
                     },
-                    "d1_foo": {"doc": "", "returns": {"type": "None"}, "args": {}},
+                    "d1_foo": {"doc": "", "return_type": "None", "args": {}},
                 },
             }
         },

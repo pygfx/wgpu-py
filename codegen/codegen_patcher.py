@@ -392,7 +392,7 @@ class ApiPatcher(Patcher):
         if method_name == "__init__":
             return f"    def {method_name}({sig}):"
         else:
-            return f"    def {method_name}({sig}) -> {method_dict['returns']['type']}:"
+            return f"    def {method_name}({sig}) -> {method_dict['return_type']}:"
 
     def class_is_known(self, class_name):
         return class_name in self.api_dict["classes"]

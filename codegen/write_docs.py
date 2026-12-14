@@ -98,8 +98,6 @@ def _describe_entity(path) -> str:
             return f"the {stub} {kind}"
         elif path[4] == "args":
             return f"the ``{path[5]}`` argument of the {stub} {kind}"
-        elif path[4] == "returns":
-            return f"the return value of the {stub} {kind}"
     return f"``{'.'.join(path)}``"
 
 
@@ -109,6 +107,8 @@ def _describe_changes(changes: dict) -> str:
     parts = []
     if "type" in changes:
         parts.append(f"is now ``{changes['type']}``")
+    if "return_type" in changes:
+        parts.append(f"now returns ``{changes['return_type']}``")
     if "bases" in changes:
         bases = changes["bases"]
         if bases:
@@ -123,7 +123,7 @@ def _describe_changes(changes: dict) -> str:
         else:
             parts.append("no longer has a default value")
     for key in changes:
-        if key not in ("type", "bases", "default"):
+        if key not in ("type", "return_type", "bases", "default"):
             parts.append(f"has a new value for {key}")  # future-proof fallback
     return ", ".join(parts)
 

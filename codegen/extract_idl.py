@@ -84,7 +84,7 @@ def build_api_dict(parser):
         class_dict["methods"] = {}
         for func in interface.methods.values():
             method_dict = class_dict["methods"][func.name] = {}
-            method_dict["returns"] = {"type": func.return_type}
+            method_dict["return_type"] = func.return_type
             method_dict["args"] = {}
             for attribute in func.args:
                 method_dict["args"][attribute.name] = attribute.to_dict()
@@ -142,9 +142,7 @@ def resolve_types(api, parser):
 
         # Class method args and return
         for _method_name, method_dict in class_dict["methods"].items():
-            method_dict["returns"]["type"] = resolve_type(
-                method_dict["returns"]["type"]
-            )
+            method_dict["return_type"] = resolve_type(method_dict["return_type"])
             for _arg_name, arg_dict in method_dict["args"].items():
                 arg_dict["type"] = resolve_type(arg_dict["type"])
 

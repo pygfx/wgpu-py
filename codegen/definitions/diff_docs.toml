@@ -1746,9 +1746,8 @@ Request a GPUAdapter, which represents a physical GPU (or a software equivalent)
 
 The adapter can be used to inspect the capabilities (features and limits) of the GPU,
 and to request a GPUDevice. If no suitable adapter is available, None is returned.
-'''
-returns.doc = 'A GPUAdapter, or None if no suitable adapter was found.'
 
+Returns a GPUAdapter, or None if no suitable adapter was found.'''
 args.options.doc = 'A structs.RequestAdapterOptions with options for selecting the adapter.'
 
 [classes.GPU.methods.get_preferred_canvas_format]
@@ -1756,8 +1755,8 @@ doc = '''
 Get the preferred texture format for presenting to a canvas.
 
 Using this format for the format field of structs.CanvasConfiguration avoids a conversion when presenting.
-'''
-returns.doc = 'An enums.TextureFormat, either rgba8unorm or bgra8unorm.'
+
+Returns an enums.TextureFormat, either rgba8unorm or bgra8unorm.'''
 
 # ---- GPUAdapter ----------------------------------------------------------------------------------
 
@@ -1785,9 +1784,8 @@ Request a GPUDevice from the adapter.
 The device is the main object used to create resources and to submit work. An adapter can
 only provide a single device; if it was already used, or if the requested features or limits
 are not supported, the request fails.
-'''
-returns.doc = 'A GPUDevice.'
 
+Returns a GPUDevice.'''
 args.descriptor.doc = 'A structs.DeviceDescriptor with the required features and limits.'
 
 # ---- GPUDevice -----------------------------------------------------------------------------------
@@ -1826,16 +1824,14 @@ Destroy the device, preventing further operations on it.
 Outstanding asynchronous operations fail. The device is lost with the reason enums.DeviceLostReason.destroyed, and all resources
 created by the device become unusable. Destroying a device multiple times is allowed.
 '''
-returns.doc = 'None.'
 
 [classes.GPUDevice.methods.create_buffer]
 doc = '''
 Create a GPUBuffer, a block of memory that can be used by the GPU.
 
 Data can be written to the buffer using GPUQueue.write_buffer(), copy commands, or by mapping it (see GPUBuffer.map_async()).
-'''
-returns.doc = 'A GPUBuffer.'
 
+Returns a GPUBuffer.'''
 args.descriptor.doc = 'A structs.BufferDescriptor describing the buffer.'
 
 [classes.GPUDevice.methods.create_texture]
@@ -1843,17 +1839,15 @@ doc = '''
 Create a GPUTexture, an image resource (1D, 2D or 3D) that can be sampled or rendered to.
 
 Textures are not accessed directly by shaders; use GPUTexture.create_view() to obtain a GPUTextureView.
-'''
-returns.doc = 'A GPUTexture.'
 
+Returns a GPUTexture.'''
 args.descriptor.doc = 'A structs.TextureDescriptor describing the texture.'
 
 [classes.GPUDevice.methods.create_sampler]
 doc = '''
 Create a GPUSampler, which defines how a texture is sampled (filtering and addressing) in a shader.
-'''
-returns.doc = 'A GPUSampler.'
 
+Returns a GPUSampler.'''
 args.descriptor.doc = 'A structs.SamplerDescriptor describing the sampler. If omitted, the defaults are used.'
 
 [classes.GPUDevice.methods.import_external_texture]
@@ -1862,9 +1856,8 @@ Import an external image source, such as a video frame, as a texture that can be
 
 The resulting object is only valid for a short time (until the end of the current frame/task), after which it must be re-imported.
 This is mostly relevant in browser environments.
-'''
-returns.doc = 'A GPUExternalTexture.'
 
+Returns a GPUExternalTexture.'''
 args.descriptor.doc = 'A structs.ExternalTextureDescriptor describing the source.'
 
 [classes.GPUDevice.methods.create_bind_group_layout]
@@ -1872,17 +1865,15 @@ doc = '''
 Create a GPUBindGroupLayout, which describes the types and visibility of the resources in a bind group.
 
 A bind group layout is used in create_bind_group() and create_pipeline_layout().
-'''
-returns.doc = 'A GPUBindGroupLayout.'
 
+Returns a GPUBindGroupLayout.'''
 args.descriptor.doc = 'A structs.BindGroupLayoutDescriptor describing the entries of the layout.'
 
 [classes.GPUDevice.methods.create_pipeline_layout]
 doc = '''
 Create a GPUPipelineLayout, which describes all bind groups (and immediate data) used by a pipeline.
-'''
-returns.doc = 'A GPUPipelineLayout.'
 
+Returns a GPUPipelineLayout.'''
 args.descriptor.doc = 'A structs.PipelineLayoutDescriptor describing the bind group layouts.'
 
 [classes.GPUDevice.methods.create_bind_group]
@@ -1890,9 +1881,8 @@ doc = '''
 Create a GPUBindGroup, which binds actual resources (buffers, textures, samplers) to the slots described by a layout.
 
 Bind groups are set on a pass encoder with GPUBindingCommandsMixin.set_bind_group().
-'''
-returns.doc = 'A GPUBindGroup.'
 
+Returns a GPUBindGroup.'''
 args.descriptor.doc = 'A structs.BindGroupDescriptor with the layout and the resources to bind.'
 
 [classes.GPUDevice.methods.create_shader_module]
@@ -1901,9 +1891,8 @@ Create a GPUShaderModule from shader source code (WGSL).
 
 Compilation errors do not raise immediately; use GPUShaderModule.get_compilation_info() to inspect messages,
 or use error scopes (see push_error_scope()).
-'''
-returns.doc = 'A GPUShaderModule.'
 
+Returns a GPUShaderModule.'''
 args.descriptor.doc = 'A structs.ShaderModuleDescriptor containing the shader code.'
 
 [classes.GPUDevice.methods.create_compute_pipeline]
@@ -1911,9 +1900,8 @@ doc = '''
 Create a GPUComputePipeline, which describes a compute shader and its resources.
 
 The pipeline is created immediately, which may block while the shader is compiled. Prefer create_compute_pipeline_async() when possible.
-'''
-returns.doc = 'A GPUComputePipeline.'
 
+Returns a GPUComputePipeline.'''
 args.descriptor.doc = 'A structs.ComputePipelineDescriptor describing the pipeline.'
 
 [classes.GPUDevice.methods.create_render_pipeline]
@@ -1921,9 +1909,8 @@ doc = '''
 Create a GPURenderPipeline, which describes the full state of the graphics pipeline: shaders, vertex layout, rasterization, depth/stencil, blending and render targets.
 
 The pipeline is created immediately, which may block while the shaders are compiled. Prefer create_render_pipeline_async() when possible.
-'''
-returns.doc = 'A GPURenderPipeline.'
 
+Returns a GPURenderPipeline.'''
 args.descriptor.doc = 'A structs.RenderPipelineDescriptor describing the pipeline.'
 
 [classes.GPUDevice.methods.create_compute_pipeline_async]
@@ -1932,9 +1919,8 @@ Asynchronous version of create_compute_pipeline().
 
 The result is ready to be used without additional delay once the promise (or future) resolves. If creation fails, a GPUPipelineError is raised instead of an error being generated on the device.
 Using this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.
-'''
-returns.doc = 'A GPUComputePipeline (awaitable).'
 
+Returns a GPUComputePipeline (awaitable).'''
 args.descriptor.doc = 'A structs.ComputePipelineDescriptor describing the pipeline.'
 
 [classes.GPUDevice.methods.create_render_pipeline_async]
@@ -1943,9 +1929,8 @@ Asynchronous version of create_render_pipeline().
 
 The result is ready to be used without additional delay once the promise (or future) resolves. If creation fails, a GPUPipelineError is raised instead of an error being generated on the device.
 Using this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.
-'''
-returns.doc = 'A GPURenderPipeline (awaitable).'
 
+Returns a GPURenderPipeline (awaitable).'''
 args.descriptor.doc = 'A structs.RenderPipelineDescriptor describing the pipeline.'
 
 [classes.GPUDevice.methods.create_command_encoder]
@@ -1953,9 +1938,8 @@ doc = '''
 Create a GPUCommandEncoder, used to record GPU commands (passes and copies).
 
 Finish the encoder with GPUCommandEncoder.finish() and submit the result with GPUQueue.submit().
-'''
-returns.doc = 'A GPUCommandEncoder.'
 
+Returns a GPUCommandEncoder.'''
 args.descriptor.doc = 'A structs.CommandEncoderDescriptor. Optional.'
 
 [classes.GPUDevice.methods.create_render_bundle_encoder]
@@ -1963,9 +1947,8 @@ doc = '''
 Create a GPURenderBundleEncoder, used to pre-record a sequence of render commands that can be replayed in many render passes.
 
 The attachment formats given in the descriptor determine in which render passes the resulting bundle can be used.
-'''
-returns.doc = 'A GPURenderBundleEncoder.'
 
+Returns a GPURenderBundleEncoder.'''
 args.descriptor.doc = 'A structs.RenderBundleEncoderDescriptor describing the attachment formats.'
 
 [classes.GPUDevice.methods.create_query_set]
@@ -1973,9 +1956,8 @@ doc = '''
 Create a GPUQuerySet, a set of queries that hold e.g. occlusion or timestamp results.
 
 Results are written during passes and can be retrieved with GPUCommandEncoder.resolve_query_set().
-'''
-returns.doc = 'A GPUQuerySet.'
 
+Returns a GPUQuerySet.'''
 args.descriptor.doc = 'A structs.QuerySetDescriptor describing the type and count of queries.'
 
 [classes.GPUDevice.methods.push_error_scope]
@@ -1985,8 +1967,6 @@ Push a new error scope onto the device's error scope stack.
 While the scope is active, errors of the given type that are generated by operations on this device are
 captured by the scope (instead of triggering the onuncapturederror callback). Retrieve them with pop_error_scope().
 '''
-returns.doc = 'None.'
-
 args.filter.doc = 'The type of error to capture, see enums.ErrorFilter.'
 
 [classes.GPUDevice.methods.pop_error_scope]
@@ -1994,8 +1974,8 @@ doc = '''
 Pop the most recent error scope from the stack and return an error observed by it.
 
 Fails if there is no error scope to pop. Errors are only reported once all operations in the scope have been processed.
-'''
-returns.doc = 'A GPUError (GPUValidationError, GPUOutOfMemoryError or GPUInternalError), or None if no error was captured.'
+
+Returns a GPUError (GPUValidationError, GPUOutOfMemoryError or GPUInternalError), or None if no error was captured.'''
 
 # ---- GPUBuffer -----------------------------------------------------------------------------------
 
@@ -2025,9 +2005,8 @@ The returned promise or future resolves when the buffer is mapped. Once mapped, 
 to access the data, and call unmap() when done to give the buffer back to the GPU.
 Resolving only indicates that this buffer is mapped, not that other work has completed. However, when GPUQueue.on_submitted_work_done()
 resolves, earlier map_async() calls on buffers last used exclusively on that queue have completed.
-'''
-returns.doc = 'None (awaitable); resolves when the buffer is mapped.'
 
+Returns an awaitable; resolves when the buffer is mapped.'''
 args.mode.doc = 'Whether to map for reading or writing, see flags.MapMode.'
 
 args.offset.doc = 'The offset in bytes of the range to map. Must be a multiple of 8. Defaults to 0.'
@@ -2040,9 +2019,8 @@ Get a view on the memory of a mapped part of the buffer.
 
 The buffer must be mapped (see map_async() or the mapped_at_creation field of structs.BufferDescriptor).
 The returned memory becomes invalid when the buffer is unmapped.
-'''
-returns.doc = 'A writable memory view (e.g. a memoryview) on the mapped range.'
 
+Returns a writable memory view (e.g. a memoryview) on the mapped range.'''
 args.offset.doc = 'The offset in bytes of the range, relative to the start of the buffer. Must be a multiple of 8. Defaults to 0.'
 
 args.size.doc = 'The size in bytes of the range. Must be a multiple of 4. Defaults to the remainder of the mapped range after offset.'
@@ -2053,7 +2031,6 @@ Unmap the buffer, making any mapped memory invalid, and handing the buffer back 
 
 If the buffer was mapped for writing, the written data becomes visible to the GPU.
 '''
-returns.doc = 'None.'
 
 [classes.GPUBuffer.methods.destroy]
 doc = '''
@@ -2061,7 +2038,6 @@ Destroy the buffer and free its memory.
 
 The buffer can no longer be used. Calling this multiple times is allowed.
 '''
-returns.doc = 'None.'
 
 # ---- GPUTexture ----------------------------------------------------------------------------------
 
@@ -2105,9 +2081,8 @@ doc = '''
 Create a GPUTextureView, a specific view of (part of) the texture.
 
 The view is what gets bound to shaders or used as a render attachment.
-'''
-returns.doc = 'A GPUTextureView.'
 
+Returns a GPUTextureView.'''
 args.descriptor.doc = 'A structs.TextureViewDescriptor. If omitted, a view of the whole texture is created.'
 
 [classes.GPUTexture.methods.destroy]
@@ -2116,7 +2091,6 @@ Destroy the texture and free its memory.
 
 The texture can no longer be used. Calling this multiple times is allowed.
 '''
-returns.doc = 'None.'
 
 # ---- GPUTextureView ------------------------------------------------------------------------------
 
@@ -2184,8 +2158,8 @@ doc = '''
 Get diagnostic messages (errors, warnings, info) produced when compiling the shader.
 
 The locations, order and contents of the messages are implementation-defined; in particular, they are not necessarily ordered by line number.
-'''
-returns.doc = 'A GPUCompilationInfo (awaitable) with the list of messages.'
+
+Returns a GPUCompilationInfo (awaitable) with the list of messages.'''
 
 # ---- GPUCompilationMessage -----------------------------------------------------------------------
 
@@ -2245,9 +2219,8 @@ doc = '''
 Create a GPUPipelineError.
 
 Normally these are created by the implementation rather than by user code.
-'''
-returns.doc = 'A GPUPipelineError.'
 
+Returns a GPUPipelineError.'''
 args.message.doc = 'The human-readable error message.'
 
 args.options.doc = 'A structs.PipelineErrorInit with the reason of the error.'
@@ -2266,9 +2239,8 @@ doc = '''
 Get the GPUBindGroupLayout of the pipeline for the given bind group index.
 
 This is especially useful for pipelines created with enums.AutoLayoutMode.auto, where the layouts are derived from the shader.
-'''
-returns.doc = 'A GPUBindGroupLayout.'
 
+Returns a GPUBindGroupLayout.'''
 args.index.doc = 'The index of the bind group (the @group number in the shader).'
 
 # ---- GPUComputePipeline --------------------------------------------------------------------------
@@ -2326,9 +2298,8 @@ doc = '''
 Begin a render pass, returning a GPURenderPassEncoder to record draw commands with.
 
 The pass must be ended with GPURenderPassEncoder.end() before the encoder can be used again.
-'''
-returns.doc = 'A GPURenderPassEncoder.'
 
+Returns a GPURenderPassEncoder.'''
 args.descriptor.doc = 'A structs.RenderPassDescriptor describing the attachments of the pass.'
 
 [classes.GPUCommandEncoder.methods.begin_compute_pass]
@@ -2336,9 +2307,8 @@ doc = '''
 Begin a compute pass, returning a GPUComputePassEncoder to record dispatch commands with.
 
 The pass must be ended with GPUComputePassEncoder.end() before the encoder can be used again.
-'''
-returns.doc = 'A GPUComputePassEncoder.'
 
+Returns a GPUComputePassEncoder.'''
 args.descriptor.doc = 'A structs.ComputePassDescriptor. Optional.'
 
 [classes.GPUCommandEncoder.methods.copy_buffer_to_buffer]
@@ -2348,8 +2318,6 @@ Copy data from one GPUBuffer to another.
 The source needs flags.BufferUsage.COPY_SRC and the destination flags.BufferUsage.COPY_DST.
 Offsets and size must be multiples of 4, and the ranges must not overlap if the buffers are the same.
 '''
-returns.doc = 'None.'
-
 args.source.doc = 'The GPUBuffer to copy from.'
 
 args.source_offset.doc = 'The offset in bytes in the source buffer where the copy starts.'
@@ -2366,8 +2334,6 @@ Copy data from a GPUBuffer to a GPUTexture.
 
 The source buffer needs flags.BufferUsage.COPY_SRC and the texture flags.TextureUsage.COPY_DST.
 '''
-returns.doc = 'None.'
-
 args.source.doc = 'A structs.TexelCopyBufferInfo describing the buffer and the layout of the data in it.'
 
 args.destination.doc = 'A structs.TexelCopyTextureInfo describing the part of the texture to copy to.'
@@ -2380,8 +2346,6 @@ Copy data from a GPUTexture to a GPUBuffer.
 
 The texture needs flags.TextureUsage.COPY_SRC and the destination buffer flags.BufferUsage.COPY_DST.
 '''
-returns.doc = 'None.'
-
 args.source.doc = 'A structs.TexelCopyTextureInfo describing the part of the texture to copy from.'
 
 args.destination.doc = 'A structs.TexelCopyBufferInfo describing the buffer and the layout of the data in it.'
@@ -2395,8 +2359,6 @@ Copy data from one GPUTexture to another.
 The source needs flags.TextureUsage.COPY_SRC and the destination flags.TextureUsage.COPY_DST.
 The formats must be compatible, and the sample counts equal.
 '''
-returns.doc = 'None.'
-
 args.source.doc = 'A structs.TexelCopyTextureInfo describing the part of the texture to copy from.'
 
 args.destination.doc = 'A structs.TexelCopyTextureInfo describing the part of the texture to copy to.'
@@ -2409,8 +2371,6 @@ Fill (a part of) a GPUBuffer with zeros.
 
 The buffer needs flags.BufferUsage.COPY_DST.
 '''
-returns.doc = 'None.'
-
 args.buffer.doc = 'The GPUBuffer to clear.'
 
 args.offset.doc = 'The offset in bytes where the clearing starts. Must be a multiple of 4. Defaults to 0.'
@@ -2423,8 +2383,6 @@ Resolve the results of queries in a GPUQuerySet into a GPUBuffer.
 
 The destination buffer needs flags.BufferUsage.QUERY_RESOLVE. Each result is written as a 64-bit unsigned integer.
 '''
-returns.doc = 'None.'
-
 args.query_set.doc = 'The GPUQuerySet to read results from.'
 
 args.first_query.doc = 'The index of the first query to resolve.'
@@ -2440,9 +2398,8 @@ doc = '''
 Finish recording and return a GPUCommandBuffer.
 
 The command buffer can be submitted with GPUQueue.submit(). The encoder cannot be used after this call.
-'''
-returns.doc = 'A GPUCommandBuffer.'
 
+Returns a GPUCommandBuffer.'''
 args.descriptor.doc = 'A structs.CommandBufferDescriptor. Optional.'
 
 # ---- GPUBindingCommandsMixin ---------------------------------------------------------------------
@@ -2462,8 +2419,6 @@ The bind group must be compatible with the layout of the pipeline. If the layout
 dynamic offsets (see the has_dynamic_offset field of structs.BufferBindingLayout), offsets must be provided.
 The dynamic offsets can be given as a list, or as a range of an array (using the start and length arguments).
 '''
-returns.doc = 'None.'
-
 args.index.doc = 'The index of the bind group (the @group number in the shader).'
 
 args.bind_group.doc = 'The GPUBindGroup to set, or None to unset it.'
@@ -2480,8 +2435,6 @@ Set immediate data: a small amount of data (typically a few hundred bytes at mos
 
 The size of the immediate data is determined by the immediate_size field of structs.PipelineLayoutDescriptor.
 '''
-returns.doc = 'None.'
-
 args.range_offset.doc = 'The offset in bytes in the immediate data range where the data is written. Must be a multiple of 4.'
 
 args.data.doc = 'The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array).'
@@ -2503,22 +2456,17 @@ Debug groups and markers show up in debugging tools and in error messages.
 doc = '''
 Begin a labeled debug group. Every call must be matched with a call to pop_debug_group().
 '''
-returns.doc = 'None.'
-
 args.group_label.doc = 'The label of the debug group.'
 
 [classes.GPUDebugCommandsMixin.methods.pop_debug_group]
 doc = '''
 End the most recent debug group that was started with push_debug_group().
 '''
-returns.doc = 'None.'
 
 [classes.GPUDebugCommandsMixin.methods.insert_debug_marker]
 doc = '''
 Insert a single labeled marker into the command stream.
 '''
-returns.doc = 'None.'
-
 args.marker_label.doc = 'The label of the marker.'
 
 # ---- GPUComputePassEncoder -----------------------------------------------------------------------
@@ -2535,8 +2483,6 @@ and finally call end(). Also has the methods of GPUBindingCommandsMixin and GPUD
 doc = '''
 Set the GPUComputePipeline to use for subsequent dispatch commands.
 '''
-returns.doc = 'None.'
-
 args.pipeline.doc = 'The GPUComputePipeline to use.'
 
 [classes.GPUComputePassEncoder.methods.dispatch_workgroups]
@@ -2545,8 +2491,6 @@ Run the compute shader of the current pipeline for a grid of workgroups.
 
 The total number of invocations is the number of workgroups times the workgroup size defined in the shader.
 '''
-returns.doc = 'None.'
-
 args.workgroup_count_x.doc = 'The number of workgroups in the x dimension.'
 
 args.workgroup_count_y.doc = 'The number of workgroups in the y dimension. Defaults to 1.'
@@ -2559,8 +2503,6 @@ Like dispatch_workgroups(), but the workgroup counts are read from a GPUBuffer.
 
 The buffer must have flags.BufferUsage.INDIRECT, and contain three consecutive 32-bit unsigned integers (x, y, z) at the given offset.
 '''
-returns.doc = 'None.'
-
 args.indirect_buffer.doc = 'The GPUBuffer that contains the workgroup counts.'
 
 args.indirect_offset.doc = 'The offset in bytes in the buffer where the counts start. Must be a multiple of 4.'
@@ -2569,7 +2511,6 @@ args.indirect_offset.doc = 'The offset in bytes in the buffer where the counts s
 doc = '''
 End the compute pass. The encoder can no longer be used afterwards.
 '''
-returns.doc = 'None.'
 
 # ---- GPURenderPassEncoder ------------------------------------------------------------------------
 
@@ -2587,8 +2528,6 @@ Set the viewport: the region of the attachments that the clip-space output is ma
 
 Defaults to the full size of the attachments.
 '''
-returns.doc = 'None.'
-
 args.x.doc = 'The x coordinate of the top-left corner of the viewport, in pixels.'
 
 args.y.doc = 'The y coordinate of the top-left corner of the viewport, in pixels.'
@@ -2607,8 +2546,6 @@ Set the scissor rectangle: fragments outside of this rectangle are discarded.
 
 Defaults to the full size of the attachments.
 '''
-returns.doc = 'None.'
-
 args.x.doc = 'The x coordinate of the top-left corner of the rectangle, in pixels.'
 
 args.y.doc = 'The y coordinate of the top-left corner of the rectangle, in pixels.'
@@ -2623,8 +2560,6 @@ Set the blend constant color, used by blend factors enums.BlendFactor.constant a
 
 Defaults to transparent black (0, 0, 0, 0).
 '''
-returns.doc = 'None.'
-
 args.color.doc = 'The color, as a structs.Color or a tuple (r, g, b, a).'
 
 [classes.GPURenderPassEncoder.methods.set_stencil_reference]
@@ -2633,8 +2568,6 @@ Set the stencil reference value, used in stencil comparisons and by enums.Stenci
 
 Defaults to 0.
 '''
-returns.doc = 'None.'
-
 args.reference.doc = 'The stencil reference value (an unsigned integer).'
 
 [classes.GPURenderPassEncoder.methods.begin_occlusion_query]
@@ -2644,15 +2577,12 @@ Begin an occlusion query, which counts the samples that pass the depth and stenc
 The result is stored in the occlusion_query_set of the pass (see structs.RenderPassDescriptor).
 End the query with end_occlusion_query().
 '''
-returns.doc = 'None.'
-
 args.query_index.doc = 'The index in the query set where the result is stored.'
 
 [classes.GPURenderPassEncoder.methods.end_occlusion_query]
 doc = '''
 End the occlusion query that was started with begin_occlusion_query().
 '''
-returns.doc = 'None.'
 
 [classes.GPURenderPassEncoder.methods.execute_bundles]
 doc = '''
@@ -2661,15 +2591,12 @@ Execute pre-recorded GPURenderBundle objects as part of this pass.
 Bundles do not inherit the pipeline, bind groups or vertex/index buffers of the pass. After executing bundles (even zero of them),
 that state is cleared, not restored, so it needs to be set again.
 '''
-returns.doc = 'None.'
-
 args.bundles.doc = 'A list of GPURenderBundle objects to execute, in order.'
 
 [classes.GPURenderPassEncoder.methods.end]
 doc = '''
 End the render pass. The encoder can no longer be used afterwards.
 '''
-returns.doc = 'None.'
 
 # ---- GPURenderCommandsMixin ----------------------------------------------------------------------
 
@@ -2684,8 +2611,6 @@ It provides methods to set the pipeline, vertex and index buffers, and to draw.
 doc = '''
 Set the GPURenderPipeline to use for subsequent draw commands.
 '''
-returns.doc = 'None.'
-
 args.pipeline.doc = 'The GPURenderPipeline to use.'
 
 [classes.GPURenderCommandsMixin.methods.set_index_buffer]
@@ -2694,8 +2619,6 @@ Set the index buffer to use for subsequent indexed draw commands.
 
 The buffer needs flags.BufferUsage.INDEX.
 '''
-returns.doc = 'None.'
-
 args.buffer.doc = 'The GPUBuffer that contains the indices.'
 
 args.index_format.doc = 'The data type of the indices, see enums.IndexFormat.'
@@ -2710,8 +2633,6 @@ Set a vertex buffer for the given slot, to be used by subsequent draw commands.
 
 The buffer needs flags.BufferUsage.VERTEX. The layout is defined by the buffers field of structs.VertexState.
 '''
-returns.doc = 'None.'
-
 args.slot.doc = 'The index of the vertex buffer slot, matching the index in the buffers field of structs.VertexState.'
 
 args.buffer.doc = 'The GPUBuffer that contains the vertex data, or None to unset the slot.'
@@ -2724,8 +2645,6 @@ args.size.doc = 'The size in bytes of the range to use. Defaults to the remainde
 doc = '''
 Draw primitives using the current pipeline and vertex buffers.
 '''
-returns.doc = 'None.'
-
 args.vertex_count.doc = 'The number of vertices to draw.'
 
 args.instance_count.doc = 'The number of instances to draw. Defaults to 1.'
@@ -2738,8 +2657,6 @@ args.first_instance.doc = 'The instance index of the first instance to draw. Def
 doc = '''
 Draw primitives using the current pipeline, vertex buffers and index buffer (see set_index_buffer()).
 '''
-returns.doc = 'None.'
-
 args.index_count.doc = 'The number of indices to draw.'
 
 args.instance_count.doc = 'The number of instances to draw. Defaults to 1.'
@@ -2758,8 +2675,6 @@ The buffer must have flags.BufferUsage.INDIRECT, and contain a tightly packed bl
 at the given offset: vertex_count, instance_count, first_vertex and first_instance.
 A non-zero first_instance requires enums.FeatureName.indirect_first_instance.
 '''
-returns.doc = 'None.'
-
 args.indirect_buffer.doc = 'The GPUBuffer that contains the draw parameters.'
 
 args.indirect_offset.doc = 'The offset in bytes in the buffer where the parameters start. Must be a multiple of 4.'
@@ -2772,8 +2687,6 @@ The buffer must have flags.BufferUsage.INDIRECT, and contain a tightly packed bl
 index_count, instance_count, first_index, base_vertex and first_instance.
 A non-zero first_instance requires enums.FeatureName.indirect_first_instance.
 '''
-returns.doc = 'None.'
-
 args.indirect_buffer.doc = 'The GPUBuffer that contains the draw parameters.'
 
 args.indirect_offset.doc = 'The offset in bytes in the buffer where the parameters start. Must be a multiple of 4.'
@@ -2803,9 +2716,8 @@ doc = '''
 Finish recording and return a GPURenderBundle.
 
 The encoder cannot be used after this call.
-'''
-returns.doc = 'A GPURenderBundle.'
 
+Returns a GPURenderBundle.'''
 args.descriptor.doc = 'A structs.RenderBundleDescriptor. Optional.'
 
 # ---- GPUQueue ------------------------------------------------------------------------------------
@@ -2824,8 +2736,6 @@ Submit a list of command buffers for execution on the GPU.
 
 Each command buffer can only be submitted once.
 '''
-returns.doc = 'None.'
-
 args.command_buffers.doc = 'A list of GPUCommandBuffer objects, executed in order.'
 
 [classes.GPUQueue.methods.on_submitted_work_done]
@@ -2833,8 +2743,8 @@ doc = '''
 Wait until all work that was submitted so far has been completed by the GPU.
 
 Resolving also implies completion of earlier GPUBuffer.map_async() calls on buffers last used exclusively on this queue.
-'''
-returns.doc = 'None (awaitable); resolves when the submitted work is done.'
+
+Returns an awaitable; resolves when the submitted work is done.'''
 
 [classes.GPUQueue.methods.write_buffer]
 doc = '''
@@ -2843,8 +2753,6 @@ Write data to a GPUBuffer.
 This is a convenient way to upload data. The buffer needs flags.BufferUsage.COPY_DST.
 The size of the data to write and the offset must be multiples of 4.
 '''
-returns.doc = 'None.'
-
 args.buffer.doc = 'The GPUBuffer to write to.'
 
 args.buffer_offset.doc = 'The offset in bytes in the buffer where the data is written.'
@@ -2861,8 +2769,6 @@ Write data to a GPUTexture.
 
 This is a convenient way to upload texture data. The texture needs flags.TextureUsage.COPY_DST.
 '''
-returns.doc = 'None.'
-
 args.destination.doc = 'A structs.TexelCopyTextureInfo describing the part of the texture to write to.'
 
 args.data.doc = 'The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array).'
@@ -2879,8 +2785,6 @@ The texture needs flags.TextureUsage.COPY_DST and flags.TextureUsage.RENDER_ATTA
 according to the destination info (see structs.CopyExternalImageDestInfo). Copying into an sRGB texture results in the same bytes
 (not the same decoded values) as copying into the corresponding non-sRGB format, so sampling the result differs between the two.
 '''
-returns.doc = 'None.'
-
 args.source.doc = 'A structs.CopyExternalImageSourceInfo describing the image to copy from.'
 
 args.destination.doc = 'A structs.CopyExternalImageDestInfo describing the part of the texture to copy to.'
@@ -2909,7 +2813,6 @@ Destroy the query set and free its resources.
 
 The query set can no longer be used. Calling this multiple times is allowed.
 '''
-returns.doc = 'None.'
 
 # ---- GPUCanvasContext ----------------------------------------------------------------------------
 
@@ -2931,8 +2834,6 @@ Configure the context for use with a device, so that textures can be obtained fr
 Calling this again replaces the previous configuration. It also clears the drawing buffer to transparent black.
 Use get_configuration() to detect support for optional configuration members.
 '''
-returns.doc = 'None.'
-
 args.configuration.doc = 'A structs.CanvasConfiguration with the device, format and other settings.'
 
 [classes.GPUCanvasContext.methods.unconfigure]
@@ -2941,15 +2842,14 @@ Remove the configuration and destroy any textures produced while configured.
 
 After this, get_current_texture() cannot be used until the context is configured again.
 '''
-returns.doc = 'None.'
 
 [classes.GPUCanvasContext.methods.get_configuration]
 doc = '''
 Get the current configuration of the context, or None if it is not configured.
 
 This is mainly useful for feature detection of optional members of structs.CanvasConfiguration; for supported members it returns the originally supplied values.
-'''
-returns.doc = 'The structs.CanvasConfiguration that was last passed to configure(), or None if the context is not configured.'
+
+Returns the structs.CanvasConfiguration that was last passed to configure(), or None if the context is not configured.'''
 
 [classes.GPUCanvasContext.methods.get_current_texture]
 doc = '''
@@ -2957,8 +2857,8 @@ Get the GPUTexture to render to for the current frame.
 
 The texture has the size of the canvas, and is the texture that will be composited to the canvas next. The same GPUTexture object is returned
 until the frame is presented (even if it was destroyed or failed validation); a new one is returned for the next frame.
-'''
-returns.doc = 'A GPUTexture.'
+
+Returns a GPUTexture.'''
 
 # ---- GPUDeviceLostInfo ---------------------------------------------------------------------------
 
@@ -3004,9 +2904,8 @@ doc = '''
 Create a GPUValidationError.
 
 Normally these are created by the implementation rather than by user code.
-'''
-returns.doc = 'A GPUValidationError.'
 
+Returns a GPUValidationError.'''
 args.message.doc = 'The human-readable error message.'
 
 # ---- GPUOutOfMemoryError -------------------------------------------------------------------------
@@ -3023,9 +2922,8 @@ doc = '''
 Create a GPUOutOfMemoryError.
 
 Normally these are created by the implementation rather than by user code.
-'''
-returns.doc = 'A GPUOutOfMemoryError.'
 
+Returns a GPUOutOfMemoryError.'''
 args.message.doc = 'The human-readable error message.'
 
 # ---- GPUInternalError ----------------------------------------------------------------------------
@@ -3042,7 +2940,6 @@ doc = '''
 Create a GPUInternalError.
 
 Normally these are created by the implementation rather than by user code.
-'''
-returns.doc = 'A GPUInternalError.'
 
+Returns a GPUInternalError.'''
 args.message.doc = 'The human-readable error message.'
