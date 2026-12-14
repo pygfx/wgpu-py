@@ -2281,7 +2281,7 @@
               "doc": "A structs.RequestAdapterOptions with options for selecting the adapter."
             }
           },
-          "doc": "Request a GPUAdapter, which represents a physical GPU (or a software equivalent).\n\nThe adapter can be used to inspect the capabilities (features and limits) of the GPU,\nand to request a GPUDevice. If no suitable adapter is available, None is returned.\n\nReturns: A GPUAdapter, or None if no suitable adapter was found."
+          "doc": "Request a GPUAdapter, which represents a physical GPU (or a software equivalent).\n\nThe adapter can be used to inspect the capabilities (features and limits) of the GPU,\nand to request a GPUDevice. If no suitable adapter is available, None is returned.\n\nReturns a GPUAdapter, or None if no suitable adapter was found."
         },
         "request_adapter_sync": {
           "return_type": "GPUAdapter",
@@ -2297,7 +2297,7 @@
         "get_preferred_canvas_format": {
           "return_type": "enums.TextureFormatEnum",
           "args": {  },
-          "doc": "Get the preferred texture format for presenting to a canvas.\n\nUsing this format for the format field of structs.CanvasConfiguration avoids a conversion when presenting.\n\nReturns: An enums.TextureFormat, either rgba8unorm or bgra8unorm."
+          "doc": "Get the preferred texture format for presenting to a canvas.\n\nUsing this format for the format field of structs.CanvasConfiguration avoids a conversion when presenting.\n\nReturns an enums.TextureFormat, either rgba8unorm or bgra8unorm."
         },
         "enumerate_adapters_async": {
           "doc": "Get a list of adapter objects available on the current system.",
@@ -2343,7 +2343,7 @@
               "doc": "A structs.DeviceDescriptor with the required features and limits."
             }
           },
-          "doc": "Request a GPUDevice from the adapter.\n\nThe device is the main object used to create resources and to submit work. An adapter can\nonly provide a single device; if it was already used, or if the requested features or limits\nare not supported, the request fails.\n\nReturns: A GPUDevice."
+          "doc": "Request a GPUDevice from the adapter.\n\nThe device is the main object used to create resources and to submit work. An adapter can\nonly provide a single device; if it was already used, or if the requested features or limits\nare not supported, the request fails.\n\nReturns a GPUDevice."
         },
         "request_device_sync": {
           "return_type": "GPUDevice",
@@ -2392,7 +2392,7 @@
               "doc": "A structs.BufferDescriptor describing the buffer."
             }
           },
-          "doc": "Create a GPUBuffer, a block of memory that can be used by the GPU.\n\nData can be written to the buffer using GPUQueue.write_buffer(), copy commands, or by mapping it (see GPUBuffer.map_async()).\n\nReturns: A GPUBuffer."
+          "doc": "Create a GPUBuffer, a block of memory that can be used by the GPU.\n\nData can be written to the buffer using GPUQueue.write_buffer(), copy commands, or by mapping it (see GPUBuffer.map_async()).\n\nReturns a GPUBuffer."
         },
         "create_texture": {
           "return_type": "GPUTexture",
@@ -2403,7 +2403,7 @@
               "doc": "A structs.TextureDescriptor describing the texture."
             }
           },
-          "doc": "Create a GPUTexture, an image resource (1D, 2D or 3D) that can be sampled or rendered to.\n\nTextures are not accessed directly by shaders; use GPUTexture.create_view() to obtain a GPUTextureView.\n\nReturns: A GPUTexture."
+          "doc": "Create a GPUTexture, an image resource (1D, 2D or 3D) that can be sampled or rendered to.\n\nTextures are not accessed directly by shaders; use GPUTexture.create_view() to obtain a GPUTextureView.\n\nReturns a GPUTexture."
         },
         "create_sampler": {
           "return_type": "GPUSampler",
@@ -2414,7 +2414,7 @@
               "doc": "A structs.SamplerDescriptor describing the sampler. If omitted, the defaults are used."
             }
           },
-          "doc": "Create a GPUSampler, which defines how a texture is sampled (filtering and addressing) in a shader.\n\nReturns: A GPUSampler."
+          "doc": "Create a GPUSampler, which defines how a texture is sampled (filtering and addressing) in a shader.\n\nReturns a GPUSampler."
         },
         "create_bind_group_layout": {
           "return_type": "GPUBindGroupLayout",
@@ -2425,7 +2425,7 @@
               "doc": "A structs.BindGroupLayoutDescriptor describing the entries of the layout."
             }
           },
-          "doc": "Create a GPUBindGroupLayout, which describes the types and visibility of the resources in a bind group.\n\nA bind group layout is used in create_bind_group() and create_pipeline_layout().\n\nReturns: A GPUBindGroupLayout."
+          "doc": "Create a GPUBindGroupLayout, which describes the types and visibility of the resources in a bind group.\n\nA bind group layout is used in create_bind_group() and create_pipeline_layout().\n\nReturns a GPUBindGroupLayout."
         },
         "create_pipeline_layout": {
           "return_type": "GPUPipelineLayout",
@@ -2436,7 +2436,7 @@
               "doc": "A structs.PipelineLayoutDescriptor describing the bind group layouts."
             }
           },
-          "doc": "Create a GPUPipelineLayout, which describes all bind groups (and immediate data) used by a pipeline.\n\nReturns: A GPUPipelineLayout."
+          "doc": "Create a GPUPipelineLayout, which describes all bind groups (and immediate data) used by a pipeline.\n\nReturns a GPUPipelineLayout."
         },
         "create_bind_group": {
           "return_type": "GPUBindGroup",
@@ -2447,7 +2447,7 @@
               "doc": "A structs.BindGroupDescriptor with the layout and the resources to bind."
             }
           },
-          "doc": "Create a GPUBindGroup, which binds actual resources (buffers, textures, samplers) to the slots described by a layout.\n\nBind groups are set on a pass encoder with GPUBindingCommandsMixin.set_bind_group().\n\nReturns: A GPUBindGroup."
+          "doc": "Create a GPUBindGroup, which binds actual resources (buffers, textures, samplers) to the slots described by a layout.\n\nBind groups are set on a pass encoder with GPUBindingCommandsMixin.set_bind_group().\n\nReturns a GPUBindGroup."
         },
         "create_shader_module": {
           "return_type": "GPUShaderModule",
@@ -2458,7 +2458,7 @@
               "doc": "A structs.ShaderModuleDescriptor containing the shader code."
             }
           },
-          "doc": "Create a GPUShaderModule from shader source code (WGSL).\n\nCompilation errors do not raise immediately; use GPUShaderModule.get_compilation_info() to inspect messages,\nor use error scopes (see push_error_scope()).\n\nReturns: A GPUShaderModule."
+          "doc": "Create a GPUShaderModule from shader source code (WGSL).\n\nCompilation errors do not raise immediately; use GPUShaderModule.get_compilation_info() to inspect messages,\nor use error scopes (see push_error_scope()).\n\nReturns a GPUShaderModule."
         },
         "create_compute_pipeline": {
           "return_type": "GPUComputePipeline",
@@ -2469,7 +2469,7 @@
               "doc": "A structs.ComputePipelineDescriptor describing the pipeline."
             }
           },
-          "doc": "Create a GPUComputePipeline, which describes a compute shader and its resources.\n\nThe pipeline is created immediately, which may block while the shader is compiled. Prefer create_compute_pipeline_async() when possible.\n\nReturns: A GPUComputePipeline."
+          "doc": "Create a GPUComputePipeline, which describes a compute shader and its resources.\n\nThe pipeline is created immediately, which may block while the shader is compiled. Prefer create_compute_pipeline_async() when possible.\n\nReturns a GPUComputePipeline."
         },
         "create_render_pipeline": {
           "return_type": "GPURenderPipeline",
@@ -2480,7 +2480,7 @@
               "doc": "A structs.RenderPipelineDescriptor describing the pipeline."
             }
           },
-          "doc": "Create a GPURenderPipeline, which describes the full state of the graphics pipeline: shaders, vertex layout, rasterization, depth/stencil, blending and render targets.\n\nThe pipeline is created immediately, which may block while the shaders are compiled. Prefer create_render_pipeline_async() when possible.\n\nReturns: A GPURenderPipeline."
+          "doc": "Create a GPURenderPipeline, which describes the full state of the graphics pipeline: shaders, vertex layout, rasterization, depth/stencil, blending and render targets.\n\nThe pipeline is created immediately, which may block while the shaders are compiled. Prefer create_render_pipeline_async() when possible.\n\nReturns a GPURenderPipeline."
         },
         "create_compute_pipeline_async": {
           "return_type": "GPUPromise[GPUComputePipeline]",
@@ -2491,7 +2491,7 @@
               "doc": "A structs.ComputePipelineDescriptor describing the pipeline."
             }
           },
-          "doc": "Asynchronous version of create_compute_pipeline().\n\nThe result is ready to be used without additional delay once the promise (or future) resolves. If creation fails, a GPUPipelineError is raised instead of an error being generated on the device.\nUsing this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.\n\nReturns: A GPUComputePipeline (awaitable)."
+          "doc": "Asynchronous version of create_compute_pipeline().\n\nThe result is ready to be used without additional delay once the promise (or future) resolves. If creation fails, a GPUPipelineError is raised instead of an error being generated on the device.\nUsing this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.\n\nReturns a GPUComputePipeline (awaitable)."
         },
         "create_render_pipeline_async": {
           "return_type": "GPUPromise[GPURenderPipeline]",
@@ -2502,7 +2502,7 @@
               "doc": "A structs.RenderPipelineDescriptor describing the pipeline."
             }
           },
-          "doc": "Asynchronous version of create_render_pipeline().\n\nThe result is ready to be used without additional delay once the promise (or future) resolves. If creation fails, a GPUPipelineError is raised instead of an error being generated on the device.\nUsing this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.\n\nReturns: A GPURenderPipeline (awaitable)."
+          "doc": "Asynchronous version of create_render_pipeline().\n\nThe result is ready to be used without additional delay once the promise (or future) resolves. If creation fails, a GPUPipelineError is raised instead of an error being generated on the device.\nUsing this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.\n\nReturns a GPURenderPipeline (awaitable)."
         },
         "create_command_encoder": {
           "return_type": "GPUCommandEncoder",
@@ -2513,7 +2513,7 @@
               "doc": "A structs.CommandEncoderDescriptor. Optional."
             }
           },
-          "doc": "Create a GPUCommandEncoder, used to record GPU commands (passes and copies).\n\nFinish the encoder with GPUCommandEncoder.finish() and submit the result with GPUQueue.submit().\n\nReturns: A GPUCommandEncoder."
+          "doc": "Create a GPUCommandEncoder, used to record GPU commands (passes and copies).\n\nFinish the encoder with GPUCommandEncoder.finish() and submit the result with GPUQueue.submit().\n\nReturns a GPUCommandEncoder."
         },
         "create_render_bundle_encoder": {
           "return_type": "GPURenderBundleEncoder",
@@ -2524,7 +2524,7 @@
               "doc": "A structs.RenderBundleEncoderDescriptor describing the attachment formats."
             }
           },
-          "doc": "Create a GPURenderBundleEncoder, used to pre-record a sequence of render commands that can be replayed in many render passes.\n\nThe attachment formats given in the descriptor determine in which render passes the resulting bundle can be used.\n\nReturns: A GPURenderBundleEncoder."
+          "doc": "Create a GPURenderBundleEncoder, used to pre-record a sequence of render commands that can be replayed in many render passes.\n\nThe attachment formats given in the descriptor determine in which render passes the resulting bundle can be used.\n\nReturns a GPURenderBundleEncoder."
         },
         "create_query_set": {
           "return_type": "GPUQuerySet",
@@ -2535,7 +2535,7 @@
               "doc": "A structs.QuerySetDescriptor describing the type and count of queries."
             }
           },
-          "doc": "Create a GPUQuerySet, a set of queries that hold e.g. occlusion or timestamp results.\n\nResults are written during passes and can be retrieved with GPUCommandEncoder.resolve_query_set().\n\nReturns: A GPUQuerySet."
+          "doc": "Create a GPUQuerySet, a set of queries that hold e.g. occlusion or timestamp results.\n\nResults are written during passes and can be retrieved with GPUCommandEncoder.resolve_query_set().\n\nReturns a GPUQuerySet."
         },
         "create_buffer_with_data": {
           "return_type": "GPUBuffer",
@@ -2578,7 +2578,7 @@
               "doc": "The size in bytes of the range to map. Must be a multiple of 4. Defaults to the remainder of the buffer after offset."
             }
           },
-          "doc": "Map (a part of) the buffer so its memory can be accessed by the CPU.\n\nThe returned promise or future resolves when the buffer is mapped. Once mapped, use get_mapped_range()\nto access the data, and call unmap() when done to give the buffer back to the GPU.\nResolving only indicates that this buffer is mapped, not that other work has completed. However, when GPUQueue.on_submitted_work_done()\nresolves, earlier map_async() calls on buffers last used exclusively on that queue have completed.\n\nReturns: None (awaitable); resolves when the buffer is mapped."
+          "doc": "Map (a part of) the buffer so its memory can be accessed by the CPU.\n\nThe returned promise or future resolves when the buffer is mapped. Once mapped, use get_mapped_range()\nto access the data, and call unmap() when done to give the buffer back to the GPU.\nResolving only indicates that this buffer is mapped, not that other work has completed. However, when GPUQueue.on_submitted_work_done()\nresolves, earlier map_async() calls on buffers last used exclusively on that queue have completed.\n\nReturns an awaitable; resolves when the buffer is mapped."
         },
         "map_sync": {
           "return_type": "None",
@@ -2687,7 +2687,7 @@
               "doc": "A structs.TextureViewDescriptor. If omitted, a view of the whole texture is created."
             }
           },
-          "doc": "Create a GPUTextureView, a specific view of (part of) the texture.\n\nThe view is what gets bound to shaders or used as a render attachment.\n\nReturns: A GPUTextureView."
+          "doc": "Create a GPUTextureView, a specific view of (part of) the texture.\n\nThe view is what gets bound to shaders or used as a render attachment.\n\nReturns a GPUTextureView."
         },
         "destroy": {
           "return_type": "None",
@@ -2737,7 +2737,7 @@
         "get_compilation_info_async": {
           "return_type": "GPUPromise[GPUCompilationInfo]",
           "args": {  },
-          "doc": "Get diagnostic messages (errors, warnings, info) produced when compiling the shader.\n\nThe locations, order and contents of the messages are implementation-defined; in particular, they are not necessarily ordered by line number.\n\nReturns: A GPUCompilationInfo (awaitable) with the list of messages."
+          "doc": "Get diagnostic messages (errors, warnings, info) produced when compiling the shader.\n\nThe locations, order and contents of the messages are implementation-defined; in particular, they are not necessarily ordered by line number.\n\nReturns a GPUCompilationInfo (awaitable) with the list of messages."
         },
         "get_compilation_info_sync": {
           "return_type": "GPUCompilationInfo",
@@ -2802,7 +2802,7 @@
               "doc": "A structs.PipelineErrorInit with the reason of the error."
             }
           },
-          "doc": "Create a GPUPipelineError.\n\nNormally these are created by the implementation rather than by user code.\n\nReturns: A GPUPipelineError."
+          "doc": "Create a GPUPipelineError.\n\nNormally these are created by the implementation rather than by user code.\n\nReturns a GPUPipelineError."
         }
       },
       "doc": "The error that is raised when asynchronous pipeline creation fails.\n\nRaised by GPUDevice.create_compute_pipeline_async() and GPUDevice.create_render_pipeline_async().\n"
@@ -2820,7 +2820,7 @@
               "doc": "The index of the bind group (the @group number in the shader)."
             }
           },
-          "doc": "Get the GPUBindGroupLayout of the pipeline for the given bind group index.\n\nThis is especially useful for pipelines created with enums.AutoLayoutMode.auto, where the layouts are derived from the shader.\n\nReturns: A GPUBindGroupLayout."
+          "doc": "Get the GPUBindGroupLayout of the pipeline for the given bind group index.\n\nThis is especially useful for pipelines created with enums.AutoLayoutMode.auto, where the layouts are derived from the shader.\n\nReturns a GPUBindGroupLayout."
         }
       },
       "doc": "The base class for GPUComputePipeline and GPURenderPipeline.\n\nIt provides access to the bind group layouts of the pipeline.\n"
@@ -2862,7 +2862,7 @@
               "doc": "A structs.RenderPassDescriptor describing the attachments of the pass."
             }
           },
-          "doc": "Begin a render pass, returning a GPURenderPassEncoder to record draw commands with.\n\nThe pass must be ended with GPURenderPassEncoder.end() before the encoder can be used again.\n\nReturns: A GPURenderPassEncoder."
+          "doc": "Begin a render pass, returning a GPURenderPassEncoder to record draw commands with.\n\nThe pass must be ended with GPURenderPassEncoder.end() before the encoder can be used again.\n\nReturns a GPURenderPassEncoder."
         },
         "begin_compute_pass": {
           "return_type": "GPUComputePassEncoder",
@@ -2873,7 +2873,7 @@
               "doc": "A structs.ComputePassDescriptor. Optional."
             }
           },
-          "doc": "Begin a compute pass, returning a GPUComputePassEncoder to record dispatch commands with.\n\nThe pass must be ended with GPUComputePassEncoder.end() before the encoder can be used again.\n\nReturns: A GPUComputePassEncoder."
+          "doc": "Begin a compute pass, returning a GPUComputePassEncoder to record dispatch commands with.\n\nThe pass must be ended with GPUComputePassEncoder.end() before the encoder can be used again.\n\nReturns a GPUComputePassEncoder."
         },
         "copy_buffer_to_buffer": {
           "return_type": "None",
@@ -3002,7 +3002,7 @@
               "doc": "A structs.CommandBufferDescriptor. Optional."
             }
           },
-          "doc": "Finish recording and return a GPUCommandBuffer.\n\nThe command buffer can be submitted with GPUQueue.submit(). The encoder cannot be used after this call.\n\nReturns: A GPUCommandBuffer."
+          "doc": "Finish recording and return a GPUCommandBuffer.\n\nThe command buffer can be submitted with GPUQueue.submit(). The encoder cannot be used after this call.\n\nReturns a GPUCommandBuffer."
         }
       },
       "doc": "Records GPU commands (render passes, compute passes and copy operations) into a GPUCommandBuffer.\n\nCreate one with GPUDevice.create_command_encoder(). Call finish() to obtain the command buffer, and submit it with GPUQueue.submit().\nOnly one pass can be active at a time; end the pass (using the end() method of the pass encoder) before recording other commands.\n"
@@ -3382,7 +3382,7 @@
               "doc": "A structs.RenderBundleDescriptor. Optional."
             }
           },
-          "doc": "Finish recording and return a GPURenderBundle.\n\nThe encoder cannot be used after this call.\n\nReturns: A GPURenderBundle."
+          "doc": "Finish recording and return a GPURenderBundle.\n\nThe encoder cannot be used after this call.\n\nReturns a GPURenderBundle."
         }
       },
       "doc": "Records render commands into a GPURenderBundle, which can be replayed in multiple render passes.\n\nCreated with GPUDevice.create_render_bundle_encoder(). Also has the methods of GPUBindingCommandsMixin,\nGPUDebugCommandsMixin and GPURenderCommandsMixin.\n"
@@ -3405,7 +3405,7 @@
         "on_submitted_work_done_async": {
           "return_type": "GPUPromise[None]",
           "args": {  },
-          "doc": "Wait until all work that was submitted so far has been completed by the GPU.\n\nResolving also implies completion of earlier GPUBuffer.map_async() calls on buffers last used exclusively on this queue.\n\nReturns: None (awaitable); resolves when the submitted work is done."
+          "doc": "Wait until all work that was submitted so far has been completed by the GPU.\n\nResolving also implies completion of earlier GPUBuffer.map_async() calls on buffers last used exclusively on this queue.\n\nReturns an awaitable; resolves when the submitted work is done."
         },
         "on_submitted_work_done_sync": {
           "return_type": "None",
@@ -3538,12 +3538,12 @@
         "get_configuration": {
           "return_type": "structs.CanvasConfigurationStruct",
           "args": {  },
-          "doc": "Get the current configuration of the context, or None if it is not configured.\n\nThis is mainly useful for feature detection of optional members of structs.CanvasConfiguration; for supported members it returns the originally supplied values.\n\nReturns: The structs.CanvasConfiguration that was last passed to configure(), or None if the context is not configured."
+          "doc": "Get the current configuration of the context, or None if it is not configured.\n\nThis is mainly useful for feature detection of optional members of structs.CanvasConfiguration; for supported members it returns the originally supplied values.\n\nReturns the structs.CanvasConfiguration that was last passed to configure(), or None if the context is not configured."
         },
         "get_current_texture": {
           "return_type": "GPUTexture",
           "args": {  },
-          "doc": "Get the GPUTexture to render to for the current frame.\n\nThe texture has the size of the canvas, and is the texture that will be composited to the canvas next. The same GPUTexture object is returned\nuntil the frame is presented (even if it was destroyed or failed validation); a new one is returned for the next frame.\n\nReturns: A GPUTexture."
+          "doc": "Get the GPUTexture to render to for the current frame.\n\nThe texture has the size of the canvas, and is the texture that will be composited to the canvas next. The same GPUTexture object is returned\nuntil the frame is presented (even if it was destroyed or failed validation); a new one is returned for the next frame.\n\nReturns a GPUTexture."
         },
         "set_physical_size": {
           "doc": "Set the current framebuffer physical size.",
@@ -3600,7 +3600,7 @@
           "args": {
             "message": { "type": "str", "default": "", "doc": "The human-readable error message." }
           },
-          "doc": "Create a GPUValidationError.\n\nNormally these are created by the implementation rather than by user code.\n\nReturns: A GPUValidationError."
+          "doc": "Create a GPUValidationError.\n\nNormally these are created by the implementation rather than by user code.\n\nReturns a GPUValidationError."
         }
       },
       "doc": "An error that signals that an operation did not satisfy the validation rules of the API, i.e. incorrect usage.\n\nCaptured by error scopes with enums.ErrorFilter.validation.\n"
@@ -3614,7 +3614,7 @@
           "args": {
             "message": { "type": "str", "default": "", "doc": "The human-readable error message." }
           },
-          "doc": "Create a GPUOutOfMemoryError.\n\nNormally these are created by the implementation rather than by user code.\n\nReturns: A GPUOutOfMemoryError."
+          "doc": "Create a GPUOutOfMemoryError.\n\nNormally these are created by the implementation rather than by user code.\n\nReturns a GPUOutOfMemoryError."
         }
       },
       "doc": "An error that signals that there was not enough memory to complete an operation.\n\nCaptured by error scopes with enums.ErrorFilter.out_of_memory.\n"
@@ -3628,7 +3628,7 @@
           "args": {
             "message": { "type": "str", "default": "", "doc": "The human-readable error message." }
           },
-          "doc": "Create a GPUInternalError.\n\nNormally these are created by the implementation rather than by user code.\n\nReturns: A GPUInternalError."
+          "doc": "Create a GPUInternalError.\n\nNormally these are created by the implementation rather than by user code.\n\nReturns a GPUInternalError."
         }
       },
       "doc": "An error that signals that an operation failed for a reason that is not caused by incorrect usage, e.g. an implementation-specific limit.\n\nCaptured by error scopes with enums.ErrorFilter.internal.\n"

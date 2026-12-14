@@ -2457,7 +2457,7 @@ Request a GPUAdapter, which represents a physical GPU (or a software equivalent)
 The adapter can be used to inspect the capabilities (features and limits) of the GPU,
 and to request a GPUDevice. If no suitable adapter is available, None is returned.
 
-Returns: A GPUAdapter, or None if no suitable adapter was found.'''
+Returns a GPUAdapter, or None if no suitable adapter was found.'''
 return_type = 'GPUPromise[GPUAdapter]'
 args.options.doc = 'A structs.RequestAdapterOptions with options for selecting the adapter.'
 args.options.type = 'structs.RequestAdapterOptionsStruct | None'
@@ -2476,7 +2476,7 @@ Get the preferred texture format for presenting to a canvas.
 
 Using this format for the format field of structs.CanvasConfiguration avoids a conversion when presenting.
 
-Returns: An enums.TextureFormat, either rgba8unorm or bgra8unorm.'''
+Returns an enums.TextureFormat, either rgba8unorm or bgra8unorm.'''
 return_type = 'enums.TextureFormatEnum'
 args = {}
 
@@ -2537,7 +2537,7 @@ The device is the main object used to create resources and to submit work. An ad
 only provide a single device; if it was already used, or if the requested features or limits
 are not supported, the request fails.
 
-Returns: A GPUDevice.'''
+Returns a GPUDevice.'''
 return_type = 'GPUPromise[GPUDevice]'
 args.descriptor.doc = 'A structs.DeviceDescriptor with the required features and limits.'
 args.descriptor.type = 'structs.DeviceDescriptorStruct | None'
@@ -2598,7 +2598,7 @@ Create a GPUBuffer, a block of memory that can be used by the GPU.
 
 Data can be written to the buffer using GPUQueue.write_buffer(), copy commands, or by mapping it (see GPUBuffer.map_async()).
 
-Returns: A GPUBuffer.'''
+Returns a GPUBuffer.'''
 return_type = 'GPUBuffer'
 args.descriptor.doc = 'A structs.BufferDescriptor describing the buffer.'
 args.descriptor.type = 'structs.BufferDescriptorStruct'
@@ -2610,7 +2610,7 @@ Create a GPUTexture, an image resource (1D, 2D or 3D) that can be sampled or ren
 
 Textures are not accessed directly by shaders; use GPUTexture.create_view() to obtain a GPUTextureView.
 
-Returns: A GPUTexture.'''
+Returns a GPUTexture.'''
 return_type = 'GPUTexture'
 args.descriptor.doc = 'A structs.TextureDescriptor describing the texture.'
 args.descriptor.type = 'structs.TextureDescriptorStruct'
@@ -2620,7 +2620,7 @@ args.descriptor.default = ''
 doc = '''
 Create a GPUSampler, which defines how a texture is sampled (filtering and addressing) in a shader.
 
-Returns: A GPUSampler.'''
+Returns a GPUSampler.'''
 return_type = 'GPUSampler'
 args.descriptor.doc = 'A structs.SamplerDescriptor describing the sampler. If omitted, the defaults are used.'
 args.descriptor.type = 'structs.SamplerDescriptorStruct | None'
@@ -2632,7 +2632,7 @@ Create a GPUBindGroupLayout, which describes the types and visibility of the res
 
 A bind group layout is used in create_bind_group() and create_pipeline_layout().
 
-Returns: A GPUBindGroupLayout.'''
+Returns a GPUBindGroupLayout.'''
 return_type = 'GPUBindGroupLayout'
 args.descriptor.doc = 'A structs.BindGroupLayoutDescriptor describing the entries of the layout.'
 args.descriptor.type = 'structs.BindGroupLayoutDescriptorStruct'
@@ -2642,7 +2642,7 @@ args.descriptor.default = ''
 doc = '''
 Create a GPUPipelineLayout, which describes all bind groups (and immediate data) used by a pipeline.
 
-Returns: A GPUPipelineLayout.'''
+Returns a GPUPipelineLayout.'''
 return_type = 'GPUPipelineLayout'
 args.descriptor.doc = 'A structs.PipelineLayoutDescriptor describing the bind group layouts.'
 args.descriptor.type = 'structs.PipelineLayoutDescriptorStruct'
@@ -2654,7 +2654,7 @@ Create a GPUBindGroup, which binds actual resources (buffers, textures, samplers
 
 Bind groups are set on a pass encoder with GPUBindingCommandsMixin.set_bind_group().
 
-Returns: A GPUBindGroup.'''
+Returns a GPUBindGroup.'''
 return_type = 'GPUBindGroup'
 args.descriptor.doc = 'A structs.BindGroupDescriptor with the layout and the resources to bind.'
 args.descriptor.type = 'structs.BindGroupDescriptorStruct'
@@ -2667,7 +2667,7 @@ Create a GPUShaderModule from shader source code (WGSL).
 Compilation errors do not raise immediately; use GPUShaderModule.get_compilation_info() to inspect messages,
 or use error scopes (see push_error_scope()).
 
-Returns: A GPUShaderModule.'''
+Returns a GPUShaderModule.'''
 return_type = 'GPUShaderModule'
 args.descriptor.doc = 'A structs.ShaderModuleDescriptor containing the shader code.'
 args.descriptor.type = 'structs.ShaderModuleDescriptorStruct'
@@ -2679,7 +2679,7 @@ Create a GPUComputePipeline, which describes a compute shader and its resources.
 
 The pipeline is created immediately, which may block while the shader is compiled. Prefer create_compute_pipeline_async() when possible.
 
-Returns: A GPUComputePipeline.'''
+Returns a GPUComputePipeline.'''
 return_type = 'GPUComputePipeline'
 args.descriptor.doc = 'A structs.ComputePipelineDescriptor describing the pipeline.'
 args.descriptor.type = 'structs.ComputePipelineDescriptorStruct'
@@ -2691,7 +2691,7 @@ Create a GPURenderPipeline, which describes the full state of the graphics pipel
 
 The pipeline is created immediately, which may block while the shaders are compiled. Prefer create_render_pipeline_async() when possible.
 
-Returns: A GPURenderPipeline.'''
+Returns a GPURenderPipeline.'''
 return_type = 'GPURenderPipeline'
 args.descriptor.doc = 'A structs.RenderPipelineDescriptor describing the pipeline.'
 args.descriptor.type = 'structs.RenderPipelineDescriptorStruct'
@@ -2704,7 +2704,7 @@ Asynchronous version of create_compute_pipeline().
 The result is ready to be used without additional delay once the promise (or future) resolves. If creation fails, a GPUPipelineError is raised instead of an error being generated on the device.
 Using this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.
 
-Returns: A GPUComputePipeline (awaitable).'''
+Returns a GPUComputePipeline (awaitable).'''
 return_type = 'GPUPromise[GPUComputePipeline]'
 args.descriptor.doc = 'A structs.ComputePipelineDescriptor describing the pipeline.'
 args.descriptor.type = 'structs.ComputePipelineDescriptorStruct'
@@ -2717,7 +2717,7 @@ Asynchronous version of create_render_pipeline().
 The result is ready to be used without additional delay once the promise (or future) resolves. If creation fails, a GPUPipelineError is raised instead of an error being generated on the device.
 Using this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.
 
-Returns: A GPURenderPipeline (awaitable).'''
+Returns a GPURenderPipeline (awaitable).'''
 return_type = 'GPUPromise[GPURenderPipeline]'
 args.descriptor.doc = 'A structs.RenderPipelineDescriptor describing the pipeline.'
 args.descriptor.type = 'structs.RenderPipelineDescriptorStruct'
@@ -2729,7 +2729,7 @@ Create a GPUCommandEncoder, used to record GPU commands (passes and copies).
 
 Finish the encoder with GPUCommandEncoder.finish() and submit the result with GPUQueue.submit().
 
-Returns: A GPUCommandEncoder.'''
+Returns a GPUCommandEncoder.'''
 return_type = 'GPUCommandEncoder'
 args.descriptor.doc = 'A structs.CommandEncoderDescriptor. Optional.'
 args.descriptor.type = 'structs.CommandEncoderDescriptorStruct | None'
@@ -2741,7 +2741,7 @@ Create a GPURenderBundleEncoder, used to pre-record a sequence of render command
 
 The attachment formats given in the descriptor determine in which render passes the resulting bundle can be used.
 
-Returns: A GPURenderBundleEncoder.'''
+Returns a GPURenderBundleEncoder.'''
 return_type = 'GPURenderBundleEncoder'
 args.descriptor.doc = 'A structs.RenderBundleEncoderDescriptor describing the attachment formats.'
 args.descriptor.type = 'structs.RenderBundleEncoderDescriptorStruct'
@@ -2753,7 +2753,7 @@ Create a GPUQuerySet, a set of queries that hold e.g. occlusion or timestamp res
 
 Results are written during passes and can be retrieved with GPUCommandEncoder.resolve_query_set().
 
-Returns: A GPUQuerySet.'''
+Returns a GPUQuerySet.'''
 return_type = 'GPUQuerySet'
 args.descriptor.doc = 'A structs.QuerySetDescriptor describing the type and count of queries.'
 args.descriptor.type = 'structs.QuerySetDescriptorStruct'
@@ -2803,7 +2803,7 @@ to access the data, and call unmap() when done to give the buffer back to the GP
 Resolving only indicates that this buffer is mapped, not that other work has completed. However, when GPUQueue.on_submitted_work_done()
 resolves, earlier map_async() calls on buffers last used exclusively on that queue have completed.
 
-Returns: None (awaitable); resolves when the buffer is mapped.'''
+Returns an awaitable; resolves when the buffer is mapped.'''
 return_type = 'GPUPromise[None]'
 args.mode.doc = 'Whether to map for reading or writing, see flags.MapMode.'
 args.mode.type = 'flags.MapModeFlags'
@@ -2971,7 +2971,7 @@ Create a GPUTextureView, a specific view of (part of) the texture.
 
 The view is what gets bound to shaders or used as a render attachment.
 
-Returns: A GPUTextureView.'''
+Returns a GPUTextureView.'''
 return_type = 'GPUTextureView'
 args.descriptor.doc = 'A structs.TextureViewDescriptor. If omitted, a view of the whole texture is created.'
 args.descriptor.type = 'structs.TextureViewDescriptorStruct | None'
@@ -3072,7 +3072,7 @@ Get diagnostic messages (errors, warnings, info) produced when compiling the sha
 
 The locations, order and contents of the messages are implementation-defined; in particular, they are not necessarily ordered by line number.
 
-Returns: A GPUCompilationInfo (awaitable) with the list of messages.'''
+Returns a GPUCompilationInfo (awaitable) with the list of messages.'''
 return_type = 'GPUPromise[GPUCompilationInfo]'
 args = {}
 
@@ -3151,7 +3151,7 @@ Create a GPUPipelineError.
 
 Normally these are created by the implementation rather than by user code.
 
-Returns: A GPUPipelineError.'''
+Returns a GPUPipelineError.'''
 return_type = 'None'
 args.message.doc = 'The human-readable error message.'
 args.message.type = 'str'
@@ -3178,7 +3178,7 @@ Get the GPUBindGroupLayout of the pipeline for the given bind group index.
 
 This is especially useful for pipelines created with enums.AutoLayoutMode.auto, where the layouts are derived from the shader.
 
-Returns: A GPUBindGroupLayout.'''
+Returns a GPUBindGroupLayout.'''
 return_type = 'GPUBindGroupLayout'
 args.index.doc = 'The index of the bind group (the @group number in the shader).'
 args.index.type = 'int'
@@ -3250,7 +3250,7 @@ Begin a render pass, returning a GPURenderPassEncoder to record draw commands wi
 
 The pass must be ended with GPURenderPassEncoder.end() before the encoder can be used again.
 
-Returns: A GPURenderPassEncoder.'''
+Returns a GPURenderPassEncoder.'''
 return_type = 'GPURenderPassEncoder'
 args.descriptor.doc = 'A structs.RenderPassDescriptor describing the attachments of the pass.'
 args.descriptor.type = 'structs.RenderPassDescriptorStruct'
@@ -3262,7 +3262,7 @@ Begin a compute pass, returning a GPUComputePassEncoder to record dispatch comma
 
 The pass must be ended with GPUComputePassEncoder.end() before the encoder can be used again.
 
-Returns: A GPUComputePassEncoder.'''
+Returns a GPUComputePassEncoder.'''
 return_type = 'GPUComputePassEncoder'
 args.descriptor.doc = 'A structs.ComputePassDescriptor. Optional.'
 args.descriptor.type = 'structs.ComputePassDescriptorStruct | None'
@@ -3406,7 +3406,7 @@ Finish recording and return a GPUCommandBuffer.
 
 The command buffer can be submitted with GPUQueue.submit(). The encoder cannot be used after this call.
 
-Returns: A GPUCommandBuffer.'''
+Returns a GPUCommandBuffer.'''
 return_type = 'GPUCommandBuffer'
 args.descriptor.doc = 'A structs.CommandBufferDescriptor. Optional.'
 args.descriptor.type = 'structs.CommandBufferDescriptorStruct | None'
@@ -3875,7 +3875,7 @@ Finish recording and return a GPURenderBundle.
 
 The encoder cannot be used after this call.
 
-Returns: A GPURenderBundle.'''
+Returns a GPURenderBundle.'''
 return_type = 'GPURenderBundle'
 args.descriptor.doc = 'A structs.RenderBundleDescriptor. Optional.'
 args.descriptor.type = 'structs.RenderBundleDescriptorStruct | None'
@@ -3910,7 +3910,7 @@ Wait until all work that was submitted so far has been completed by the GPU.
 
 Resolving also implies completion of earlier GPUBuffer.map_async() calls on buffers last used exclusively on this queue.
 
-Returns: None (awaitable); resolves when the submitted work is done.'''
+Returns an awaitable; resolves when the submitted work is done.'''
 return_type = 'GPUPromise[None]'
 args = {}
 
@@ -4086,7 +4086,7 @@ Get the current configuration of the context, or None if it is not configured.
 
 This is mainly useful for feature detection of optional members of structs.CanvasConfiguration; for supported members it returns the originally supplied values.
 
-Returns: The structs.CanvasConfiguration that was last passed to configure(), or None if the context is not configured.'''
+Returns the structs.CanvasConfiguration that was last passed to configure(), or None if the context is not configured.'''
 return_type = 'structs.CanvasConfigurationStruct'
 args = {}
 
@@ -4097,7 +4097,7 @@ Get the GPUTexture to render to for the current frame.
 The texture has the size of the canvas, and is the texture that will be composited to the canvas next. The same GPUTexture object is returned
 until the frame is presented (even if it was destroyed or failed validation); a new one is returned for the next frame.
 
-Returns: A GPUTexture.'''
+Returns a GPUTexture.'''
 return_type = 'GPUTexture'
 args = {}
 
@@ -4175,7 +4175,7 @@ Create a GPUValidationError.
 
 Normally these are created by the implementation rather than by user code.
 
-Returns: A GPUValidationError.'''
+Returns a GPUValidationError.'''
 return_type = 'None'
 args.message.doc = 'The human-readable error message.'
 args.message.type = 'str'
@@ -4198,7 +4198,7 @@ Create a GPUOutOfMemoryError.
 
 Normally these are created by the implementation rather than by user code.
 
-Returns: A GPUOutOfMemoryError.'''
+Returns a GPUOutOfMemoryError.'''
 return_type = 'None'
 args.message.doc = 'The human-readable error message.'
 args.message.type = 'str'
@@ -4221,7 +4221,7 @@ Create a GPUInternalError.
 
 Normally these are created by the implementation rather than by user code.
 
-Returns: A GPUInternalError.'''
+Returns a GPUInternalError.'''
 return_type = 'None'
 args.message.doc = 'The human-readable error message.'
 args.message.type = 'str'
