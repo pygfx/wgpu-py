@@ -6,29 +6,32 @@ notes = 'We mostly *remove* things that we cannot replicate on desktop. So that 
 # ==== structs =====================================================================================
 # ==================================================================================================
 
-[structs.ExternalTextureBindingLayout]
-diff = 'REMOVE'
-
-[structs.CopyExternalImageDestInfo]
-diff = 'REMOVE'
-
-[structs.CopyExternalImageSourceInfo]
-diff = 'REMOVE'
+[structs]
+ExternalTextureBindingLayout = 'REMOVE'
+CopyExternalImageDestInfo = 'REMOVE'
+CopyExternalImageSourceInfo = 'REMOVE'
 
 [structs.BindGroupLayoutEntry]
-fields.external_texture.diff = 'REMOVE'
+fields.external_texture = 'REMOVE'
 
 [structs.RequestAdapterOptions]
+fields.xr_compatible = 'REMOVE'
 fields.power_preference.type = 'enums.PowerPreference | None'
 fields.power_preference.default = 'None'
 
 fields.canvas.type = 'CanvasLike | None'
 fields.canvas.default = 'None'
 
-fields.xr_compatible.diff = 'REMOVE'
-
 # ==== classes =====================================================================================
 # ==================================================================================================
+
+[classes]
+NavigatorGPU = 'REMOVE'
+GPUExternalTexture = 'REMOVE'
+GPUUncapturedErrorEvent = 'REMOVE'
+GPUSupportedLimits = 'REMOVE'
+GPUSupportedFeatures = 'REMOVE'
+WGSLLanguageFeatures = 'REMOVE'
 
 # ---- GPU -----------------------------------------------------------------------------------------
 
@@ -56,12 +59,12 @@ args.present_info.default = ''
 
 # ---- GPUCanvasContext ----------------------------------------------------------------------------
 
+[classes.GPUCanvasContext]
+properties.canvas = 'REMOVE'
+
 [classes.GPUCanvasContext.properties.physical_size]
 doc = 'Get the physical size of the current framebuffer.'
 type = 'tuple[int, int]'
-
-[classes.GPUCanvasContext.properties.canvas]
-diff = 'REMOVE'
 
 [classes.GPUCanvasContext.methods.set_physical_size]
 doc = 'Set the current framebuffer physical size.'
@@ -107,8 +110,8 @@ type = 'str'
 
 # ---- GPUQueue ------------------------------------------------------------------------------------
 
-[classes.GPUQueue.methods.copy_external_image_to_texture]
-diff = 'REMOVE'
+[classes.GPUQueue]
+methods.copy_external_image_to_texture = 'REMOVE'
 
 [classes.GPUQueue.methods.read_buffer]
 doc = '''
@@ -158,24 +161,16 @@ args.size.default = ''
 
 # ---- GPUDevice -----------------------------------------------------------------------------------
 
+[classes.GPUDevice]
+properties.lost = 'REMOVE'
+properties.onuncapturederror = 'REMOVE'
+methods.push_error_scope = 'REMOVE'
+methods.pop_error_scope = 'REMOVE'
+methods.import_external_texture = 'REMOVE'
+
 [classes.GPUDevice.properties.adapter]
 doc = 'The adapter object corresponding to this device.'
 type = 'GPUAdapter'
-
-[classes.GPUDevice.properties.lost]
-diff = 'REMOVE'
-
-[classes.GPUDevice.properties.onuncapturederror]
-diff = 'REMOVE'
-
-[classes.GPUDevice.methods.push_error_scope]
-diff = 'REMOVE'
-
-[classes.GPUDevice.methods.pop_error_scope]
-diff = 'REMOVE'
-
-[classes.GPUDevice.methods.import_external_texture]
-diff = 'REMOVE'
 
 [classes.GPUDevice.methods.create_buffer_with_data]
 return_type = 'GPUBuffer'
@@ -190,8 +185,8 @@ args.usage.default = ''
 
 # ---- GPUBuffer -----------------------------------------------------------------------------------
 
-[classes.GPUBuffer.methods.get_mapped_range]
-diff = 'REMOVE'
+[classes.GPUBuffer]
+methods.get_mapped_range = 'REMOVE'
 
 [classes.GPUBuffer.methods.read_mapped]
 doc = '''
@@ -284,36 +279,6 @@ args.dynamic_offsets_data_start.default = 'None'
 
 args.dynamic_offsets_data_length.type = 'int | None'
 args.dynamic_offsets_data_length.default = 'None'
-
-# ---- NavigatorGPU --------------------------------------------------------------------------------
-
-[classes.NavigatorGPU]
-diff = 'REMOVE'
-
-# ---- GPUExternalTexture --------------------------------------------------------------------------
-
-[classes.GPUExternalTexture]
-diff = 'REMOVE'
-
-# ---- GPUUncapturedErrorEvent ---------------------------------------------------------------------
-
-[classes.GPUUncapturedErrorEvent]
-diff = 'REMOVE'
-
-# ---- GPUSupportedLimits --------------------------------------------------------------------------
-
-[classes.GPUSupportedLimits]
-diff = 'REMOVE'
-
-# ---- GPUSupportedFeatures ------------------------------------------------------------------------
-
-[classes.GPUSupportedFeatures]
-diff = 'REMOVE'
-
-# ---- WGSLLanguageFeatures ------------------------------------------------------------------------
-
-[classes.WGSLLanguageFeatures]
-diff = 'REMOVE'
 
 # ---- DrawCancelled -------------------------------------------------------------------------------
 

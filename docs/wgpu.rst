@@ -50,14 +50,20 @@ Further changes:
 * Removed: the ``CopyExternalImageDestInfo`` struct.
 * Removed: the ``CopyExternalImageSourceInfo`` struct.
 * Removed: the ``external_texture`` field of the ``BindGroupLayoutEntry`` struct.
+* Removed: the ``xr_compatible`` field of the ``RequestAdapterOptions`` struct.
 * Changed: the ``power_preference`` field of the ``RequestAdapterOptions`` struct is now ``enums.PowerPreference | None``.
 * Added: the ``canvas`` field of the ``RequestAdapterOptions`` struct.
-* Removed: the ``xr_compatible`` field of the ``RequestAdapterOptions`` struct.
+* Removed: the ``NavigatorGPU`` class.
+* Removed: the ``GPUExternalTexture`` class.
+* Removed: the ``GPUUncapturedErrorEvent`` class.
+* Removed: the ``GPUSupportedLimits`` class.
+* Removed: the ``GPUSupportedFeatures`` class.
+* Removed: the ``WGSLLanguageFeatures`` class.
 * Added: the ``GPU.enumerate_adapters_async`` method.
 * Added: the ``GPU.enumerate_adapters_sync`` method.
 * Added: the ``GPU.get_canvas_context`` method.
-* Added: the ``GPUCanvasContext.physical_size`` property.
 * Removed: the ``GPUCanvasContext.canvas`` property.
+* Added: the ``GPUCanvasContext.physical_size`` property.
 * Added: the ``GPUCanvasContext.set_physical_size`` method.
 * Added: the ``GPUCanvasContext.get_preferred_format`` method.
 * Added: the ``GPUCanvasContext.present`` method.
@@ -67,9 +73,9 @@ Further changes:
 * Removed: the ``GPUQueue.copy_external_image_to_texture`` method.
 * Added: the ``GPUQueue.read_buffer`` method.
 * Added: the ``GPUQueue.read_texture`` method.
-* Added: the ``GPUDevice.adapter`` property.
 * Removed: the ``GPUDevice.lost`` property.
 * Removed: the ``GPUDevice.onuncapturederror`` property.
+* Added: the ``GPUDevice.adapter`` property.
 * Removed: the ``GPUDevice.push_error_scope`` method.
 * Removed: the ``GPUDevice.pop_error_scope`` method.
 * Removed: the ``GPUDevice.import_external_texture`` method.
@@ -83,12 +89,6 @@ Further changes:
 * Changed: the ``dynamic_offsets_data`` argument of the ``GPUBindingCommandsMixin.set_bind_group`` method is now ``Sequence[int]``, defaults to ``()``.
 * Changed: the ``dynamic_offsets_data_start`` argument of the ``GPUBindingCommandsMixin.set_bind_group`` method is now ``int | None``, defaults to ``None``.
 * Changed: the ``dynamic_offsets_data_length`` argument of the ``GPUBindingCommandsMixin.set_bind_group`` method is now ``int | None``, defaults to ``None``.
-* Removed: the ``NavigatorGPU`` class.
-* Removed: the ``GPUExternalTexture`` class.
-* Removed: the ``GPUUncapturedErrorEvent`` class.
-* Removed: the ``GPUSupportedLimits`` class.
-* Removed: the ``GPUSupportedFeatures`` class.
-* Removed: the ``WGSLLanguageFeatures`` class.
 * Added: the ``DrawCancelled`` class.
 
 .. api-difference-end

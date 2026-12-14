@@ -219,8 +219,8 @@ Differences can be defined (in TOML) using for example:
 ```toml
 
 # Removing an enum
-[structs.SomeEnum]
-diff = 'REMOVE'
+[structs]
+SomeEnum = 'REMOVE'
 
 # Adding an enum field
 [flags.SomeEnum.fields.new_field_ext]
@@ -228,8 +228,8 @@ doc = ''
 value = 'new-field'
 
 # Removing a property
-[classes.GPUSomeClass.properties.some_prop]
-diff = 'REMOVE'
+[classes.GPUSomeClass.properties]
+some_prop = 'REMOVE'
 
 # Adding a method
 [classes.GPUSomeClass.methods.some_method]

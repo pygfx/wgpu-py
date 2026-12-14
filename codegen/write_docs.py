@@ -46,7 +46,7 @@ def _collect_bullets(diff_node, base_node, path, bullets) -> None:
     """Walk the given diff node (relative to the corresponding base node),
     and collect a bullet for each removal, addition, or change.
     """
-    if diff_node.get("diff") == "REMOVE":
+    if diff_node == "REMOVE":
         bullets.append(f"* Removed: {_describe_entity(path)}.")
         return
 
@@ -58,7 +58,7 @@ def _collect_bullets(diff_node, base_node, path, bullets) -> None:
     # Scalar changes. Note that docs are not part of an API diff.
     changes = {}
     for key, val in diff_node.items():
-        if key in ("diff", "doc") or isinstance(val, dict):
+        if key == "doc" or isinstance(val, dict) or val == "REMOVE":
             continue
         if not isinstance(base_node, dict) or base_node.get(key) != val:
             changes[key] = val
@@ -67,9 +67,11 @@ def _collect_bullets(diff_node, base_node, path, bullets) -> None:
             f"* Changed: {_describe_entity(path)} {_describe_changes(changes)}."
         )
 
-    # Recurse into sub-items (fields, methods, args, returns)
+    # Recurse into sub-items (fields, methods, args)
     for key, val in diff_node.items():
-        if isinstance(val, dict):
+        if val == "REMOVE":
+            _collect_bullets("REMOVE", None, (*path, key), bullets)
+        elif isinstance(val, dict):
             sub_base = base_node.get(key) if isinstance(base_node, dict) else None
             _collect_bullets(val, sub_base, (*path, key), bullets)
 
