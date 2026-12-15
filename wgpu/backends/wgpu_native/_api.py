@@ -23,7 +23,8 @@ import logging
 from weakref import WeakKeyDictionary
 from typing import NoReturn, Sequence
 
-from ..._coreutils import str_flag_to_int, ArrayLike, CanvasLike
+from ..._coreutils import str_flag_to_int
+from ...types import ArrayLike, CanvasLike
 from ..._async import AwaitedType
 from ... import classes, flags, enums, structs, types
 

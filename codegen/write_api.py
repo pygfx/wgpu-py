@@ -129,9 +129,25 @@ def write_types(enums_dict, flags_dict):
 
     # List'm
     pylines.append("__all__ = [")
-    for name in sorted([*enums_dict.keys(), *flags_dict.keys()]):
+    for name in sorted(
+        ["ArrayLike", "CanvasLike", *enums_dict.keys(), *flags_dict.keys()]
+    ):
         pylines.append(f'    "{name}",')
     pylines.append("]\n\n")
+
+    # The stub type definitions
+    pylines.append("# ---------- There are 2 stub types --------------------\n")
+    pylines.append(
+        "# A stub type to annotate args that can be array-like "
+        "(anything that can be cast to a memoryview).\n"
+        "# Note that we don't depend on numpy, otherwise we could use "
+        "np.typing.ArrayLike.\n"
+        "ArrayLike = memoryview | object\n"
+        "\n"
+        "# A stub type for a canvas-like object.\n"
+        "CanvasLike = object\n"
+        "\n"
+    )
 
     # The flag type definitions
     pylines.append(

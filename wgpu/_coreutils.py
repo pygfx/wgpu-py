@@ -11,19 +11,10 @@ import importlib.resources
 from contextlib import ExitStack
 from pathlib import Path
 
-
 # Our resources are most probably always on the file system. But in
 # case they don't we have a nice exit handler to remove temporary files.
 _resource_files = ExitStack()
 atexit.register(_resource_files.close)
-
-# A stub type to annotate args that can be array-like (anything that can be cast to a memoryview)
-# Note that we don't depend on numpy, otherwise we could use np.typing.ArrayLike.
-# VSCode just shows "ArrayLike" in the user-facing hints. The type checker allows anything, I guess.
-ArrayLike = memoryview | object
-
-# A stub type for a canvas-like object.
-CanvasLike = object
 
 
 class NotSupportedError(NotImplementedError):

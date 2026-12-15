@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from collections.abc import Mapping
 from typing import Sequence
 
-from ._coreutils import ArrayLike, CanvasLike
+from .types import ArrayLike, CanvasLike
 from . import _classes as classes
 from . import types
 

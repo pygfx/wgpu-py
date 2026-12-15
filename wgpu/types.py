@@ -16,6 +16,7 @@ from typing import Literal
 
 __all__ = [
     "AddressMode",
+    "ArrayLike",
     "AutoLayoutMode",
     "BlendFactor",
     "BlendOperation",
@@ -23,6 +24,7 @@ __all__ = [
     "BufferMapState",
     "BufferUsage",
     "CanvasAlphaMode",
+    "CanvasLike",
     "CanvasToneMappingMode",
     "ColorWrite",
     "CompareFunction",
@@ -55,6 +57,16 @@ __all__ = [
     "VertexFormat",
     "VertexStepMode",
 ]
+
+
+# ---------- There are 2 stub types --------------------
+
+# A stub type to annotate args that can be array-like (anything that can be cast to a memoryview).
+# Note that we don't depend on numpy, otherwise we could use np.typing.ArrayLike.
+ArrayLike = memoryview | object
+
+# A stub type for a canvas-like object.
+CanvasLike = object
 
 
 # ---------- There are 5 flag types --------------------

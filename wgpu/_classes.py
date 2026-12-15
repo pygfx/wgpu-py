@@ -16,7 +16,8 @@ import itertools
 from typing import Sequence
 
 from ._async import GPUPromise as BaseGPUPromise, AwaitedType
-from ._coreutils import str_flag_to_int, ArrayLike, CanvasLike, NotSupportedError
+from ._coreutils import str_flag_to_int, NotSupportedError
+from .types import ArrayLike, CanvasLike
 from ._diagnostics import diagnostics, texture_format_to_bpp
 from . import flags, enums, structs, types
 

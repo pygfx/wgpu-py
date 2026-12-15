@@ -3,7 +3,7 @@ from typing import Literal
 
 import wgpu
 from wgpu import enums, types
-from wgpu._coreutils import CanvasLike
+from wgpu.types import CanvasLike
 from wgpu import GPUAdapter, GPUDevice
 
 
