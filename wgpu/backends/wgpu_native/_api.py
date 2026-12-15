@@ -1752,7 +1752,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
                     sampler=ffi.NULL,
                     textureView=resource._internal,
                 )
-            elif isinstance(resource, (structs.BufferBinding, dict)):
+            elif isinstance(resource, dict):
                 # H: nextInChain: WGPUChainedStruct *, binding: int, buffer: WGPUBuffer, offset: int, size: int, sampler: WGPUSampler, textureView: WGPUTextureView
                 c_entry = new_struct(
                     "WGPUBindGroupEntry",
