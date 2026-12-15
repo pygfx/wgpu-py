@@ -115,9 +115,9 @@ def RequestAdapterOptions(
 
     Arguments:
         feature_level (str): The feature level to request: 'core' (default) or 'compatibility'. Core implies the default limits and enums.FeatureName.core_features_and_limits; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned.
-        power_preference (enums.PowerPreference | None): Hint for the kind of adapter to select, see enums.PowerPreference. It may influence which adapter is chosen (mainly in multi-GPU systems), but never whether an adapter is returned. Default None
-        force_fallback_adapter (bool): If true, only a fallback adapter may be returned (no adapter if unsupported). If false, a fallback adapter may still be returned; check the is_fallback_adapter property of GPUAdapterInfo to avoid it. Default False
-        canvas (CanvasLike | None): - Default None
+        power_preference (enums.PowerPreference | None): Hint for the kind of adapter to select, see enums.PowerPreference. It may influence which adapter is chosen (mainly in multi-GPU systems), but never whether an adapter is returned. Default None.
+        force_fallback_adapter (bool): If true, only a fallback adapter may be returned (no adapter if unsupported). If false, a fallback adapter may still be returned; check the is_fallback_adapter property of GPUAdapterInfo to avoid it. Default False.
+        canvas (CanvasLike | None): - Default None.
     """
     d = cast(types.RequestAdapterOptions, StructDict("RequestAdapterOptions"))
     if feature_level is not None:
@@ -145,8 +145,8 @@ def DeviceDescriptor(
     Used as the descriptor argument of the GPUAdapter.request_device() method.
 
     Arguments:
-        label (str): A human-readable label for the device, used in debugging and error messages. Default ""
-        required_features (Sequence[enums.FeatureName]): A list of enums.FeatureName that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device. Default ()
+        label (str): A human-readable label for the device, used in debugging and error messages. Default "".
+        required_features (Sequence[enums.FeatureName]): A list of enums.FeatureName that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device. Default ().
         required_limits (dict[str, int | None] | None): A mapping of limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter.
         default_queue (structs.QueueDescriptor | None): A structs.QueueDescriptor with options for the default queue of the device.
     """
@@ -176,10 +176,10 @@ def BufferDescriptor(
     Used as the descriptor argument of the GPUDevice.create_buffer() method.
 
     Arguments:
-        label (str): A human-readable label for the buffer, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the buffer, used in debugging and error messages. Default "".
         size (int): The size of the buffer in bytes.
         usage (flags.BufferUsage): The allowed usages of the buffer, a combination of flags.BufferUsage.
-        mapped_at_creation (bool): If true, the buffer is created in a mapped state so GPUBuffer.get_mapped_range() can be called immediately, which is useful to set initial data. This is allowed even without flags.BufferUsage.MAP_READ or flags.BufferUsage.MAP_WRITE. The size must then be a multiple of 4. Default False
+        mapped_at_creation (bool): If true, the buffer is created in a mapped state so GPUBuffer.get_mapped_range() can be called immediately, which is useful to set initial data. This is allowed even without flags.BufferUsage.MAP_READ or flags.BufferUsage.MAP_WRITE. The size must then be a multiple of 4. Default False.
     """
     d = cast(types.BufferDescriptor, StructDict("BufferDescriptor"))
     if label is not None:
@@ -212,14 +212,14 @@ def TextureDescriptor(
     Used as the descriptor argument of the GPUDevice.create_texture() method.
 
     Arguments:
-        label (str): A human-readable label for the texture, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the texture, used in debugging and error messages. Default "".
         size (tuple[int, int, int] | structs.Extent3D): The size of the texture as a structs.Extent3D, or a tuple of (width, height, depth_or_array_layers). Height and depth default to 1.
         mip_level_count (int): The number of mip levels. Defaults to 1.
         sample_count (int): The number of samples per pixel, for multisampled textures. Must be 1 or 4. Defaults to 1.
         dimension (enums.TextureDimension): The dimensionality of the texture, see enums.TextureDimension. Defaults to d2.
         format (enums.TextureFormat): The pixel format of the texture, see enums.TextureFormat.
         usage (flags.TextureUsage): The allowed usages of the texture, a combination of flags.TextureUsage.
-        view_formats (Sequence[enums.TextureFormat]): Additional enums.TextureFormat values that views of this texture may use in GPUTexture.create_view(). They must be view-compatible with the texture format: equal, or (on devices with enums.FeatureName.core_features_and_limits) differing only in sRGB-ness. Adding formats can hurt performance on some systems, so only add what is needed. Default ()
+        view_formats (Sequence[enums.TextureFormat]): Additional enums.TextureFormat values that views of this texture may use in GPUTexture.create_view(). They must be view-compatible with the texture format: equal, or (on devices with enums.FeatureName.core_features_and_limits) differing only in sRGB-ness. Adding formats can hurt performance on some systems, so only add what is needed. Default ().
         texture_binding_view_dimension (enums.TextureViewDimension | None): Compatibility mode only: on devices without enums.FeatureName.core_features_and_limits, views of this texture must have this enums.TextureViewDimension. A default is chosen if omitted. Ignored on core devices.
     """
     d = cast(types.TextureDescriptor, StructDict("TextureDescriptor"))
@@ -265,7 +265,7 @@ def TextureViewDescriptor(
     get a default derived from the texture, so by default the view covers the whole texture.
 
     Arguments:
-        label (str): A human-readable label for the texture view, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the texture view, used in debugging and error messages. Default "".
         format (enums.TextureFormat | None): The format of the view, see enums.TextureFormat. Must be the texture format or one of its view_formats. Defaults to the texture format.
         dimension (enums.TextureViewDimension | None): The dimensionality of the view, see enums.TextureViewDimension. Defaults to a dimension matching the texture.
         usage (flags.TextureUsage): The usages the view will be used for, a subset of the usage of the texture (see flags.TextureUsage). If 0 or omitted, defaults to all usages of the texture; this fails if the view format does not support all of them, in which case set it explicitly.
@@ -313,7 +313,7 @@ def ExternalTextureDescriptor(
     Used as the descriptor argument of the GPUDevice.import_external_texture() method.
 
     Arguments:
-        label (str): A human-readable label for the external texture, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the external texture, used in debugging and error messages. Default "".
         source (ArrayLike | object): The source of the image data, e.g. a video element or video frame. Only meaningful in browser environments.
         color_space (str): The color space of the source image, e.g. 'srgb'. Defaults to 'srgb'.
     """
@@ -348,7 +348,7 @@ def SamplerDescriptor(
     Used as the descriptor argument of the GPUDevice.create_sampler() method.
 
     Arguments:
-        label (str): A human-readable label for the sampler, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the sampler, used in debugging and error messages. Default "".
         address_mode_u (enums.AddressMode): How to handle texture coordinates outside 0..1 along the u (x) axis, see enums.AddressMode. Defaults to clamp_to_edge.
         address_mode_v (enums.AddressMode): How to handle texture coordinates outside 0..1 along the v (y) axis, see enums.AddressMode. Defaults to clamp_to_edge.
         address_mode_w (enums.AddressMode): How to handle texture coordinates outside 0..1 along the w (z) axis, see enums.AddressMode. Defaults to clamp_to_edge.
@@ -357,7 +357,7 @@ def SamplerDescriptor(
         mipmap_filter (enums.MipmapFilterMode): How to filter between mip levels, see enums.MipmapFilterMode. Defaults to nearest.
         lod_min_clamp (float): The minimum level of detail used when sampling. Defaults to 0.
         lod_max_clamp (float): The maximum level of detail used when sampling. Defaults to 32.
-        compare (enums.CompareFunction | None): If set, makes this a comparison sampler using this enums.CompareFunction. Used for sampling depth textures. Filtering results of comparison samplers are implementation-dependent. Default None
+        compare (enums.CompareFunction | None): If set, makes this a comparison sampler using this enums.CompareFunction. Used for sampling depth textures. Filtering results of comparison samplers are implementation-dependent. Default None.
         max_anisotropy (int): The maximum anisotropy for anisotropic filtering: 1 (default) disables it. Values above 1 require all filters to be linear. The value is clamped to the platform maximum (typically 16).
     """
     d = cast(types.SamplerDescriptor, StructDict("SamplerDescriptor"))
@@ -398,7 +398,7 @@ def BindGroupLayoutDescriptor(
     Used as the descriptor argument of the GPUDevice.create_bind_group_layout() method.
 
     Arguments:
-        label (str): A human-readable label for the bind group layout, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the bind group layout, used in debugging and error messages. Default "".
         entries (Sequence[structs.BindGroupLayoutEntry]): A list of structs.BindGroupLayoutEntry describing the resources in the bind group.
     """
     d = cast(types.BindGroupLayoutDescriptor, StructDict("BindGroupLayoutDescriptor"))
@@ -428,10 +428,10 @@ def BindGroupLayoutEntry(
     Arguments:
         binding (int): The binding number, matching the @binding attribute in the shader.
         visibility (flags.ShaderStage): The shader stages in which the resource is visible, a combination of flags.ShaderStage.
-        buffer (structs.BufferBindingLayout | None): If set, a structs.BufferBindingLayout: the entry is a buffer binding. Default None
-        sampler (structs.SamplerBindingLayout | None): If set, a structs.SamplerBindingLayout: the entry is a sampler binding. Default None
-        texture (structs.TextureBindingLayout | None): If set, a structs.TextureBindingLayout: the entry is a sampled texture binding. Default None
-        storage_texture (structs.StorageTextureBindingLayout | None): If set, a structs.StorageTextureBindingLayout: the entry is a storage texture binding. Default None
+        buffer (structs.BufferBindingLayout | None): If set, a structs.BufferBindingLayout: the entry is a buffer binding. Default None.
+        sampler (structs.SamplerBindingLayout | None): If set, a structs.SamplerBindingLayout: the entry is a sampler binding. Default None.
+        texture (structs.TextureBindingLayout | None): If set, a structs.TextureBindingLayout: the entry is a sampled texture binding. Default None.
+        storage_texture (structs.StorageTextureBindingLayout | None): If set, a structs.StorageTextureBindingLayout: the entry is a storage texture binding. Default None.
     """
     d = cast(types.BindGroupLayoutEntry, StructDict("BindGroupLayoutEntry"))
     if binding is not None:
@@ -564,7 +564,7 @@ def BindGroupDescriptor(
     Used as the descriptor argument of the GPUDevice.create_bind_group() method.
 
     Arguments:
-        label (str): A human-readable label for the bind group, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the bind group, used in debugging and error messages. Default "".
         layout (GPUBindGroupLayout): The GPUBindGroupLayout that this bind group conforms to.
         entries (Sequence[structs.BindGroupEntry]): A list of structs.BindGroupEntry with the resources to bind. Must match the layout.
     """
@@ -646,7 +646,7 @@ def PipelineLayoutDescriptor(
     Used as the descriptor argument of the GPUDevice.create_pipeline_layout() method.
 
     Arguments:
-        label (str): A human-readable label for the pipeline layout, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the pipeline layout, used in debugging and error messages. Default "".
         bind_group_layouts (Sequence[GPUBindGroupLayout]): A list of GPUBindGroupLayout (or None for unused groups) used by the pipeline. The Nth element corresponds to @group(N) in the shader.
         immediate_size (int): The size in bytes of the immediate data (small data set with GPUBindingCommandsMixin.set_immediates()). Defaults to 0.
     """
@@ -673,7 +673,7 @@ def ShaderModuleDescriptor(
     Used as the descriptor argument of the GPUDevice.create_shader_module() method.
 
     Arguments:
-        label (str): A human-readable label for the shader module, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the shader module, used in debugging and error messages. Default "".
         code (str): The shader source code, in WGSL.
         compilation_hints (Sequence[structs.ShaderModuleCompilationHint]): An optional list of structs.ShaderModuleCompilationHint that may help the implementation compile early. Hints only affect performance, are not validated, and only apply to the entry points they name (there is no default entry point).
     """
@@ -747,8 +747,8 @@ def ProgrammableStage(
 
     Arguments:
         module (GPUShaderModule): The GPUShaderModule containing the shader code.
-        entry_point (str | None): The name of the entry point function in the shader. Optional if the module has only one entry point for this stage. Default None
-        constants (dict[str, float] | None): A mapping of the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error. Default None
+        entry_point (str | None): The name of the entry point function in the shader. Optional if the module has only one entry point for this stage. Default None.
+        constants (dict[str, float] | None): A mapping of the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error. Default None.
     """
     d = cast(types.ProgrammableStage, StructDict("ProgrammableStage"))
     if module is not None:
@@ -773,7 +773,7 @@ def ComputePipelineDescriptor(
     Used as the descriptor argument of the GPUDevice.create_compute_pipeline() method.
 
     Arguments:
-        label (str): A human-readable label for the pipeline, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the pipeline, used in debugging and error messages. Default "".
         layout (GPUPipelineLayout | enums.AutoLayoutMode): The GPUPipelineLayout for the pipeline, or enums.AutoLayoutMode.auto to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.
         compute (structs.ProgrammableStage): A structs.ProgrammableStage describing the compute shader.
     """
@@ -804,13 +804,13 @@ def RenderPipelineDescriptor(
     Used as the descriptor argument of the GPUDevice.create_render_pipeline() method.
 
     Arguments:
-        label (str): A human-readable label for the pipeline, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the pipeline, used in debugging and error messages. Default "".
         layout (GPUPipelineLayout | enums.AutoLayoutMode): The GPUPipelineLayout for the pipeline, or enums.AutoLayoutMode.auto to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.
         vertex (structs.VertexState): A structs.VertexState describing the vertex shader and vertex buffers.
-        primitive (structs.PrimitiveState | None): A structs.PrimitiveState describing how primitives are assembled and rasterized. Default None
-        depth_stencil (structs.DepthStencilState | None): An optional structs.DepthStencilState. If omitted, the pipeline does not use a depth-stencil attachment. Default None
-        multisample (structs.MultisampleState | None): A structs.MultisampleState describing multisampling. Default None
-        fragment (structs.FragmentState | None): An optional structs.FragmentState describing the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes). Default None
+        primitive (structs.PrimitiveState | None): A structs.PrimitiveState describing how primitives are assembled and rasterized. Default None.
+        depth_stencil (structs.DepthStencilState | None): An optional structs.DepthStencilState. If omitted, the pipeline does not use a depth-stencil attachment. Default None.
+        multisample (structs.MultisampleState | None): A structs.MultisampleState describing multisampling. Default None.
+        fragment (structs.FragmentState | None): An optional structs.FragmentState describing the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes). Default None.
     """
     d = cast(types.RenderPipelineDescriptor, StructDict("RenderPipelineDescriptor"))
     if label is not None:
@@ -846,10 +846,10 @@ def PrimitiveState(
 
     Arguments:
         topology (enums.PrimitiveTopology): How vertices are assembled into primitives, see enums.PrimitiveTopology. Defaults to triangle_list.
-        strip_index_format (enums.IndexFormat | None): The enums.IndexFormat of the index buffer, which sets the primitive restart value (0xFFFF for uint16, 0xFFFFFFFF for uint32). Only allowed for strip topologies, where it is required for indexed draws and must match the format given to GPURenderCommandsMixin.set_index_buffer(). Default None
+        strip_index_format (enums.IndexFormat | None): The enums.IndexFormat of the index buffer, which sets the primitive restart value (0xFFFF for uint16, 0xFFFFFFFF for uint32). Only allowed for strip topologies, where it is required for indexed draws and must match the format given to GPURenderCommandsMixin.set_index_buffer(). Default None.
         front_face (enums.FrontFace): Which winding order is front-facing, see enums.FrontFace. Defaults to ccw.
         cull_mode (enums.CullMode): Which faces to cull, see enums.CullMode. Defaults to none.
-        unclipped_depth (bool): If true, primitives are not clipped by the near and far planes. Requires enums.FeatureName.depth_clip_control. Default False
+        unclipped_depth (bool): If true, primitives are not clipped by the near and far planes. Requires enums.FeatureName.depth_clip_control. Default False.
     """
     d = cast(types.PrimitiveState, StructDict("PrimitiveState"))
     if topology is not None:
@@ -907,8 +907,8 @@ def FragmentState(
 
     Arguments:
         module (GPUShaderModule): The GPUShaderModule containing the fragment shader code.
-        entry_point (str | None): The name of the fragment entry point in the shader. Optional if the module has only one fragment entry point. Default None
-        constants (dict[str, float] | None): A mapping of the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error. Default None
+        entry_point (str | None): The name of the fragment entry point in the shader. Optional if the module has only one fragment entry point. Default None.
+        constants (dict[str, float] | None): A mapping of the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error. Default None.
         targets (Sequence[structs.ColorTargetState]): A list of structs.ColorTargetState (or None for unused slots), one for each color attachment.
     """
     d = cast(types.FragmentState, StructDict("FragmentState"))
@@ -937,7 +937,7 @@ def ColorTargetState(
 
     Arguments:
         format (enums.TextureFormat): The enums.TextureFormat of this color target. The pipeline is only compatible with render passes that use a view of this format in the corresponding color attachment.
-        blend (structs.BlendState | None): An optional structs.BlendState. If omitted, blending is disabled and the fragment output replaces the target. Default None
+        blend (structs.BlendState | None): An optional structs.BlendState. If omitted, blending is disabled and the fragment output replaces the target. Default None.
         write_mask (flags.ColorWrite): Which channels are written, a combination of flags.ColorWrite. Defaults to ALL.
     """
     d = cast(types.ColorTargetState, StructDict("ColorTargetState"))
@@ -1021,10 +1021,10 @@ def DepthStencilState(
 
     Arguments:
         format (enums.TextureFormat): The enums.TextureFormat of the depth-stencil attachment that this pipeline is compatible with.
-        depth_write_enabled (bool | None): If true, depth values of fragments that pass the depth test are written to the attachment. Default None
-        depth_compare (enums.CompareFunction | None): The enums.CompareFunction used for the depth test. Default None
-        stencil_front (structs.StencilFaceState | None): A structs.StencilFaceState for front-facing primitives. Default None
-        stencil_back (structs.StencilFaceState | None): A structs.StencilFaceState for back-facing primitives. Default None
+        depth_write_enabled (bool | None): If true, depth values of fragments that pass the depth test are written to the attachment. Default None.
+        depth_compare (enums.CompareFunction | None): The enums.CompareFunction used for the depth test. Default None.
+        stencil_front (structs.StencilFaceState | None): A structs.StencilFaceState for front-facing primitives. Default None.
+        stencil_back (structs.StencilFaceState | None): A structs.StencilFaceState for back-facing primitives. Default None.
         stencil_read_mask (int): Bitmask applied to the stencil values before comparison. Defaults to 0xFFFFFFFF.
         stencil_write_mask (int): Bitmask that determines which bits of the stencil buffer are written. Defaults to 0xFFFFFFFF.
         depth_bias (int): A constant depth value added to each fragment. Defaults to 0.
@@ -1101,9 +1101,9 @@ def VertexState(
 
     Arguments:
         module (GPUShaderModule): The GPUShaderModule containing the vertex shader code.
-        entry_point (str | None): The name of the vertex entry point in the shader. Optional if the module has only one vertex entry point. Default None
-        constants (dict[str, float] | None): A mapping of the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error. Default None
-        buffers (Sequence[structs.VertexBufferLayout]): A list of structs.VertexBufferLayout (or None for unused slots) describing the vertex buffers. Default ()
+        entry_point (str | None): The name of the vertex entry point in the shader. Optional if the module has only one vertex entry point. Default None.
+        constants (dict[str, float] | None): A mapping of the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error. Default None.
+        buffers (Sequence[structs.VertexBufferLayout]): A list of structs.VertexBufferLayout (or None for unused slots) describing the vertex buffers. Default ().
     """
     d = cast(types.VertexState, StructDict("VertexState"))
     if module is not None:
@@ -1185,8 +1185,8 @@ def TexelCopyBufferLayout(
 
     Arguments:
         offset (int): The offset in bytes into the data where the texel data starts. Defaults to 0.
-        bytes_per_row (int | None): The stride in bytes between the start of consecutive rows of texel blocks. Required if the copy has more than one row of texel blocks. Must be a multiple of 256 for buffer copies (not for GPUQueue.write_texture()). Default None
-        rows_per_image (int | None): The number of rows of texel blocks per image (layer or slice); times bytes_per_row it is the stride between images. Required if the copy has more than one image. Default None
+        bytes_per_row (int | None): The stride in bytes between the start of consecutive rows of texel blocks. Required if the copy has more than one row of texel blocks. Must be a multiple of 256 for buffer copies (not for GPUQueue.write_texture()). Default None.
+        rows_per_image (int | None): The number of rows of texel blocks per image (layer or slice); times bytes_per_row it is the stride between images. Required if the copy has more than one image. Default None.
     """
     d = cast(types.TexelCopyBufferLayout, StructDict("TexelCopyBufferLayout"))
     if offset is not None:
@@ -1214,8 +1214,8 @@ def TexelCopyBufferInfo(
 
     Arguments:
         offset (int): The offset in bytes into the buffer where the texel data starts. Defaults to 0.
-        bytes_per_row (int | None): The stride in bytes between the start of consecutive rows of texel blocks. Required if the copy has more than one row. Must be a multiple of 256. Default None
-        rows_per_image (int | None): The number of rows of texel blocks per image (layer or slice). Required if the copy has more than one image. Default None
+        bytes_per_row (int | None): The stride in bytes between the start of consecutive rows of texel blocks. Required if the copy has more than one row. Must be a multiple of 256. Default None.
+        rows_per_image (int | None): The number of rows of texel blocks per image (layer or slice). Required if the copy has more than one image. Default None.
         buffer (GPUBuffer): The GPUBuffer that contains (or will contain) the texel data.
     """
     d = cast(types.TexelCopyBufferInfo, StructDict("TexelCopyBufferInfo"))
@@ -1273,7 +1273,7 @@ def CommandBufferDescriptor(
     Used as the descriptor argument of the GPUCommandEncoder.finish() method.
 
     Arguments:
-        label (str): A human-readable label for the command buffer, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the command buffer, used in debugging and error messages. Default "".
     """
     d = cast(types.CommandBufferDescriptor, StructDict("CommandBufferDescriptor"))
     if label is not None:
@@ -1292,7 +1292,7 @@ def CommandEncoderDescriptor(
     Used as the descriptor argument of the GPUDevice.create_command_encoder() method.
 
     Arguments:
-        label (str): A human-readable label for the command encoder, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the command encoder, used in debugging and error messages. Default "".
     """
     d = cast(types.CommandEncoderDescriptor, StructDict("CommandEncoderDescriptor"))
     if label is not None:
@@ -1314,8 +1314,8 @@ def ComputePassTimestampWrites(
 
     Arguments:
         query_set (GPUQuerySet): The GPUQuerySet (of type enums.QueryType.timestamp) to write the timestamps to.
-        beginning_of_pass_write_index (int | None): The index in the query set where the timestamp at the start of the pass is written. If omitted, no timestamp is written. Default None
-        end_of_pass_write_index (int | None): The index in the query set where the timestamp at the end of the pass is written. If omitted, no timestamp is written. Default None
+        beginning_of_pass_write_index (int | None): The index in the query set where the timestamp at the start of the pass is written. If omitted, no timestamp is written. Default None.
+        end_of_pass_write_index (int | None): The index in the query set where the timestamp at the end of the pass is written. If omitted, no timestamp is written. Default None.
     """
     d = cast(types.ComputePassTimestampWrites, StructDict("ComputePassTimestampWrites"))
     if query_set is not None:
@@ -1339,8 +1339,8 @@ def ComputePassDescriptor(
     Used as the descriptor argument of the GPUCommandEncoder.begin_compute_pass() method.
 
     Arguments:
-        label (str): A human-readable label for the compute pass, used in debugging and error messages. Default ""
-        timestamp_writes (structs.ComputePassTimestampWrites | None): An optional structs.ComputePassTimestampWrites for recording timestamps of the pass. Default None
+        label (str): A human-readable label for the compute pass, used in debugging and error messages. Default "".
+        timestamp_writes (structs.ComputePassTimestampWrites | None): An optional structs.ComputePassTimestampWrites for recording timestamps of the pass. Default None.
     """
     d = cast(types.ComputePassDescriptor, StructDict("ComputePassDescriptor"))
     if label is not None:
@@ -1364,8 +1364,8 @@ def RenderPassTimestampWrites(
 
     Arguments:
         query_set (GPUQuerySet): The GPUQuerySet (of type enums.QueryType.timestamp) to write the timestamps to.
-        beginning_of_pass_write_index (int | None): The index in the query set where the timestamp at the start of the pass is written. If omitted, no timestamp is written. Default None
-        end_of_pass_write_index (int | None): The index in the query set where the timestamp at the end of the pass is written. If omitted, no timestamp is written. Default None
+        beginning_of_pass_write_index (int | None): The index in the query set where the timestamp at the start of the pass is written. If omitted, no timestamp is written. Default None.
+        end_of_pass_write_index (int | None): The index in the query set where the timestamp at the end of the pass is written. If omitted, no timestamp is written. Default None.
     """
     d = cast(types.RenderPassTimestampWrites, StructDict("RenderPassTimestampWrites"))
     if query_set is not None:
@@ -1393,11 +1393,11 @@ def RenderPassDescriptor(
     Used as the descriptor argument of the GPUCommandEncoder.begin_render_pass() method.
 
     Arguments:
-        label (str): A human-readable label for the render pass, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the render pass, used in debugging and error messages. Default "".
         color_attachments (Sequence[structs.RenderPassColorAttachment]): A list of structs.RenderPassColorAttachment (or None for unused slots) that the pass renders to. Attachments may not alias each other or any resource used inside the pass.
-        depth_stencil_attachment (structs.RenderPassDepthStencilAttachment | None): An optional structs.RenderPassDepthStencilAttachment for depth and stencil. Default None
-        occlusion_query_set (GPUQuerySet | None): An optional GPUQuerySet of type enums.QueryType.occlusion, to store occlusion query results in. Default None
-        timestamp_writes (structs.RenderPassTimestampWrites | None): An optional structs.RenderPassTimestampWrites for recording timestamps of the pass. Default None
+        depth_stencil_attachment (structs.RenderPassDepthStencilAttachment | None): An optional structs.RenderPassDepthStencilAttachment for depth and stencil. Default None.
+        occlusion_query_set (GPUQuerySet | None): An optional GPUQuerySet of type enums.QueryType.occlusion, to store occlusion query results in. Default None.
+        timestamp_writes (structs.RenderPassTimestampWrites | None): An optional structs.RenderPassTimestampWrites for recording timestamps of the pass. Default None.
         max_draw_count (int): A hint for the maximum number of draw calls in the pass, used by some implementations to size internal work. The default is fine unless more draws are expected. Defaults to 50000000.
     """
     d = cast(types.RenderPassDescriptor, StructDict("RenderPassDescriptor"))
@@ -1433,8 +1433,8 @@ def RenderPassColorAttachment(
 
     Arguments:
         view (GPUTexture | GPUTextureView): The GPUTextureView to render to. Its texture must have flags.TextureUsage.RENDER_ATTACHMENT.
-        depth_slice (int | None): For 3D textures, the index of the depth slice to render to. Default None
-        resolve_target (GPUTexture | GPUTextureView | None): An optional GPUTextureView to resolve the (multisampled) view into at the end of the pass. Default None
+        depth_slice (int | None): For 3D textures, the index of the depth slice to render to. Default None.
+        resolve_target (GPUTexture | GPUTextureView | None): An optional GPUTextureView to resolve the (multisampled) view into at the end of the pass. Default None.
         clear_value (tuple[float, float, float, float] | structs.Color | None): The color to clear the attachment to if load_op is clear, as a structs.Color or a tuple (r, g, b, a). Defaults to transparent black.
         load_op (enums.LoadOp): What to do with the existing contents at the start of the pass, see enums.LoadOp.
         store_op (enums.StoreOp): What to do with the results at the end of the pass, see enums.StoreOp.
@@ -1475,13 +1475,13 @@ def RenderPassDepthStencilAttachment(
 
     Arguments:
         view (GPUTexture | GPUTextureView): The GPUTextureView to use as depth-stencil attachment. Its texture must have flags.TextureUsage.RENDER_ATTACHMENT.
-        depth_clear_value (float | None): The value to clear the depth aspect to if depth_load_op is clear. Must be between 0 and 1. Default None
-        depth_load_op (enums.LoadOp | None): What to do with the existing depth values at the start of the pass, see enums.LoadOp. Required unless depth_read_only is true. Default None
-        depth_store_op (enums.StoreOp | None): What to do with the depth values at the end of the pass, see enums.StoreOp. Required unless depth_read_only is true. Default None
+        depth_clear_value (float | None): The value to clear the depth aspect to if depth_load_op is clear. Must be between 0 and 1. Default None.
+        depth_load_op (enums.LoadOp | None): What to do with the existing depth values at the start of the pass, see enums.LoadOp. Required unless depth_read_only is true. Default None.
+        depth_store_op (enums.StoreOp | None): What to do with the depth values at the end of the pass, see enums.StoreOp. Required unless depth_read_only is true. Default None.
         depth_read_only (bool): If true, the depth aspect is read-only in the pass (it is not written to). Defaults to false.
         stencil_clear_value (int): The value to clear the stencil aspect to if stencil_load_op is clear. Truncated to the bit size of the stencil aspect (the least significant bits are kept). Defaults to 0.
-        stencil_load_op (enums.LoadOp | None): What to do with the existing stencil values at the start of the pass, see enums.LoadOp. Required unless stencil_read_only is true. Default None
-        stencil_store_op (enums.StoreOp | None): What to do with the stencil values at the end of the pass, see enums.StoreOp. Required unless stencil_read_only is true. Default None
+        stencil_load_op (enums.LoadOp | None): What to do with the existing stencil values at the start of the pass, see enums.LoadOp. Required unless stencil_read_only is true. Default None.
+        stencil_store_op (enums.StoreOp | None): What to do with the stencil values at the end of the pass, see enums.StoreOp. Required unless stencil_read_only is true. Default None.
         stencil_read_only (bool): If true, the stencil aspect is read-only in the pass (it is not written to). Defaults to false.
     """
     d = cast(
@@ -1524,9 +1524,9 @@ def RenderPassLayout(
     passes (or bundles) whose layout is compatible with the pipeline.
 
     Arguments:
-        label (str): A human-readable label, used in debugging and error messages. Default ""
+        label (str): A human-readable label, used in debugging and error messages. Default "".
         color_formats (Sequence[enums.TextureFormat]): A list of enums.TextureFormat (or None for unused slots) of the color attachments.
-        depth_stencil_format (enums.TextureFormat | None): The enums.TextureFormat of the depth-stencil attachment, if any. Default None
+        depth_stencil_format (enums.TextureFormat | None): The enums.TextureFormat of the depth-stencil attachment, if any. Default None.
         sample_count (int): The number of samples per pixel of the attachments. Defaults to 1.
     """
     d = cast(types.RenderPassLayout, StructDict("RenderPassLayout"))
@@ -1552,7 +1552,7 @@ def RenderBundleDescriptor(
     Used as the descriptor argument of the GPURenderBundleEncoder.finish() method.
 
     Arguments:
-        label (str): A human-readable label for the render bundle, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the render bundle, used in debugging and error messages. Default "".
     """
     d = cast(types.RenderBundleDescriptor, StructDict("RenderBundleDescriptor"))
     if label is not None:
@@ -1577,9 +1577,9 @@ def RenderBundleEncoderDescriptor(
     Extends structs.RenderPassLayout.
 
     Arguments:
-        label (str): A human-readable label for the render bundle encoder, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the render bundle encoder, used in debugging and error messages. Default "".
         color_formats (Sequence[enums.TextureFormat]): A list of enums.TextureFormat (or None for unused slots) of the color attachments the bundle will be used with.
-        depth_stencil_format (enums.TextureFormat | None): The enums.TextureFormat of the depth-stencil attachment the bundle will be used with, if any. Default None
+        depth_stencil_format (enums.TextureFormat | None): The enums.TextureFormat of the depth-stencil attachment the bundle will be used with, if any. Default None.
         sample_count (int): The number of samples per pixel of the attachments the bundle will be used with. Defaults to 1.
         depth_read_only (bool): If true, the bundle does not write to the depth aspect. Defaults to false.
         stencil_read_only (bool): If true, the bundle does not write to the stencil aspect. Defaults to false.
@@ -1613,7 +1613,7 @@ def QueueDescriptor(
     Used in the default_queue field of structs.DeviceDescriptor.
 
     Arguments:
-        label (str): A human-readable label for the queue, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the queue, used in debugging and error messages. Default "".
     """
     d = cast(types.QueueDescriptor, StructDict("QueueDescriptor"))
     if label is not None:
@@ -1634,7 +1634,7 @@ def QuerySetDescriptor(
     Used as the descriptor argument of the GPUDevice.create_query_set() method.
 
     Arguments:
-        label (str): A human-readable label for the query set, used in debugging and error messages. Default ""
+        label (str): A human-readable label for the query set, used in debugging and error messages. Default "".
         type (enums.QueryType): The type of queries in the set, see enums.QueryType.
         count (int): The number of queries in the set.
     """
@@ -1687,9 +1687,9 @@ def CanvasConfiguration(
         device (GPUDevice): The GPUDevice that the canvas textures will be used with.
         format (enums.TextureFormat): The enums.TextureFormat of the canvas textures; must be one of the supported canvas formats. Use GPU.get_preferred_canvas_format() for the best choice.
         usage (flags.TextureUsage): The usages of the canvas textures, a combination of flags.TextureUsage. Defaults to RENDER_ATTACHMENT, but that is not added automatically when usage is set explicitly, so include it to render to the canvas texture.
-        view_formats (Sequence[enums.TextureFormat]): Additional enums.TextureFormat values that views of the canvas texture may use. Default ()
+        view_formats (Sequence[enums.TextureFormat]): Additional enums.TextureFormat values that views of the canvas texture may use. Default ().
         color_space (str): The color space of the canvas, e.g. 'srgb' or 'display-p3'. Defaults to 'srgb'.
-        tone_mapping (structs.CanvasToneMapping | None): A structs.CanvasToneMapping that describes how the canvas content is tone mapped. May not be supported everywhere; detect support with GPUCanvasContext.get_configuration(). Default None
+        tone_mapping (structs.CanvasToneMapping | None): A structs.CanvasToneMapping that describes how the canvas content is tone mapped. May not be supported everywhere; detect support with GPUCanvasContext.get_configuration(). Default None.
         alpha_mode (enums.CanvasAlphaMode): How the alpha channel of the canvas is interpreted, see enums.CanvasAlphaMode. Defaults to opaque.
     """
     d = cast(types.CanvasConfiguration, StructDict("CanvasConfiguration"))
