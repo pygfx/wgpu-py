@@ -1443,7 +1443,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         *,
         label: str = "",
         size: int,
-        usage: flags.BufferUsageFlags,
+        usage: types.BufferUsage,
         mapped_at_creation: bool = False,
     ) -> GPUBuffer:
         return self._create_buffer(label, int(size), usage, bool(mapped_at_creation))
@@ -1482,7 +1482,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         sample_count: int = 1,
         dimension: types.TextureDimension = "2d",
         format: types.TextureFormat,
-        usage: flags.TextureUsageFlags,
+        usage: types.TextureUsage,
         view_formats: Sequence[types.TextureFormat] = (),
         texture_binding_view_dimension: types.TextureViewDimension | None = None,
     ) -> GPUTexture:
@@ -2496,7 +2496,7 @@ class GPUBuffer(classes.GPUBuffer, GPUObjectBase):
         return offset, size
 
     def map_async(
-        self, mode: flags.MapModeFlags, offset: int = 0, size: int | None = None
+        self, mode: types.MapMode, offset: int = 0, size: int | None = None
     ) -> GPUPromise[None]:
         sync_on_read = True
 
@@ -2708,7 +2708,7 @@ class GPUTexture(classes.GPUTexture, GPUObjectBase):
         label: str = "",
         format: types.TextureFormat | None = None,
         dimension: types.TextureViewDimension | None = None,
-        usage: flags.TextureUsageFlags = 0,
+        usage: types.TextureUsage = 0,
         aspect: types.TextureAspect = "all",
         base_mip_level: int = 0,
         mip_level_count: int | None = None,

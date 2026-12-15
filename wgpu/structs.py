@@ -17,7 +17,6 @@ from typing import Sequence
 
 from ._coreutils import ArrayLike, CanvasLike
 from . import _classes as classes
-from . import flags
 from . import types
 
 
@@ -164,7 +163,7 @@ class BufferDescriptor(Struct):
     #:
     size: int
     #: `.flags.BufferUsage`
-    usage: flags.BufferUsageFlags
+    usage: types.BufferUsage
     #:
     mapped_at_creation: bool = False
 
@@ -187,7 +186,7 @@ class TextureDescriptor(Struct):
     #: `.enums.TextureFormat`
     format: types.TextureFormat
     #: `.flags.TextureUsage`
-    usage: flags.TextureUsageFlags
+    usage: types.TextureUsage
     #: Sequence[`.enums.TextureFormat`]
     view_formats: Sequence[types.TextureFormat] = ()
     #: `.enums.TextureViewDimension` | None
@@ -206,7 +205,7 @@ class TextureViewDescriptor(Struct):
     #: `.enums.TextureViewDimension` | None
     dimension: types.TextureViewDimension | None = None
     #: `.flags.TextureUsage`
-    usage: flags.TextureUsageFlags = 0
+    usage: types.TextureUsage = 0
     #: `.enums.TextureAspect`
     aspect: types.TextureAspect = "all"
     #:
@@ -282,7 +281,7 @@ class BindGroupLayoutEntry(Struct):
     #:
     binding: int
     #: `.flags.ShaderStage`
-    visibility: flags.ShaderStageFlags
+    visibility: types.ShaderStage
     #: `.structs.BufferBindingLayout` | None
     buffer: BufferBindingLayoutStruct | None = None
     #: `.structs.SamplerBindingLayout` | None
@@ -533,7 +532,7 @@ class ColorTargetState(Struct):
     #: `.structs.BlendState` | None
     blend: BlendStateStruct | None = None
     #: `.flags.ColorWrite`
-    write_mask: flags.ColorWriteFlags = 0xF
+    write_mask: types.ColorWrite = 0xF
 
 
 ColorTargetStateStruct = ColorTargetState | dict
@@ -888,7 +887,7 @@ class CanvasConfiguration(Struct):
     #: `.enums.TextureFormat`
     format: types.TextureFormat
     #: `.flags.TextureUsage`
-    usage: flags.TextureUsageFlags = 0x10
+    usage: types.TextureUsage = 0x10
     #: Sequence[`.enums.TextureFormat`]
     view_formats: Sequence[types.TextureFormat] = ()
     #:

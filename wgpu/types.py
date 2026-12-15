@@ -5,7 +5,8 @@ This module defines the type aliases that are used in the signatures of
 the wgpu API. The alias for an enum is a ``Literal`` of all its valid
 values, which means that both the string values and the enum members
 (e.g. ``wgpu.enums.TextureFormat.rgba8unorm``) can be used
-interchangeably in typed code.
+interchangeably in typed code. Flags are integer bitmasks that can also
+be written as a string, so their alias is simply ``int | str``.
 """
 
 from typing import Literal
@@ -15,6 +16,8 @@ from typing import Literal
 
 # There are 34 enum types
 
+# There are 5 flag types
+
 __all__ = [
     "AddressMode",
     "AutoLayoutMode",
@@ -22,8 +25,10 @@ __all__ = [
     "BlendOperation",
     "BufferBindingType",
     "BufferMapState",
+    "BufferUsage",
     "CanvasAlphaMode",
     "CanvasToneMappingMode",
+    "ColorWrite",
     "CompareFunction",
     "CompilationMessageType",
     "CullMode",
@@ -34,12 +39,14 @@ __all__ = [
     "FrontFace",
     "IndexFormat",
     "LoadOp",
+    "MapMode",
     "MipmapFilterMode",
     "PipelineErrorReason",
     "PowerPreference",
     "PrimitiveTopology",
     "QueryType",
     "SamplerBindingType",
+    "ShaderStage",
     "StencilOperation",
     "StorageTextureAccess",
     "StoreOp",
@@ -47,6 +54,7 @@ __all__ = [
     "TextureDimension",
     "TextureFormat",
     "TextureSampleType",
+    "TextureUsage",
     "TextureViewDimension",
     "VertexFormat",
     "VertexStepMode",
@@ -358,3 +366,18 @@ DeviceLostReason = Literal["unknown", "destroyed"]
 
 
 ErrorFilter = Literal["validation", "out-of-memory", "internal"]
+
+
+BufferUsage = int | str
+
+
+MapMode = int | str
+
+
+TextureUsage = int | str
+
+
+ShaderStage = int | str
+
+
+ColorWrite = int | str

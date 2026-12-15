@@ -301,7 +301,7 @@ class GPUCanvasContext:
         *,
         device: GPUDevice,
         format: types.TextureFormat,
-        usage: flags.TextureUsageFlags = 0x10,
+        usage: types.TextureUsage = 0x10,
         view_formats: Sequence[types.TextureFormat] = (),
         color_space: str = "srgb",
         tone_mapping: structs.CanvasToneMappingStruct | None = None,
@@ -706,7 +706,7 @@ class GPUDevice(GPUObjectBase):
         *,
         label: str = "",
         size: int,
-        usage: flags.BufferUsageFlags,
+        usage: types.BufferUsage,
         mapped_at_creation: bool = False,
     ) -> GPUBuffer:
         """Create a `GPUBuffer` object.
@@ -723,7 +723,7 @@ class GPUDevice(GPUObjectBase):
         raise NotImplementedError()
 
     def create_buffer_with_data(
-        self, *, label: str = "", data: ArrayLike, usage: flags.BufferUsageFlags
+        self, *, label: str = "", data: ArrayLike, usage: types.BufferUsageFlags
     ) -> GPUBuffer:
         """Create a `GPUBuffer` object initialized with the given data.
 
@@ -768,7 +768,7 @@ class GPUDevice(GPUObjectBase):
         sample_count: int = 1,
         dimension: types.TextureDimension = "2d",
         format: types.TextureFormat,
-        usage: flags.TextureUsageFlags,
+        usage: types.TextureUsage,
         view_formats: Sequence[types.TextureFormat] = (),
         texture_binding_view_dimension: types.TextureViewDimension | None = None,
     ) -> GPUTexture:
@@ -1234,7 +1234,7 @@ class GPUBuffer(GPUObjectBase):
     # an array-like object that exposes the shared memory.
 
     def map_sync(
-        self, mode: flags.MapModeFlags, offset: int = 0, size: int | None = None
+        self, mode: types.MapMode, offset: int = 0, size: int | None = None
     ) -> None:
         """Sync version of `map_async()`.
 
@@ -1244,7 +1244,7 @@ class GPUBuffer(GPUObjectBase):
         return promise.sync_wait()
 
     def map_async(
-        self, mode: flags.MapModeFlags, offset: int = 0, size: int | None = None
+        self, mode: types.MapMode, offset: int = 0, size: int | None = None
     ) -> GPUPromise[None]:
         """Maps the given range of the GPUBuffer.
 
@@ -1436,7 +1436,7 @@ class GPUTexture(GPUObjectBase):
         label: str = "",
         format: types.TextureFormat | None = None,
         dimension: types.TextureViewDimension | None = None,
-        usage: flags.TextureUsageFlags = 0,
+        usage: types.TextureUsage = 0,
         aspect: types.TextureAspect = "all",
         base_mip_level: int = 0,
         mip_level_count: int | None = None,
