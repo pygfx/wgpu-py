@@ -132,7 +132,7 @@ class RequestAdapterOptions(Struct):
     #:
     feature_level: str = "core"
     #: `.enums.PowerPreference` | None
-    power_preference: enums.PowerPreference | None = None
+    power_preference: enums.PowerPreferenceEnum | None = None
     #:
     force_fallback_adapter: bool = False
     #:

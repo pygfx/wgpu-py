@@ -79,6 +79,6 @@
 ## write_docs
 * Reading codegen/definitions/diff_base.toml
 * Reading codegen/definitions/webgpu.toml
-* Writing 44 API differences to docs/wgpu.rst
+* Writing 43 API differences to docs/wgpu.rst
 * Reading docs/wgpu.rst
 * Writing docs/wgpu.rst

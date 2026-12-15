@@ -95,7 +95,7 @@ class GPU:
         self,
         *,
         feature_level: str = "core",
-        power_preference: enums.PowerPreference | None = None,
+        power_preference: enums.PowerPreferenceEnum | None = None,
         force_fallback_adapter: bool = False,
         canvas: CanvasLike | None = None,
     ) -> GPUAdapter:
@@ -115,7 +115,7 @@ class GPU:
         self,
         *,
         feature_level: str = "core",
-        power_preference: enums.PowerPreference | None = None,
+        power_preference: enums.PowerPreferenceEnum | None = None,
         force_fallback_adapter: bool = False,
         canvas: CanvasLike | None = None,
     ) -> GPUPromise[GPUAdapter]:
@@ -286,7 +286,7 @@ class GPUCanvasContext:
         """Get capabilities for a native surface."""
         raise NotImplementedError()
 
-    def get_preferred_format(self, adapter: GPUAdapter) -> enums.TextureFormat:
+    def get_preferred_format(self, adapter: GPUAdapter) -> enums.TextureFormatEnum:
         """Get the preferred surface texture format."""
         capabilities = self._get_capabilities(adapter)
         formats = capabilities["formats"]

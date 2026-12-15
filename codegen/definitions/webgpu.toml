@@ -657,7 +657,7 @@ fields.internal.value = 'internal'
 fields.feature_level.type = 'str'
 fields.feature_level.default = '"core"'
 
-fields.power_preference.type = 'enums.PowerPreferenceEnum | None'
+fields.power_preference.type = 'enums.PowerPreference | None'
 fields.power_preference.default = 'None'
 
 fields.force_fallback_adapter.type = 'bool'
@@ -670,13 +670,13 @@ fields.xr_compatible.default = 'False'
 fields.label.type = 'str'
 fields.label.default = '""'
 
-fields.required_features.type = 'Sequence[enums.FeatureNameEnum]'
+fields.required_features.type = 'Sequence[enums.FeatureName]'
 fields.required_features.default = '()'
 
 fields.required_limits.type = 'dict[str, int | None] | None'
 fields.required_limits.default = 'None'
 
-fields.default_queue.type = 'structs.QueueDescriptorStruct | None'
+fields.default_queue.type = 'structs.QueueDescriptor | None'
 fields.default_queue.default = 'None'
 
 [structs.BufferDescriptor]
@@ -686,7 +686,7 @@ fields.label.default = '""'
 fields.size.type = 'int'
 fields.size.default = ''
 
-fields.usage.type = 'flags.BufferUsageFlags'
+fields.usage.type = 'flags.BufferUsage'
 fields.usage.default = ''
 
 fields.mapped_at_creation.type = 'bool'
@@ -696,7 +696,7 @@ fields.mapped_at_creation.default = 'False'
 fields.label.type = 'str'
 fields.label.default = '""'
 
-fields.size.type = 'tuple[int, int, int] | structs.Extent3DStruct'
+fields.size.type = 'tuple[int, int, int] | structs.Extent3D'
 fields.size.default = ''
 
 fields.mip_level_count.type = 'int'
@@ -705,35 +705,35 @@ fields.mip_level_count.default = '1'
 fields.sample_count.type = 'int'
 fields.sample_count.default = '1'
 
-fields.dimension.type = 'enums.TextureDimensionEnum'
+fields.dimension.type = 'enums.TextureDimension'
 fields.dimension.default = '"2d"'
 
-fields.format.type = 'enums.TextureFormatEnum'
+fields.format.type = 'enums.TextureFormat'
 fields.format.default = ''
 
-fields.usage.type = 'flags.TextureUsageFlags'
+fields.usage.type = 'flags.TextureUsage'
 fields.usage.default = ''
 
-fields.view_formats.type = 'Sequence[enums.TextureFormatEnum]'
+fields.view_formats.type = 'Sequence[enums.TextureFormat]'
 fields.view_formats.default = '()'
 
-fields.texture_binding_view_dimension.type = 'enums.TextureViewDimensionEnum | None'
+fields.texture_binding_view_dimension.type = 'enums.TextureViewDimension | None'
 fields.texture_binding_view_dimension.default = 'None'
 
 [structs.TextureViewDescriptor]
 fields.label.type = 'str'
 fields.label.default = '""'
 
-fields.format.type = 'enums.TextureFormatEnum | None'
+fields.format.type = 'enums.TextureFormat | None'
 fields.format.default = 'None'
 
-fields.dimension.type = 'enums.TextureViewDimensionEnum | None'
+fields.dimension.type = 'enums.TextureViewDimension | None'
 fields.dimension.default = 'None'
 
-fields.usage.type = 'flags.TextureUsageFlags'
+fields.usage.type = 'flags.TextureUsage'
 fields.usage.default = '0'
 
-fields.aspect.type = 'enums.TextureAspectEnum'
+fields.aspect.type = 'enums.TextureAspect'
 fields.aspect.default = '"all"'
 
 fields.base_mip_level.type = 'int'
@@ -765,22 +765,22 @@ fields.color_space.default = '"srgb"'
 fields.label.type = 'str'
 fields.label.default = '""'
 
-fields.address_mode_u.type = 'enums.AddressModeEnum'
+fields.address_mode_u.type = 'enums.AddressMode'
 fields.address_mode_u.default = '"clamp-to-edge"'
 
-fields.address_mode_v.type = 'enums.AddressModeEnum'
+fields.address_mode_v.type = 'enums.AddressMode'
 fields.address_mode_v.default = '"clamp-to-edge"'
 
-fields.address_mode_w.type = 'enums.AddressModeEnum'
+fields.address_mode_w.type = 'enums.AddressMode'
 fields.address_mode_w.default = '"clamp-to-edge"'
 
-fields.mag_filter.type = 'enums.FilterModeEnum'
+fields.mag_filter.type = 'enums.FilterMode'
 fields.mag_filter.default = '"nearest"'
 
-fields.min_filter.type = 'enums.FilterModeEnum'
+fields.min_filter.type = 'enums.FilterMode'
 fields.min_filter.default = '"nearest"'
 
-fields.mipmap_filter.type = 'enums.MipmapFilterModeEnum'
+fields.mipmap_filter.type = 'enums.MipmapFilterMode'
 fields.mipmap_filter.default = '"nearest"'
 
 fields.lod_min_clamp.type = 'float'
@@ -789,7 +789,7 @@ fields.lod_min_clamp.default = '0'
 fields.lod_max_clamp.type = 'float'
 fields.lod_max_clamp.default = '32'
 
-fields.compare.type = 'enums.CompareFunctionEnum | None'
+fields.compare.type = 'enums.CompareFunction | None'
 fields.compare.default = 'None'
 
 fields.max_anisotropy.type = 'int'
@@ -799,33 +799,33 @@ fields.max_anisotropy.default = '1'
 fields.label.type = 'str'
 fields.label.default = '""'
 
-fields.entries.type = 'Sequence[structs.BindGroupLayoutEntryStruct]'
+fields.entries.type = 'Sequence[structs.BindGroupLayoutEntry]'
 fields.entries.default = ''
 
 [structs.BindGroupLayoutEntry]
 fields.binding.type = 'int'
 fields.binding.default = ''
 
-fields.visibility.type = 'flags.ShaderStageFlags'
+fields.visibility.type = 'flags.ShaderStage'
 fields.visibility.default = ''
 
-fields.buffer.type = 'structs.BufferBindingLayoutStruct | None'
+fields.buffer.type = 'structs.BufferBindingLayout | None'
 fields.buffer.default = 'None'
 
-fields.sampler.type = 'structs.SamplerBindingLayoutStruct | None'
+fields.sampler.type = 'structs.SamplerBindingLayout | None'
 fields.sampler.default = 'None'
 
-fields.texture.type = 'structs.TextureBindingLayoutStruct | None'
+fields.texture.type = 'structs.TextureBindingLayout | None'
 fields.texture.default = 'None'
 
-fields.storage_texture.type = 'structs.StorageTextureBindingLayoutStruct | None'
+fields.storage_texture.type = 'structs.StorageTextureBindingLayout | None'
 fields.storage_texture.default = 'None'
 
-fields.external_texture.type = 'structs.ExternalTextureBindingLayoutStruct | None'
+fields.external_texture.type = 'structs.ExternalTextureBindingLayout | None'
 fields.external_texture.default = 'None'
 
 [structs.BufferBindingLayout]
-fields.type.type = 'enums.BufferBindingTypeEnum'
+fields.type.type = 'enums.BufferBindingType'
 fields.type.default = '"uniform"'
 
 fields.has_dynamic_offset.type = 'bool'
@@ -835,27 +835,27 @@ fields.min_binding_size.type = 'int'
 fields.min_binding_size.default = '0'
 
 [structs.SamplerBindingLayout]
-fields.type.type = 'enums.SamplerBindingTypeEnum'
+fields.type.type = 'enums.SamplerBindingType'
 fields.type.default = '"filtering"'
 
 [structs.TextureBindingLayout]
-fields.sample_type.type = 'enums.TextureSampleTypeEnum'
+fields.sample_type.type = 'enums.TextureSampleType'
 fields.sample_type.default = '"float"'
 
-fields.view_dimension.type = 'enums.TextureViewDimensionEnum'
+fields.view_dimension.type = 'enums.TextureViewDimension'
 fields.view_dimension.default = '"2d"'
 
 fields.multisampled.type = 'bool'
 fields.multisampled.default = 'False'
 
 [structs.StorageTextureBindingLayout]
-fields.access.type = 'enums.StorageTextureAccessEnum'
+fields.access.type = 'enums.StorageTextureAccess'
 fields.access.default = '"write-only"'
 
-fields.format.type = 'enums.TextureFormatEnum'
+fields.format.type = 'enums.TextureFormat'
 fields.format.default = ''
 
-fields.view_dimension.type = 'enums.TextureViewDimensionEnum'
+fields.view_dimension.type = 'enums.TextureViewDimension'
 fields.view_dimension.default = '"2d"'
 
 [structs.ExternalTextureBindingLayout]
@@ -868,14 +868,14 @@ fields.label.default = '""'
 fields.layout.type = 'GPUBindGroupLayout'
 fields.layout.default = ''
 
-fields.entries.type = 'Sequence[structs.BindGroupEntryStruct]'
+fields.entries.type = 'Sequence[structs.BindGroupEntry]'
 fields.entries.default = ''
 
 [structs.BindGroupEntry]
 fields.binding.type = 'int'
 fields.binding.default = ''
 
-fields.resource.type = 'GPUBuffer | GPUSampler | GPUTexture | GPUTextureView | object | structs.BufferBindingStruct'
+fields.resource.type = 'GPUBuffer | GPUSampler | GPUTexture | GPUTextureView | object | structs.BufferBinding'
 fields.resource.default = ''
 
 [structs.BufferBinding]
@@ -905,18 +905,18 @@ fields.label.default = '""'
 fields.code.type = 'str'
 fields.code.default = ''
 
-fields.compilation_hints.type = 'Sequence[structs.ShaderModuleCompilationHintStruct]'
+fields.compilation_hints.type = 'Sequence[structs.ShaderModuleCompilationHint]'
 fields.compilation_hints.default = '()'
 
 [structs.ShaderModuleCompilationHint]
 fields.entry_point.type = 'str'
 fields.entry_point.default = ''
 
-fields.layout.type = 'GPUPipelineLayout | enums.AutoLayoutModeEnum | None'
+fields.layout.type = 'GPUPipelineLayout | enums.AutoLayoutMode | None'
 fields.layout.default = 'None'
 
 [structs.PipelineErrorInit]
-fields.reason.type = 'enums.PipelineErrorReasonEnum'
+fields.reason.type = 'enums.PipelineErrorReason'
 fields.reason.default = ''
 
 [structs.ProgrammableStage]
@@ -933,45 +933,45 @@ fields.constants.default = 'None'
 fields.label.type = 'str'
 fields.label.default = '""'
 
-fields.layout.type = 'GPUPipelineLayout | enums.AutoLayoutModeEnum'
+fields.layout.type = 'GPUPipelineLayout | enums.AutoLayoutMode'
 fields.layout.default = ''
 
-fields.compute.type = 'structs.ProgrammableStageStruct'
+fields.compute.type = 'structs.ProgrammableStage'
 fields.compute.default = ''
 
 [structs.RenderPipelineDescriptor]
 fields.label.type = 'str'
 fields.label.default = '""'
 
-fields.layout.type = 'GPUPipelineLayout | enums.AutoLayoutModeEnum'
+fields.layout.type = 'GPUPipelineLayout | enums.AutoLayoutMode'
 fields.layout.default = ''
 
-fields.vertex.type = 'structs.VertexStateStruct'
+fields.vertex.type = 'structs.VertexState'
 fields.vertex.default = ''
 
-fields.primitive.type = 'structs.PrimitiveStateStruct | None'
+fields.primitive.type = 'structs.PrimitiveState | None'
 fields.primitive.default = 'None'
 
-fields.depth_stencil.type = 'structs.DepthStencilStateStruct | None'
+fields.depth_stencil.type = 'structs.DepthStencilState | None'
 fields.depth_stencil.default = 'None'
 
-fields.multisample.type = 'structs.MultisampleStateStruct | None'
+fields.multisample.type = 'structs.MultisampleState | None'
 fields.multisample.default = 'None'
 
-fields.fragment.type = 'structs.FragmentStateStruct | None'
+fields.fragment.type = 'structs.FragmentState | None'
 fields.fragment.default = 'None'
 
 [structs.PrimitiveState]
-fields.topology.type = 'enums.PrimitiveTopologyEnum'
+fields.topology.type = 'enums.PrimitiveTopology'
 fields.topology.default = '"triangle-list"'
 
-fields.strip_index_format.type = 'enums.IndexFormatEnum | None'
+fields.strip_index_format.type = 'enums.IndexFormat | None'
 fields.strip_index_format.default = 'None'
 
-fields.front_face.type = 'enums.FrontFaceEnum'
+fields.front_face.type = 'enums.FrontFace'
 fields.front_face.default = '"ccw"'
 
-fields.cull_mode.type = 'enums.CullModeEnum'
+fields.cull_mode.type = 'enums.CullMode'
 fields.cull_mode.default = '"none"'
 
 fields.unclipped_depth.type = 'bool'
@@ -997,50 +997,50 @@ fields.entry_point.default = 'None'
 fields.constants.type = 'dict[str, float] | None'
 fields.constants.default = 'None'
 
-fields.targets.type = 'Sequence[structs.ColorTargetStateStruct]'
+fields.targets.type = 'Sequence[structs.ColorTargetState]'
 fields.targets.default = ''
 
 [structs.ColorTargetState]
-fields.format.type = 'enums.TextureFormatEnum'
+fields.format.type = 'enums.TextureFormat'
 fields.format.default = ''
 
-fields.blend.type = 'structs.BlendStateStruct | None'
+fields.blend.type = 'structs.BlendState | None'
 fields.blend.default = 'None'
 
-fields.write_mask.type = 'flags.ColorWriteFlags'
+fields.write_mask.type = 'flags.ColorWrite'
 fields.write_mask.default = '0xF'
 
 [structs.BlendState]
-fields.color.type = 'structs.BlendComponentStruct'
+fields.color.type = 'structs.BlendComponent'
 fields.color.default = ''
 
-fields.alpha.type = 'structs.BlendComponentStruct'
+fields.alpha.type = 'structs.BlendComponent'
 fields.alpha.default = ''
 
 [structs.BlendComponent]
-fields.operation.type = 'enums.BlendOperationEnum'
+fields.operation.type = 'enums.BlendOperation'
 fields.operation.default = '"add"'
 
-fields.src_factor.type = 'enums.BlendFactorEnum'
+fields.src_factor.type = 'enums.BlendFactor'
 fields.src_factor.default = '"one"'
 
-fields.dst_factor.type = 'enums.BlendFactorEnum'
+fields.dst_factor.type = 'enums.BlendFactor'
 fields.dst_factor.default = '"zero"'
 
 [structs.DepthStencilState]
-fields.format.type = 'enums.TextureFormatEnum'
+fields.format.type = 'enums.TextureFormat'
 fields.format.default = ''
 
 fields.depth_write_enabled.type = 'bool | None'
 fields.depth_write_enabled.default = 'None'
 
-fields.depth_compare.type = 'enums.CompareFunctionEnum | None'
+fields.depth_compare.type = 'enums.CompareFunction | None'
 fields.depth_compare.default = 'None'
 
-fields.stencil_front.type = 'structs.StencilFaceStateStruct | None'
+fields.stencil_front.type = 'structs.StencilFaceState | None'
 fields.stencil_front.default = 'None'
 
-fields.stencil_back.type = 'structs.StencilFaceStateStruct | None'
+fields.stencil_back.type = 'structs.StencilFaceState | None'
 fields.stencil_back.default = 'None'
 
 fields.stencil_read_mask.type = 'int'
@@ -1059,16 +1059,16 @@ fields.depth_bias_clamp.type = 'float'
 fields.depth_bias_clamp.default = '0'
 
 [structs.StencilFaceState]
-fields.compare.type = 'enums.CompareFunctionEnum'
+fields.compare.type = 'enums.CompareFunction'
 fields.compare.default = '"always"'
 
-fields.fail_op.type = 'enums.StencilOperationEnum'
+fields.fail_op.type = 'enums.StencilOperation'
 fields.fail_op.default = '"keep"'
 
-fields.depth_fail_op.type = 'enums.StencilOperationEnum'
+fields.depth_fail_op.type = 'enums.StencilOperation'
 fields.depth_fail_op.default = '"keep"'
 
-fields.pass_op.type = 'enums.StencilOperationEnum'
+fields.pass_op.type = 'enums.StencilOperation'
 fields.pass_op.default = '"keep"'
 
 [structs.VertexState]
@@ -1081,21 +1081,21 @@ fields.entry_point.default = 'None'
 fields.constants.type = 'dict[str, float] | None'
 fields.constants.default = 'None'
 
-fields.buffers.type = 'Sequence[structs.VertexBufferLayoutStruct]'
+fields.buffers.type = 'Sequence[structs.VertexBufferLayout]'
 fields.buffers.default = '()'
 
 [structs.VertexBufferLayout]
 fields.array_stride.type = 'int'
 fields.array_stride.default = ''
 
-fields.step_mode.type = 'enums.VertexStepModeEnum'
+fields.step_mode.type = 'enums.VertexStepMode'
 fields.step_mode.default = '"vertex"'
 
-fields.attributes.type = 'Sequence[structs.VertexAttributeStruct]'
+fields.attributes.type = 'Sequence[structs.VertexAttribute]'
 fields.attributes.default = ''
 
 [structs.VertexAttribute]
-fields.format.type = 'enums.VertexFormatEnum'
+fields.format.type = 'enums.VertexFormat'
 fields.format.default = ''
 
 fields.offset.type = 'int'
@@ -1134,10 +1134,10 @@ fields.texture.default = ''
 fields.mip_level.type = 'int'
 fields.mip_level.default = '0'
 
-fields.origin.type = 'tuple[int, int, int] | structs.Origin3DStruct | None'
+fields.origin.type = 'tuple[int, int, int] | structs.Origin3D | None'
 fields.origin.default = 'None'
 
-fields.aspect.type = 'enums.TextureAspectEnum'
+fields.aspect.type = 'enums.TextureAspect'
 fields.aspect.default = '"all"'
 
 [structs.CopyExternalImageDestInfo]
@@ -1147,10 +1147,10 @@ fields.texture.default = ''
 fields.mip_level.type = 'int'
 fields.mip_level.default = '0'
 
-fields.origin.type = 'tuple[int, int, int] | structs.Origin3DStruct | None'
+fields.origin.type = 'tuple[int, int, int] | structs.Origin3D | None'
 fields.origin.default = 'None'
 
-fields.aspect.type = 'enums.TextureAspectEnum'
+fields.aspect.type = 'enums.TextureAspect'
 fields.aspect.default = '"all"'
 
 fields.color_space.type = 'str'
@@ -1163,7 +1163,7 @@ fields.premultiplied_alpha.default = 'False'
 fields.source.type = 'ArrayLike | CanvasLike | object'
 fields.source.default = ''
 
-fields.origin.type = 'tuple[int, int] | structs.Origin2DStruct | None'
+fields.origin.type = 'tuple[int, int] | structs.Origin2D | None'
 fields.origin.default = 'None'
 
 fields.flip_y.type = 'bool'
@@ -1191,7 +1191,7 @@ fields.end_of_pass_write_index.default = 'None'
 fields.label.type = 'str'
 fields.label.default = '""'
 
-fields.timestamp_writes.type = 'structs.ComputePassTimestampWritesStruct | None'
+fields.timestamp_writes.type = 'structs.ComputePassTimestampWrites | None'
 fields.timestamp_writes.default = 'None'
 
 [structs.RenderPassTimestampWrites]
@@ -1208,16 +1208,16 @@ fields.end_of_pass_write_index.default = 'None'
 fields.label.type = 'str'
 fields.label.default = '""'
 
-fields.color_attachments.type = 'Sequence[structs.RenderPassColorAttachmentStruct]'
+fields.color_attachments.type = 'Sequence[structs.RenderPassColorAttachment]'
 fields.color_attachments.default = ''
 
-fields.depth_stencil_attachment.type = 'structs.RenderPassDepthStencilAttachmentStruct | None'
+fields.depth_stencil_attachment.type = 'structs.RenderPassDepthStencilAttachment | None'
 fields.depth_stencil_attachment.default = 'None'
 
 fields.occlusion_query_set.type = 'GPUQuerySet | None'
 fields.occlusion_query_set.default = 'None'
 
-fields.timestamp_writes.type = 'structs.RenderPassTimestampWritesStruct | None'
+fields.timestamp_writes.type = 'structs.RenderPassTimestampWrites | None'
 fields.timestamp_writes.default = 'None'
 
 fields.max_draw_count.type = 'int'
@@ -1233,13 +1233,13 @@ fields.depth_slice.default = 'None'
 fields.resolve_target.type = 'GPUTexture | GPUTextureView | None'
 fields.resolve_target.default = 'None'
 
-fields.clear_value.type = 'tuple[float, float, float, float] | structs.ColorStruct | None'
+fields.clear_value.type = 'tuple[float, float, float, float] | structs.Color | None'
 fields.clear_value.default = 'None'
 
-fields.load_op.type = 'enums.LoadOpEnum'
+fields.load_op.type = 'enums.LoadOp'
 fields.load_op.default = ''
 
-fields.store_op.type = 'enums.StoreOpEnum'
+fields.store_op.type = 'enums.StoreOp'
 fields.store_op.default = ''
 
 [structs.RenderPassDepthStencilAttachment]
@@ -1249,10 +1249,10 @@ fields.view.default = ''
 fields.depth_clear_value.type = 'float | None'
 fields.depth_clear_value.default = 'None'
 
-fields.depth_load_op.type = 'enums.LoadOpEnum | None'
+fields.depth_load_op.type = 'enums.LoadOp | None'
 fields.depth_load_op.default = 'None'
 
-fields.depth_store_op.type = 'enums.StoreOpEnum | None'
+fields.depth_store_op.type = 'enums.StoreOp | None'
 fields.depth_store_op.default = 'None'
 
 fields.depth_read_only.type = 'bool'
@@ -1261,10 +1261,10 @@ fields.depth_read_only.default = 'False'
 fields.stencil_clear_value.type = 'int'
 fields.stencil_clear_value.default = '0'
 
-fields.stencil_load_op.type = 'enums.LoadOpEnum | None'
+fields.stencil_load_op.type = 'enums.LoadOp | None'
 fields.stencil_load_op.default = 'None'
 
-fields.stencil_store_op.type = 'enums.StoreOpEnum | None'
+fields.stencil_store_op.type = 'enums.StoreOp | None'
 fields.stencil_store_op.default = 'None'
 
 fields.stencil_read_only.type = 'bool'
@@ -1274,10 +1274,10 @@ fields.stencil_read_only.default = 'False'
 fields.label.type = 'str'
 fields.label.default = '""'
 
-fields.color_formats.type = 'Sequence[enums.TextureFormatEnum]'
+fields.color_formats.type = 'Sequence[enums.TextureFormat]'
 fields.color_formats.default = ''
 
-fields.depth_stencil_format.type = 'enums.TextureFormatEnum | None'
+fields.depth_stencil_format.type = 'enums.TextureFormat | None'
 fields.depth_stencil_format.default = 'None'
 
 fields.sample_count.type = 'int'
@@ -1291,10 +1291,10 @@ fields.label.default = '""'
 fields.label.type = 'str'
 fields.label.default = '""'
 
-fields.color_formats.type = 'Sequence[enums.TextureFormatEnum]'
+fields.color_formats.type = 'Sequence[enums.TextureFormat]'
 fields.color_formats.default = ''
 
-fields.depth_stencil_format.type = 'enums.TextureFormatEnum | None'
+fields.depth_stencil_format.type = 'enums.TextureFormat | None'
 fields.depth_stencil_format.default = 'None'
 
 fields.sample_count.type = 'int'
@@ -1314,36 +1314,36 @@ fields.label.default = '""'
 fields.label.type = 'str'
 fields.label.default = '""'
 
-fields.type.type = 'enums.QueryTypeEnum'
+fields.type.type = 'enums.QueryType'
 fields.type.default = ''
 
 fields.count.type = 'int'
 fields.count.default = ''
 
 [structs.CanvasToneMapping]
-fields.mode.type = 'enums.CanvasToneMappingModeEnum'
+fields.mode.type = 'enums.CanvasToneMappingMode'
 fields.mode.default = '"standard"'
 
 [structs.CanvasConfiguration]
 fields.device.type = 'GPUDevice'
 fields.device.default = ''
 
-fields.format.type = 'enums.TextureFormatEnum'
+fields.format.type = 'enums.TextureFormat'
 fields.format.default = ''
 
-fields.usage.type = 'flags.TextureUsageFlags'
+fields.usage.type = 'flags.TextureUsage'
 fields.usage.default = '0x10'
 
-fields.view_formats.type = 'Sequence[enums.TextureFormatEnum]'
+fields.view_formats.type = 'Sequence[enums.TextureFormat]'
 fields.view_formats.default = '()'
 
 fields.color_space.type = 'str'
 fields.color_space.default = '"srgb"'
 
-fields.tone_mapping.type = 'structs.CanvasToneMappingStruct | None'
+fields.tone_mapping.type = 'structs.CanvasToneMapping | None'
 fields.tone_mapping.default = 'None'
 
-fields.alpha_mode.type = 'enums.CanvasAlphaModeEnum'
+fields.alpha_mode.type = 'enums.CanvasAlphaMode'
 fields.alpha_mode.default = '"opaque"'
 
 [structs.UncapturedErrorEventInit]
@@ -1576,11 +1576,11 @@ type = 'set'
 
 [classes.GPU.methods.request_adapter]
 return_type = 'GPUPromise[GPUAdapter]'
-args.options.type = 'structs.RequestAdapterOptionsStruct | None'
+args.options.type = 'structs.RequestAdapterOptions | None'
 args.options.default = 'None'
 
 [classes.GPU.methods.get_preferred_canvas_format]
-return_type = 'enums.TextureFormatEnum'
+return_type = 'enums.TextureFormat'
 args = {}
 
 # ---- GPUAdapter ----------------------------------------------------------------------------------
@@ -1599,7 +1599,7 @@ type = 'GPUAdapterInfo'
 
 [classes.GPUAdapter.methods.request_device]
 return_type = 'GPUPromise[GPUDevice]'
-args.descriptor.type = 'structs.DeviceDescriptorStruct | None'
+args.descriptor.type = 'structs.DeviceDescriptor | None'
 args.descriptor.default = 'None'
 
 # ---- GPUDevice -----------------------------------------------------------------------------------
@@ -1631,82 +1631,82 @@ args = {}
 
 [classes.GPUDevice.methods.create_buffer]
 return_type = 'GPUBuffer'
-args.descriptor.type = 'structs.BufferDescriptorStruct'
+args.descriptor.type = 'structs.BufferDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_texture]
 return_type = 'GPUTexture'
-args.descriptor.type = 'structs.TextureDescriptorStruct'
+args.descriptor.type = 'structs.TextureDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_sampler]
 return_type = 'GPUSampler'
-args.descriptor.type = 'structs.SamplerDescriptorStruct | None'
+args.descriptor.type = 'structs.SamplerDescriptor | None'
 args.descriptor.default = 'None'
 
 [classes.GPUDevice.methods.import_external_texture]
 return_type = 'object'
-args.descriptor.type = 'structs.ExternalTextureDescriptorStruct'
+args.descriptor.type = 'structs.ExternalTextureDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_bind_group_layout]
 return_type = 'GPUBindGroupLayout'
-args.descriptor.type = 'structs.BindGroupLayoutDescriptorStruct'
+args.descriptor.type = 'structs.BindGroupLayoutDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_pipeline_layout]
 return_type = 'GPUPipelineLayout'
-args.descriptor.type = 'structs.PipelineLayoutDescriptorStruct'
+args.descriptor.type = 'structs.PipelineLayoutDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_bind_group]
 return_type = 'GPUBindGroup'
-args.descriptor.type = 'structs.BindGroupDescriptorStruct'
+args.descriptor.type = 'structs.BindGroupDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_shader_module]
 return_type = 'GPUShaderModule'
-args.descriptor.type = 'structs.ShaderModuleDescriptorStruct'
+args.descriptor.type = 'structs.ShaderModuleDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_compute_pipeline]
 return_type = 'GPUComputePipeline'
-args.descriptor.type = 'structs.ComputePipelineDescriptorStruct'
+args.descriptor.type = 'structs.ComputePipelineDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_render_pipeline]
 return_type = 'GPURenderPipeline'
-args.descriptor.type = 'structs.RenderPipelineDescriptorStruct'
+args.descriptor.type = 'structs.RenderPipelineDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_compute_pipeline_async]
 return_type = 'GPUPromise[GPUComputePipeline]'
-args.descriptor.type = 'structs.ComputePipelineDescriptorStruct'
+args.descriptor.type = 'structs.ComputePipelineDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_render_pipeline_async]
 return_type = 'GPUPromise[GPURenderPipeline]'
-args.descriptor.type = 'structs.RenderPipelineDescriptorStruct'
+args.descriptor.type = 'structs.RenderPipelineDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_command_encoder]
 return_type = 'GPUCommandEncoder'
-args.descriptor.type = 'structs.CommandEncoderDescriptorStruct | None'
+args.descriptor.type = 'structs.CommandEncoderDescriptor | None'
 args.descriptor.default = 'None'
 
 [classes.GPUDevice.methods.create_render_bundle_encoder]
 return_type = 'GPURenderBundleEncoder'
-args.descriptor.type = 'structs.RenderBundleEncoderDescriptorStruct'
+args.descriptor.type = 'structs.RenderBundleEncoderDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_query_set]
 return_type = 'GPUQuerySet'
-args.descriptor.type = 'structs.QuerySetDescriptorStruct'
+args.descriptor.type = 'structs.QuerySetDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.push_error_scope]
 return_type = 'None'
-args.filter.type = 'enums.ErrorFilterEnum'
+args.filter.type = 'enums.ErrorFilter'
 args.filter.default = ''
 
 [classes.GPUDevice.methods.pop_error_scope]
@@ -1725,11 +1725,11 @@ type = 'int'
 type = 'int'
 
 [classes.GPUBuffer.properties.map_state]
-type = 'enums.BufferMapStateEnum'
+type = 'enums.BufferMapState'
 
 [classes.GPUBuffer.methods.map_async]
 return_type = 'GPUPromise[None]'
-args.mode.type = 'flags.MapModeFlags'
+args.mode.type = 'flags.MapMode'
 args.mode.default = ''
 
 args.offset.type = 'int'
@@ -1775,20 +1775,20 @@ type = 'int'
 type = 'int'
 
 [classes.GPUTexture.properties.dimension]
-type = 'enums.TextureDimensionEnum'
+type = 'enums.TextureDimension'
 
 [classes.GPUTexture.properties.format]
-type = 'enums.TextureFormatEnum'
+type = 'enums.TextureFormat'
 
 [classes.GPUTexture.properties.usage]
 type = 'int'
 
 [classes.GPUTexture.properties.texture_binding_view_dimension]
-type = 'enums.TextureViewDimensionEnum | None'
+type = 'enums.TextureViewDimension | None'
 
 [classes.GPUTexture.methods.create_view]
 return_type = 'GPUTextureView'
-args.descriptor.type = 'structs.TextureViewDescriptorStruct | None'
+args.descriptor.type = 'structs.TextureViewDescriptor | None'
 args.descriptor.default = 'None'
 
 [classes.GPUTexture.methods.destroy]
@@ -1857,7 +1857,7 @@ methods = {}
 type = 'str'
 
 [classes.GPUCompilationMessage.properties.type]
-type = 'enums.CompilationMessageTypeEnum'
+type = 'enums.CompilationMessageType'
 
 [classes.GPUCompilationMessage.properties.line_num]
 type = 'int'
@@ -1886,14 +1886,14 @@ type = 'Sequence[GPUCompilationMessage]'
 bases = ['Exception']
 
 [classes.GPUPipelineError.properties.reason]
-type = 'enums.PipelineErrorReasonEnum'
+type = 'enums.PipelineErrorReason'
 
 [classes.GPUPipelineError.methods.__init__]
 return_type = 'None'
 args.message.type = 'str'
 args.message.default = '""'
 
-args.options.type = 'structs.PipelineErrorInitStruct'
+args.options.type = 'structs.PipelineErrorInit'
 args.options.default = ''
 
 # ---- GPUPipelineBase -----------------------------------------------------------------------------
@@ -1943,12 +1943,12 @@ properties = {}
 
 [classes.GPUCommandEncoder.methods.begin_render_pass]
 return_type = 'GPURenderPassEncoder'
-args.descriptor.type = 'structs.RenderPassDescriptorStruct'
+args.descriptor.type = 'structs.RenderPassDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUCommandEncoder.methods.begin_compute_pass]
 return_type = 'GPUComputePassEncoder'
-args.descriptor.type = 'structs.ComputePassDescriptorStruct | None'
+args.descriptor.type = 'structs.ComputePassDescriptor | None'
 args.descriptor.default = 'None'
 
 [classes.GPUCommandEncoder.methods.copy_buffer_to_buffer]
@@ -1970,35 +1970,35 @@ args.size.default = 'None'
 
 [classes.GPUCommandEncoder.methods.copy_buffer_to_texture]
 return_type = 'None'
-args.source.type = 'structs.TexelCopyBufferInfoStruct'
+args.source.type = 'structs.TexelCopyBufferInfo'
 args.source.default = ''
 
-args.destination.type = 'structs.TexelCopyTextureInfoStruct'
+args.destination.type = 'structs.TexelCopyTextureInfo'
 args.destination.default = ''
 
-args.copy_size.type = 'tuple[int, int, int] | structs.Extent3DStruct'
+args.copy_size.type = 'tuple[int, int, int] | structs.Extent3D'
 args.copy_size.default = ''
 
 [classes.GPUCommandEncoder.methods.copy_texture_to_buffer]
 return_type = 'None'
-args.source.type = 'structs.TexelCopyTextureInfoStruct'
+args.source.type = 'structs.TexelCopyTextureInfo'
 args.source.default = ''
 
-args.destination.type = 'structs.TexelCopyBufferInfoStruct'
+args.destination.type = 'structs.TexelCopyBufferInfo'
 args.destination.default = ''
 
-args.copy_size.type = 'tuple[int, int, int] | structs.Extent3DStruct'
+args.copy_size.type = 'tuple[int, int, int] | structs.Extent3D'
 args.copy_size.default = ''
 
 [classes.GPUCommandEncoder.methods.copy_texture_to_texture]
 return_type = 'None'
-args.source.type = 'structs.TexelCopyTextureInfoStruct'
+args.source.type = 'structs.TexelCopyTextureInfo'
 args.source.default = ''
 
-args.destination.type = 'structs.TexelCopyTextureInfoStruct'
+args.destination.type = 'structs.TexelCopyTextureInfo'
 args.destination.default = ''
 
-args.copy_size.type = 'tuple[int, int, int] | structs.Extent3DStruct'
+args.copy_size.type = 'tuple[int, int, int] | structs.Extent3D'
 args.copy_size.default = ''
 
 [classes.GPUCommandEncoder.methods.clear_buffer]
@@ -2031,7 +2031,7 @@ args.destination_offset.default = ''
 
 [classes.GPUCommandEncoder.methods.finish]
 return_type = 'GPUCommandBuffer'
-args.descriptor.type = 'structs.CommandBufferDescriptorStruct | None'
+args.descriptor.type = 'structs.CommandBufferDescriptor | None'
 args.descriptor.default = 'None'
 
 # ---- GPUBindingCommandsMixin ---------------------------------------------------------------------
@@ -2167,7 +2167,7 @@ args.height.default = ''
 
 [classes.GPURenderPassEncoder.methods.set_blend_constant]
 return_type = 'None'
-args.color.type = 'tuple[float, float, float, float] | structs.ColorStruct'
+args.color.type = 'tuple[float, float, float, float] | structs.Color'
 args.color.default = ''
 
 [classes.GPURenderPassEncoder.methods.set_stencil_reference]
@@ -2209,7 +2209,7 @@ return_type = 'None'
 args.buffer.type = 'GPUBuffer'
 args.buffer.default = ''
 
-args.index_format.type = 'enums.IndexFormatEnum'
+args.index_format.type = 'enums.IndexFormat'
 args.index_format.default = ''
 
 args.offset.type = 'int'
@@ -2294,7 +2294,7 @@ properties = {}
 
 [classes.GPURenderBundleEncoder.methods.finish]
 return_type = 'GPURenderBundle'
-args.descriptor.type = 'structs.RenderBundleDescriptorStruct | None'
+args.descriptor.type = 'structs.RenderBundleDescriptor | None'
 args.descriptor.default = 'None'
 
 # ---- GPUQueue ------------------------------------------------------------------------------------
@@ -2331,27 +2331,27 @@ args.size.default = 'None'
 
 [classes.GPUQueue.methods.write_texture]
 return_type = 'None'
-args.destination.type = 'structs.TexelCopyTextureInfoStruct'
+args.destination.type = 'structs.TexelCopyTextureInfo'
 args.destination.default = ''
 
 args.data.type = 'ArrayLike'
 args.data.default = ''
 
-args.data_layout.type = 'structs.TexelCopyBufferLayoutStruct'
+args.data_layout.type = 'structs.TexelCopyBufferLayout'
 args.data_layout.default = ''
 
-args.size.type = 'tuple[int, int, int] | structs.Extent3DStruct'
+args.size.type = 'tuple[int, int, int] | structs.Extent3D'
 args.size.default = ''
 
 [classes.GPUQueue.methods.copy_external_image_to_texture]
 return_type = 'None'
-args.source.type = 'structs.CopyExternalImageSourceInfoStruct'
+args.source.type = 'structs.CopyExternalImageSourceInfo'
 args.source.default = ''
 
-args.destination.type = 'structs.CopyExternalImageDestInfoStruct'
+args.destination.type = 'structs.CopyExternalImageDestInfo'
 args.destination.default = ''
 
-args.copy_size.type = 'tuple[int, int, int] | structs.Extent3DStruct'
+args.copy_size.type = 'tuple[int, int, int] | structs.Extent3D'
 args.copy_size.default = ''
 
 # ---- GPUQuerySet ---------------------------------------------------------------------------------
@@ -2360,7 +2360,7 @@ args.copy_size.default = ''
 bases = ['GPUObjectBase']
 
 [classes.GPUQuerySet.properties.type]
-type = 'enums.QueryTypeEnum'
+type = 'enums.QueryType'
 
 [classes.GPUQuerySet.properties.count]
 type = 'int'
@@ -2379,7 +2379,7 @@ type = 'CanvasLike'
 
 [classes.GPUCanvasContext.methods.configure]
 return_type = 'None'
-args.configuration.type = 'structs.CanvasConfigurationStruct'
+args.configuration.type = 'structs.CanvasConfiguration'
 args.configuration.default = ''
 
 [classes.GPUCanvasContext.methods.unconfigure]
@@ -2387,7 +2387,7 @@ return_type = 'None'
 args = {}
 
 [classes.GPUCanvasContext.methods.get_configuration]
-return_type = 'structs.CanvasConfigurationStruct'
+return_type = 'structs.CanvasConfiguration'
 args = {}
 
 [classes.GPUCanvasContext.methods.get_current_texture]
@@ -2401,7 +2401,7 @@ bases = []
 methods = {}
 
 [classes.GPUDeviceLostInfo.properties.reason]
-type = 'enums.DeviceLostReasonEnum'
+type = 'enums.DeviceLostReason'
 
 [classes.GPUDeviceLostInfo.properties.message]
 type = 'str'
@@ -2461,5 +2461,5 @@ return_type = 'None'
 args.type.type = 'str'
 args.type.default = ''
 
-args.gpu_uncaptured_error_event_init_dict.type = 'structs.UncapturedErrorEventInitStruct'
+args.gpu_uncaptured_error_event_init_dict.type = 'structs.UncapturedErrorEventInit'
 args.gpu_uncaptured_error_event_init_dict.default = ''

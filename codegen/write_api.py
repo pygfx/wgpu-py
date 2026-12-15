@@ -3,6 +3,7 @@ import re
 from codegen_utils import (
     print,
     dict_deep_merge,
+    to_runtime_type,
     format_code,
     # indent_code,
     read_file,
@@ -143,7 +144,7 @@ def write_structs(structs_dict):
         # pylines.append(f'    """{indent(struct_dict["doc"])}"""')
         for field_name, field_dict in struct_dict["fields"].items():
             # Get type to include in code, and massage a bit for this module
-            raw_type = field_dict["type"]
+            raw_type = to_runtime_type(field_dict["type"])
             code_type = raw_type.replace("GPU", "classes.GPU").replace("structs.", "")
             # Get type to include in docs
             docs_type = ""

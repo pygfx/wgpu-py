@@ -235,16 +235,15 @@ class TypeResolver:
             if (
                 len(names) == 2
                 and names[0] in ("Sequence[int]", "Sequence[float]")
-                and names[1].endswith("Struct")
                 and names[1].startswith(
                     ("structs.Origin", "structs.Extent", "structs.Color")
                 )
             ):
-                if names[1].endswith("ColorStruct"):
+                if names[1].endswith("Color"):
                     names[0] = "tuple[float, float, float, float]"
-                elif names[1].endswith("2DStruct"):
+                elif names[1].endswith("2D"):
                     names[0] = "tuple[int, int]"
-                elif names[1].endswith("3DStruct"):
+                elif names[1].endswith("3D"):
                     names[0] = "tuple[int, int, int]"
             return " | ".join(names)
         elif (
@@ -277,13 +276,13 @@ class TypeResolver:
             assert name.startswith("GPU"), f"Unknown type: {name}"
             name = name[3:]
             name = name[:-4] if name.endswith("Dict") else name
-            # TODO: Let's remove these suffixes from our types annotations?
+            # The suffix is omitted; the prefix tells the kind of type
             if name in self.apidict["flags"]:
-                return f"flags.{name}Flags"
+                return f"flags.{name}"
             elif name in self.apidict["enums"]:
-                return f"enums.{name}Enum"
+                return f"enums.{name}"
             elif name in self.apidict["structs"]:
-                return f"structs.{name}Struct"
+                return f"structs.{name}"
             else:
                 # When this happens, update the code above or the typemap
                 raise RuntimeError("Encountered unknown IDL type: ", name)

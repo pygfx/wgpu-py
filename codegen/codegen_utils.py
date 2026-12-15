@@ -117,6 +117,41 @@ def dict_deep_merge(a: dict, b: dict, allow_add: bool = True) -> dict:
     return result
 
 
+_type_suffixes = {"enums": "Enum", "flags": "Flags", "structs": "Struct"}
+
+
+def to_runtime_type(type_str: str) -> str:
+    """Triage a type string from the definitions to the runtime form used in
+    generated code. The definitions use the prefix plus the suffix-free
+    name (e.g. "enums.PowerPreference"); the generated code uses the runtime
+    names (e.g. "enums.PowerPreferenceEnum"). References that already have
+    the suffix are left alone.
+    """
+    # Split the string into words and separators, so that each api type
+    # reference (e.g. "enums.PowerPreference") can be processed in isolation
+    parts = []
+    word = ""
+    for c in type_str:
+        if c.isalnum() or c in "._":
+            word += c
+            continue
+        if word:
+            parts.append(word)
+            word = ""
+        parts.append(c)
+    if word:
+        parts.append(word)
+
+    # Add the runtime suffix to each api type reference
+    for i, word in enumerate(parts):
+        prefix, dot, name = word.partition(".")
+        if dot and prefix in _type_suffixes:
+            if name and not name.endswith(("Enum", "Flags", "Struct")):
+                parts[i] = word + _type_suffixes[prefix]
+
+    return "".join(parts)
+
+
 def indent_code(text: str, indent=4) -> str:
     text = text.strip()
     lines = []
