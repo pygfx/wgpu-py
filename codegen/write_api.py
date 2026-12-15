@@ -25,7 +25,7 @@ def write_api():
 
     write_flags(api["flags"])
     write_enums(api["enums"])
-    write_types(api["enums"], api["flags"])
+    write_types(api["enums"], api["flags"], api["structs"])
     write_structs(api["structs"])
 
 
@@ -116,8 +116,9 @@ def write_enums(enums_dict):
     write_file(code, "wgpu", "enums.py")
 
 
-def write_types(enums_dict, flags_dict):
-    print(f"Writing {len(enums_dict)} + {len(flags_dict)} types")
+def write_types(enums_dict, flags_dict, structs_dict):
+    n = len(enums_dict) + len(flags_dict) + len(structs_dict)
+    print(f"Writing {n} types")
 
     # Get preamble
     pylines = []
@@ -130,7 +131,13 @@ def write_types(enums_dict, flags_dict):
     # List'm
     pylines.append("__all__ = [")
     for name in sorted(
-        ["ArrayLike", "CanvasLike", *enums_dict.keys(), *flags_dict.keys()]
+        [
+            "ArrayLike",
+            "CanvasLike",
+            *enums_dict.keys(),
+            *flags_dict.keys(),
+            *structs_dict.keys(),
+        ]
     ):
         pylines.append(f'    "{name}",')
     pylines.append("]\n\n")
@@ -164,6 +171,38 @@ def write_types(enums_dict, flags_dict):
         quoted_values = [f'"{f["value"]}"' for f in enum_dict["fields"].values()]
         pylines.append(f"{name} = Literal[{', '.join(quoted_values)}]\n\n")
 
+    # The struct type definitions
+    pylines.append(
+        f"# ---------- There are {len(structs_dict)} struct types --------------------\n"
+    )
+    for name, struct_dict in structs_dict.items():
+        pylines.append(f"class {name}(TypedDict, total=False):\n")
+        doc = struct_dict.get("doc", "").strip()
+        if doc:
+            doclines = [f'    """{doc.splitlines()[0]}']
+            doclines += [
+                f"    {line}" if line.strip() else "" for line in doc.splitlines()[1:]
+            ]
+            doclines += ['    """']
+            for i in range(len(doclines) - 1, 0, -1):  # avoid double blank lines
+                if doclines[i].strip() == doclines[i - 1].strip() == "":
+                    doclines.pop(i)
+            pylines += doclines
+        if not struct_dict.get("fields"):
+            pylines.append("    pass")
+        for field_name, field_dict in struct_dict.get("fields", {}).items():
+            # Enums, flags, and structs are defined in this same module,
+            # so we can refer to them by their bare name
+            code_type = (
+                to_runtime_type(field_dict["type"])
+                .replace("GPU", "classes.GPU")
+                .replace("types.", "")
+            )
+            if field_dict["default"] == "None" and "None" not in code_type:
+                code_type += " | None"
+            pylines.append(f"    {field_name}: {code_type}")
+        pylines.append("\n")
+
     # Write
     code = format_code("\n".join(pylines))
     write_file(code, "wgpu", "types.py")
@@ -190,26 +229,14 @@ def write_structs(structs_dict):
 
     # The struct definitions
     for name, struct_dict in structs_dict.items():
-        pylines.append(f"@dataclass(kw_only=True, repr=False)\nclass {name}(Struct):")
-        # pylines.append(f'    """{indent(struct_dict["doc"])}"""')
-        for field_name, field_dict in struct_dict["fields"].items():
-            # Get type to include in code, and massage a bit for this module
-            raw_type = field_dict["type"]
-            code_type = (
-                to_runtime_type(raw_type)
-                .replace("GPU", "classes.GPU")
-                .replace("structs.", "")
+        fields = struct_dict.get("fields", {})
+
+        # The function signature
+        arglines = ["*"]
+        for field_name, field_dict in fields.items():
+            code_type = to_runtime_type(field_dict["type"]).replace(
+                "GPU", "classes.GPU"
             )
-            # Get type to include in docs
-            docs_type = ""
-            if (
-                "flags." in raw_type
-                or "enums." in raw_type
-                or "structs." in raw_type
-                or "classes." in raw_type
-            ):
-                docs_type = resolve_crossrefs(f" {raw_type} ")
-            # Get default and massage it a bit
             default = field_dict["default"]
             if default == "[]":
                 default = "()"
@@ -217,20 +244,37 @@ def write_structs(structs_dict):
                 default = "None"  # no mutable defaults
             if default == "None" and "None" not in code_type:
                 code_type += " | None"
-            # Build docs
-            doc = ""
-            if docs_type:
-                doc += f"{docs_type.strip()} "
             if default:
-                pylines.append(
-                    f"    #: {doc}\n    {field_name}: {code_type} = {default}"
-                )
-            else:
-                pylines.append(f"    #: {doc}\n    {field_name}: {code_type}")
-        if len(struct_dict) == 0:
-            pylines.append("    pass")
-        pylines.append("\n")
-        pylines.append(f"{name}Struct = {name} | dict")
+                arglines.append(f"{field_name}: {code_type} = {default}")
+            else:  # no default means the field is required
+                arglines.append(f"{field_name}: {code_type}")
+        sig = ",\n    ".join(arglines)
+        pylines.append(f"def {name}(\n    {sig},\n) -> types.{name}:")
+
+        # The docstring
+        doc = struct_dict.get("doc", "").strip()
+        doclines = [f'    """Factory function to produce a {name} dict.']
+        if doc:
+            doclines += [
+                "",
+                *[f"    {line}" if line.strip() else "" for line in doc.splitlines()],
+            ]
+        doclines += ["", "    Arguments:"]
+        for field_name, field_dict in fields.items():
+            field_doc = field_dict.get("doc", "").strip() or "-"
+            doclines.append(f"        {field_name}: {field_doc}")
+        doclines += ['    """']
+        for i in range(len(doclines) - 1, 0, -1):  # avoid double blank lines
+            if doclines[i].strip() == doclines[i - 1].strip() == "":
+                doclines.pop(i)
+        pylines += doclines
+
+        # The function body
+        pylines.append(f'    d = cast(types.{name}, StructDict("{name}"))')
+        for field_name in fields.keys():
+            pylines.append(f"    if {field_name} is not None:")
+            pylines.append(f'        d["{field_name}"] = {field_name}')
+        pylines.append("    return d\n\n")
 
     # Write
     code = format_code("\n".join(pylines))

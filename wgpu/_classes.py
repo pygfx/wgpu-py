@@ -19,7 +19,7 @@ from ._async import GPUPromise as BaseGPUPromise, AwaitedType
 from ._coreutils import str_flag_to_int, NotSupportedError
 from .types import ArrayLike, CanvasLike
 from ._diagnostics import diagnostics, texture_format_to_bpp
-from . import flags, enums, structs, types
+from . import flags, enums, types
 
 
 __all__ = [
@@ -293,7 +293,7 @@ class GPUCanvasContext:
         formats = capabilities["formats"]
         return formats[0] if formats else "bgra8-unorm"
 
-    def get_configuration(self) -> structs.CanvasConfigurationStruct:
+    def get_configuration(self) -> types.CanvasConfiguration:
         """Get the current configuration (or None if the context is not yet configured)."""
         return self._config
 
@@ -305,7 +305,7 @@ class GPUCanvasContext:
         usage: types.TextureUsage = 0x10,
         view_formats: Sequence[types.TextureFormat] = (),
         color_space: str = "srgb",
-        tone_mapping: structs.CanvasToneMappingStruct | None = None,
+        tone_mapping: types.CanvasToneMapping | None = None,
         alpha_mode: types.CanvasAlphaMode = "opaque",
     ) -> None:
         """Configures the presentation context for the associated canvas.
@@ -545,7 +545,7 @@ class GPUAdapter:
         label: str = "",
         required_features: Sequence[types.FeatureName] = (),
         required_limits: dict[str, int | None] | None = None,
-        default_queue: structs.QueueDescriptorStruct | None = None,
+        default_queue: types.QueueDescriptor | None = None,
     ) -> GPUDevice:
         """Sync version of `request_device_async()`.
 
@@ -565,7 +565,7 @@ class GPUAdapter:
         label: str = "",
         required_features: Sequence[types.FeatureName] = (),
         required_limits: dict[str, int | None] | None = None,
-        default_queue: structs.QueueDescriptorStruct | None = None,
+        default_queue: types.QueueDescriptor | None = None,
     ) -> GPUPromise[GPUDevice]:
         """Request a `GPUDevice` from the adapter.
 
@@ -764,7 +764,7 @@ class GPUDevice(GPUObjectBase):
         self,
         *,
         label: str = "",
-        size: tuple[int, int, int] | structs.Extent3DStruct,
+        size: tuple[int, int, int] | types.Extent3D,
         mip_level_count: int = 1,
         sample_count: int = 1,
         dimension: types.TextureDimension = "2d",
@@ -833,7 +833,7 @@ class GPUDevice(GPUObjectBase):
         raise NotImplementedError()
 
     def create_bind_group_layout(
-        self, *, label: str = "", entries: Sequence[structs.BindGroupLayoutEntryStruct]
+        self, *, label: str = "", entries: Sequence[types.BindGroupLayoutEntry]
     ) -> GPUBindGroupLayout:
         """Create a `GPUBindGroupLayout` object.
 
@@ -874,7 +874,7 @@ class GPUDevice(GPUObjectBase):
         *,
         label: str = "",
         layout: GPUBindGroupLayout,
-        entries: Sequence[structs.BindGroupEntryStruct],
+        entries: Sequence[types.BindGroupEntry],
     ) -> GPUBindGroup:
         """Create a `GPUBindGroup` object, which can be used in `pass.set_bind_group()` to attach a group of resources.
 
@@ -932,7 +932,7 @@ class GPUDevice(GPUObjectBase):
         *,
         label: str = "",
         code: str,
-        compilation_hints: Sequence[structs.ShaderModuleCompilationHintStruct] = (),
+        compilation_hints: Sequence[types.ShaderModuleCompilationHint] = (),
     ) -> GPUShaderModule:
         """Create a `GPUShaderModule` object from shader source.
 
@@ -954,7 +954,7 @@ class GPUDevice(GPUObjectBase):
         *,
         label: str = "",
         layout: GPUPipelineLayout | types.AutoLayoutMode,
-        compute: structs.ProgrammableStageStruct,
+        compute: types.ProgrammableStage,
     ) -> GPUComputePipeline:
         """Create a `GPUComputePipeline` object.
 
@@ -970,7 +970,7 @@ class GPUDevice(GPUObjectBase):
         *,
         label: str = "",
         layout: GPUPipelineLayout | types.AutoLayoutMode,
-        compute: structs.ProgrammableStageStruct,
+        compute: types.ProgrammableStage,
     ) -> GPUPromise[GPUComputePipeline]:
         """Async version of `create_compute_pipeline()`.
 
@@ -982,11 +982,11 @@ class GPUDevice(GPUObjectBase):
         *,
         label: str = "",
         layout: GPUPipelineLayout | types.AutoLayoutMode,
-        vertex: structs.VertexStateStruct,
-        primitive: structs.PrimitiveStateStruct | None = None,
-        depth_stencil: structs.DepthStencilStateStruct | None = None,
-        multisample: structs.MultisampleStateStruct | None = None,
-        fragment: structs.FragmentStateStruct | None = None,
+        vertex: types.VertexState,
+        primitive: types.PrimitiveState | None = None,
+        depth_stencil: types.DepthStencilState | None = None,
+        multisample: types.MultisampleState | None = None,
+        fragment: types.FragmentState | None = None,
     ) -> GPURenderPipeline:
         """Create a `GPURenderPipeline` object.
 
@@ -1125,11 +1125,11 @@ class GPUDevice(GPUObjectBase):
         *,
         label: str = "",
         layout: GPUPipelineLayout | types.AutoLayoutMode,
-        vertex: structs.VertexStateStruct,
-        primitive: structs.PrimitiveStateStruct | None = None,
-        depth_stencil: structs.DepthStencilStateStruct | None = None,
-        multisample: structs.MultisampleStateStruct | None = None,
-        fragment: structs.FragmentStateStruct | None = None,
+        vertex: types.VertexState,
+        primitive: types.PrimitiveState | None = None,
+        depth_stencil: types.DepthStencilState | None = None,
+        multisample: types.MultisampleState | None = None,
+        fragment: types.FragmentState | None = None,
     ) -> GPUPromise[GPURenderPipeline]:
         """Async version of `create_render_pipeline()`.
 
@@ -1786,7 +1786,7 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
         self,
         *,
         label: str = "",
-        timestamp_writes: structs.ComputePassTimestampWritesStruct | None = None,
+        timestamp_writes: types.ComputePassTimestampWrites | None = None,
     ) -> GPUComputePassEncoder:
         """Record the beginning of a compute pass. Returns a `GPUComputePassEncoder` object.
 
@@ -1800,11 +1800,10 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
         self,
         *,
         label: str = "",
-        color_attachments: Sequence[structs.RenderPassColorAttachmentStruct],
-        depth_stencil_attachment: structs.RenderPassDepthStencilAttachmentStruct
-        | None = None,
+        color_attachments: Sequence[types.RenderPassColorAttachment],
+        depth_stencil_attachment: types.RenderPassDepthStencilAttachment | None = None,
         occlusion_query_set: GPUQuerySet | None = None,
-        timestamp_writes: structs.RenderPassTimestampWritesStruct | None = None,
+        timestamp_writes: types.RenderPassTimestampWrites | None = None,
         max_draw_count: int = 50000000,
     ) -> GPURenderPassEncoder:
         """Record the beginning of a render pass. Returns a `GPURenderPassEncoder` object.
@@ -1855,9 +1854,9 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
 
     def copy_buffer_to_texture(
         self,
-        source: structs.TexelCopyBufferInfoStruct,
-        destination: structs.TexelCopyTextureInfoStruct,
-        copy_size: tuple[int, int, int] | structs.Extent3DStruct,
+        source: types.TexelCopyBufferInfo,
+        destination: types.TexelCopyTextureInfo,
+        copy_size: tuple[int, int, int] | types.Extent3D,
     ) -> None:
         """Copy the contents of a buffer to a texture (view).
 
@@ -1872,9 +1871,9 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
 
     def copy_texture_to_buffer(
         self,
-        source: structs.TexelCopyTextureInfoStruct,
-        destination: structs.TexelCopyBufferInfoStruct,
-        copy_size: tuple[int, int, int] | structs.Extent3DStruct,
+        source: types.TexelCopyTextureInfo,
+        destination: types.TexelCopyBufferInfo,
+        copy_size: tuple[int, int, int] | types.Extent3D,
     ) -> None:
         """Copy the contents of a texture (view) to a buffer.
 
@@ -1889,9 +1888,9 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
 
     def copy_texture_to_texture(
         self,
-        source: structs.TexelCopyTextureInfoStruct,
-        destination: structs.TexelCopyTextureInfoStruct,
-        copy_size: tuple[int, int, int] | structs.Extent3DStruct,
+        source: types.TexelCopyTextureInfo,
+        destination: types.TexelCopyTextureInfo,
+        copy_size: tuple[int, int, int] | types.Extent3D,
     ) -> None:
         """Copy the contents of a texture (view) to another texture (view).
 
@@ -2028,7 +2027,7 @@ class GPURenderPassEncoder(
         raise NotImplementedError()
 
     def set_blend_constant(
-        self, color: tuple[float, float, float, float] | structs.ColorStruct
+        self, color: tuple[float, float, float, float] | types.Color
     ) -> None:
         """Set the blend color for the render pass.
 
@@ -2164,10 +2163,10 @@ class GPUQueue(GPUObjectBase):
 
     def write_texture(
         self,
-        destination: structs.TexelCopyTextureInfoStruct,
+        destination: types.TexelCopyTextureInfo,
         data: ArrayLike,
-        data_layout: structs.TexelCopyBufferLayoutStruct,
-        size: tuple[int, int, int] | structs.Extent3DStruct,
+        data_layout: types.TexelCopyBufferLayout,
+        size: tuple[int, int, int] | types.Extent3D,
     ) -> None:
         """Takes the data contents and schedules a write operation of
         these contents to the destination texture in the queue. A
@@ -2191,8 +2190,8 @@ class GPUQueue(GPUObjectBase):
 
     def read_texture(
         self,
-        source: structs.TexelCopyTextureInfoStruct,
-        data_layout: structs.TexelCopyBufferLayoutStruct,
+        source: types.TexelCopyTextureInfoStruct,
+        data_layout: types.TexelCopyBufferLayoutStruct,
         size: tuple[int, int, int],
     ) -> GPUTexture:
         """Reads the contents of the texture and return them as a memoryview.
@@ -2284,7 +2283,7 @@ class GPUValidationError(GPUError):
 class GPUPipelineError(Exception):
     """An error raised when a pipeline could not be created."""
 
-    def __init__(self, *, message: str = "", options: structs.PipelineErrorInitStruct):
+    def __init__(self, *, message: str = "", options: types.PipelineErrorInit):
         super().__init__(message or "")
         self._options = options
 

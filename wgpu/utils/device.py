@@ -47,7 +47,7 @@ class DefaultDeviceHelper:
         preferred_features: set[str] | None = None,
         required_features: set[types.FeatureName] | None = None,
         required_limits: dict[str, int | None] | None = None,
-        # default_queue: structs.QueueDescriptorStruct | None = None,
+        # default_queue: types.QueueDescriptor | None = None,
     ) -> None:
         """Configure the default ``GPUDevice`` before it is created.
 

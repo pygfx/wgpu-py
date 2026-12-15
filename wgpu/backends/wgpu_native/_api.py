@@ -308,16 +308,14 @@ def feature_flag_to_feature_names(flag):
 
 def check_struct(struct_name, d):
     """Check that all keys in the given dict exist in the corresponding struct."""
-    struct_class = getattr(structs, struct_name)
-    if isinstance(d, struct_class):
-        pass  # nice job using a dataclass!
-    elif isinstance(d, dict):
-        valid_keys = set(struct_class.__annotations__.keys())
+    struct_func = getattr(structs, struct_name)
+    if isinstance(d, dict):
+        valid_keys = set(struct_func.__annotations__.keys()) - {"return"}
         invalid_keys = set(d.keys()).difference(valid_keys)
         if invalid_keys:
             raise ValueError(f"Invalid keys in {struct_name}: {invalid_keys}")
     else:
-        raise TypeError(f"Expecting {struct_name} or dict, but got {d!r}")
+        raise TypeError(f"Expecting a dict for {struct_name}, but got {d!r}")
 
 
 def _get_limits(id: int, device: bool = False, adapter: bool = False):
@@ -1102,7 +1100,7 @@ class GPUAdapter(classes.GPUAdapter):
         label: str = "",
         required_features: Sequence[types.FeatureName] = (),
         required_limits: dict[str, int | None] | None = None,
-        default_queue: structs.QueueDescriptorStruct | None = None,
+        default_queue: types.QueueDescriptor | None = None,
     ) -> GPUPromise[GPUDevice]:
         required_limits = {} if required_limits is None else required_limits
         if default_queue:
@@ -1118,7 +1116,7 @@ class GPUAdapter(classes.GPUAdapter):
         label: str,
         required_features: Sequence[types.FeatureName],
         required_limits: dict[str, int],
-        default_queue: structs.QueueDescriptorStruct,
+        default_queue: types.QueueDescriptor,
         trace_path: str,
     ) -> GPUPromise[GPUDevice]:
         # Note that this method is used in extras.py
@@ -1478,7 +1476,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         self,
         *,
         label: str = "",
-        size: tuple[int, int, int] | structs.Extent3DStruct,
+        size: tuple[int, int, int] | types.Extent3D,
         mip_level_count: int = 1,
         sample_count: int = 1,
         dimension: types.TextureDimension = "2d",
@@ -1588,7 +1586,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         return GPUSampler(label, id, self)
 
     def create_bind_group_layout(
-        self, *, label: str = "", entries: Sequence[structs.BindGroupLayoutEntryStruct]
+        self, *, label: str = "", entries: Sequence[types.BindGroupLayoutEntry]
     ) -> GPUBindGroupLayout:
         c_entries_list = []
         for entry in entries:
@@ -1706,7 +1704,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         *,
         label: str = "",
         layout: GPUBindGroupLayout,
-        entries: Sequence[structs.BindGroupEntryStruct],
+        entries: Sequence[types.BindGroupEntry],
     ) -> GPUBindGroup:
         c_entries_list = []
         _keep_alive = []
@@ -1814,7 +1812,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         *,
         label: str = "",
         code: str,
-        compilation_hints: Sequence[structs.ShaderModuleCompilationHintStruct] = (),
+        compilation_hints: Sequence[types.ShaderModuleCompilationHint] = (),
     ) -> GPUShaderModule:
         if False:
             # Trick the check_struct check in the codegen.
@@ -1913,7 +1911,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         *,
         label: str = "",
         layout: GPUPipelineLayout | types.AutoLayoutMode,
-        compute: structs.ProgrammableStageStruct,
+        compute: types.ProgrammableStage,
     ) -> GPUComputePipeline:
         descriptor = self._create_compute_pipeline_descriptor(label, layout, compute)
         # H: WGPUComputePipeline f(WGPUDevice device, WGPUComputePipelineDescriptor const * descriptor)
@@ -1925,7 +1923,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         *,
         label: str = "",
         layout: GPUPipelineLayout | types.AutoLayoutMode,
-        compute: structs.ProgrammableStageStruct,
+        compute: types.ProgrammableStage,
     ) -> GPUPromise[GPUComputePipeline]:
         descriptor = self._create_compute_pipeline_descriptor(label, layout, compute)
 
@@ -2018,11 +2016,11 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         *,
         label: str = "",
         layout: GPUPipelineLayout | types.AutoLayoutMode,
-        vertex: structs.VertexStateStruct,
-        primitive: structs.PrimitiveStateStruct | None = None,
-        depth_stencil: structs.DepthStencilStateStruct | None = None,
-        multisample: structs.MultisampleStateStruct | None = None,
-        fragment: structs.FragmentStateStruct | None = None,
+        vertex: types.VertexState,
+        primitive: types.PrimitiveState | None = None,
+        depth_stencil: types.DepthStencilState | None = None,
+        multisample: types.MultisampleState | None = None,
+        fragment: types.FragmentState | None = None,
     ) -> GPURenderPipeline:
         primitive = {} if primitive is None else primitive
         multisample = {} if multisample is None else multisample
@@ -2038,11 +2036,11 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         *,
         label: str = "",
         layout: GPUPipelineLayout | types.AutoLayoutMode,
-        vertex: structs.VertexStateStruct,
-        primitive: structs.PrimitiveStateStruct | None = None,
-        depth_stencil: structs.DepthStencilStateStruct | None = None,
-        multisample: structs.MultisampleStateStruct | None = None,
-        fragment: structs.FragmentStateStruct | None = None,
+        vertex: types.VertexState,
+        primitive: types.PrimitiveState | None = None,
+        depth_stencil: types.DepthStencilState | None = None,
+        multisample: types.MultisampleState | None = None,
+        fragment: types.FragmentState | None = None,
     ) -> GPUPromise[GPURenderPipeline]:
         primitive = {} if primitive is None else primitive
         multisample = {} if multisample is None else multisample
@@ -3116,7 +3114,7 @@ class GPUCommandEncoder(
         self,
         *,
         label: str = "",
-        timestamp_writes: structs.ComputePassTimestampWritesStruct | None = None,
+        timestamp_writes: types.ComputePassTimestampWrites | None = None,
     ) -> GPUComputePassEncoder:
         c_timestamp_writes_struct = ffi.NULL
         if timestamp_writes is not None:
@@ -3150,11 +3148,10 @@ class GPUCommandEncoder(
         self,
         *,
         label: str = "",
-        color_attachments: Sequence[structs.RenderPassColorAttachmentStruct],
-        depth_stencil_attachment: structs.RenderPassDepthStencilAttachmentStruct
-        | None = None,
+        color_attachments: Sequence[types.RenderPassColorAttachment],
+        depth_stencil_attachment: types.RenderPassDepthStencilAttachment | None = None,
         occlusion_query_set: GPUQuerySet | None = None,
-        timestamp_writes: structs.RenderPassTimestampWritesStruct | None = None,
+        timestamp_writes: types.RenderPassTimestampWrites | None = None,
         max_draw_count: int = 50000000,
     ) -> GPURenderPassEncoder:
         c_timestamp_writes_struct = ffi.NULL
@@ -3364,9 +3361,9 @@ class GPUCommandEncoder(
 
     def copy_buffer_to_texture(
         self,
-        source: structs.TexelCopyBufferInfoStruct,
-        destination: structs.TexelCopyTextureInfoStruct,
-        copy_size: tuple[int, int, int] | structs.Extent3DStruct,
+        source: types.TexelCopyBufferInfo,
+        destination: types.TexelCopyTextureInfo,
+        copy_size: tuple[int, int, int] | types.Extent3D,
     ) -> None:
         check_struct("TexelCopyBufferInfo", source)
         check_struct("TexelCopyTextureInfo", destination)
@@ -3430,9 +3427,9 @@ class GPUCommandEncoder(
 
     def copy_texture_to_buffer(
         self,
-        source: structs.TexelCopyTextureInfoStruct,
-        destination: structs.TexelCopyBufferInfoStruct,
-        copy_size: tuple[int, int, int] | structs.Extent3DStruct,
+        source: types.TexelCopyTextureInfo,
+        destination: types.TexelCopyBufferInfo,
+        copy_size: tuple[int, int, int] | types.Extent3D,
     ) -> None:
         check_struct("TexelCopyTextureInfo", source)
         check_struct("TexelCopyBufferInfo", destination)
@@ -3496,9 +3493,9 @@ class GPUCommandEncoder(
 
     def copy_texture_to_texture(
         self,
-        source: structs.TexelCopyTextureInfoStruct,
-        destination: structs.TexelCopyTextureInfoStruct,
-        copy_size: tuple[int, int, int] | structs.Extent3DStruct,
+        source: types.TexelCopyTextureInfo,
+        destination: types.TexelCopyTextureInfo,
+        copy_size: tuple[int, int, int] | types.Extent3D,
     ) -> None:
         check_struct("TexelCopyTextureInfo", source)
         check_struct("TexelCopyTextureInfo", destination)
@@ -3704,7 +3701,7 @@ class GPURenderPassEncoder(
         )
 
     def set_blend_constant(
-        self, color: tuple[float, float, float, float] | structs.ColorStruct
+        self, color: tuple[float, float, float, float] | types.Color
     ) -> None:
         if isinstance(color, dict):
             check_struct("Color", color)
@@ -3926,10 +3923,10 @@ class GPUQueue(classes.GPUQueue, GPUObjectBase):
 
     def write_texture(
         self,
-        destination: structs.TexelCopyTextureInfoStruct,
+        destination: types.TexelCopyTextureInfo,
         data: ArrayLike,
-        data_layout: structs.TexelCopyBufferLayoutStruct,
-        size: tuple[int, int, int] | structs.Extent3DStruct,
+        data_layout: types.TexelCopyBufferLayout,
+        size: tuple[int, int, int] | types.Extent3D,
     ) -> None:
         # Note that the bytes_per_row restriction does not apply for
         # this function; wgpu-native deals with it.
@@ -3998,8 +3995,8 @@ class GPUQueue(classes.GPUQueue, GPUObjectBase):
 
     def read_texture(
         self,
-        source: structs.TexelCopyTextureInfoStruct,
-        data_layout: structs.TexelCopyBufferLayoutStruct,
+        source: types.TexelCopyTextureInfoStruct,
+        data_layout: types.TexelCopyBufferLayoutStruct,
         size: tuple[int, int, int],
     ) -> GPUTexture:
         # Note that the bytes_per_row restriction does not apply for

@@ -90,6 +90,9 @@ ignore = [
     "N818",   # Exception class should be named with an Error suffix
 ]
 
+[tool.ruff.lint.per-file-ignores]
+"wgpu/structs.py" = ["N802"]  # The struct factories are named like their struct
+
 [tool.coverage.report]
 exclude_also = [
     # Have to re-enable the standard pragma, plus a less-ugly flavor

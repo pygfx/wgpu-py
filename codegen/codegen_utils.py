@@ -121,7 +121,7 @@ def dict_deep_merge(a: dict, b: dict, allow_add: bool = True) -> dict:
 _runtime_type_map = {
     "enums": ("types", ""),
     "flags": ("types", ""),
-    "structs": ("structs", "Struct"),
+    "structs": ("types", ""),
 }
 
 
@@ -129,7 +129,7 @@ def to_runtime_type(type_str: str) -> str:
     """Triage a type string from the definitions to the runtime form used in
     generated code. The definitions use the prefix plus the suffix-free
     name (e.g. "enums.PowerPreference"); the generated code uses the
-    runtime names (e.g. "types.PowerPreference" and "structs.Extent3DStruct").
+    runtime names (e.g. "types.PowerPreference" and "types.Extent3D").
     References that already have the suffix are left alone.
     """
     # Split the string into words and separators, so that each api type

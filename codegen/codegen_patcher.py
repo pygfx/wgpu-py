@@ -450,9 +450,10 @@ class StructValidationChecker(Patcher):
                 # Collect incoming structs from signature
                 method_structs = set()
                 for word in sig_words.split():
-                    if word.startswith("structs."):
+                    if word.startswith(("structs.", "types.")):
                         struct_name = word.partition(".")[2]
-                        method_structs.update(self._get_sub_structs(struct_name))
+                        if struct_name in self.api_dict["structs"]:
+                            method_structs.update(self._get_sub_structs(struct_name))
                 all_structs.update(method_structs)
                 # Collect structs being checked
                 try:

@@ -72,7 +72,7 @@
 * Writing 34 enums
 * Reading wgpu/enums.py
 * Writing wgpu/enums.py
-* Writing 34 + 5 types
+* Writing 96 types
 * Reading wgpu/types.py
 * Writing wgpu/types.py
 * Writing 57 structs
