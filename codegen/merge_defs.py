@@ -14,7 +14,9 @@ def merge_defs():
 
     # Combine
     print("Merging")
+    _report_dropped(diff_base, webgpu, "diff_base", allow_add=True)
     api = dict_deep_merge(webgpu, diff_base)
+    _report_dropped(diff_docs, api, "diff_docs", allow_add=False)
     api = dict_deep_merge(api, diff_docs, allow_add=False)
 
     print("Adding async props and methods")
@@ -27,6 +29,22 @@ def merge_defs():
 
     write_definition_file(api, "wgpu_api.toml")
     write_definition_file(api, "wgpu_api.json")
+
+
+def _report_dropped(diff: dict, base: dict, path: str, allow_add: bool):
+    """Report diff content that the upcoming merge would silently drop,
+    because its target is not present in the base - e.g. a typo, or a
+    doc for an entity that another diff removes.
+    """
+    for key, val in diff.items():
+        if val == "REMOVE":
+            if key not in base:
+                print(f"Warning: REMOVE, but not in base: {path}.{key}")
+        elif isinstance(val, dict):
+            if isinstance(base.get(key), dict):
+                _report_dropped(val, base[key], f"{path}.{key}", allow_add)
+            elif not allow_add:
+                print(f"Warning: dropped in the merge, not in base: {path}.{key}")
 
 
 def add_sync_properties_and_methods(api: dict):
