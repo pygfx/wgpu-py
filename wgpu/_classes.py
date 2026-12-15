@@ -1215,7 +1215,6 @@ class GPUBuffer(GPUObjectBase):
         return self._usage
 
     @property
-    @property
     def map_state(self) -> types.BufferMapState:
         """The mapping state of the buffer, see `BufferMapState`."""
         return self._map_state
@@ -1404,12 +1403,10 @@ class GPUTexture(GPUObjectBase):
         return self._tex_info["sample_count"]
 
     @property
-    @property
     def dimension(self) -> types.TextureDimension:
         """The dimension of the texture."""
         return self._tex_info["dimension"]
 
-    @property
     @property
     def format(self) -> types.TextureFormat:
         """The format of the texture."""
@@ -1420,7 +1417,6 @@ class GPUTexture(GPUObjectBase):
         """The allowed usages for this texture."""
         return self._tex_info["usage"]
 
-    @property
     @property
     def texture_binding_view_dimension(self) -> types.TextureViewDimension | None:
         """The required texture binding for views, when in compatibility mode.
@@ -2242,7 +2238,6 @@ class GPUDeviceLostInfo:
         return self._message
 
     @property
-    @property
     def reason(self) -> types.DeviceLostReason:
         """The reason (enums.GPUDeviceLostReason) for the device getting lost. Can be None."""
         return self._reason
@@ -2288,7 +2283,6 @@ class GPUPipelineError(Exception):
         self._options = options
 
     @property
-    @property
     def reason(self) -> types.PipelineErrorReason:
         """The reason for the failure."""
         return self.args[0]
@@ -2316,7 +2310,6 @@ class GPUCompilationMessage:
         """The warning/error message."""
         raise NotSupportedError()
 
-    @property
     @property
     def type(self) -> types.CompilationMessageType:
         """The type of warning/problem."""
@@ -2363,7 +2356,6 @@ class GPUQuerySet(GPUObjectBase):
         self._type = type
         self._count = count
 
-    @property
     @property
     def type(self) -> types.QueryType:
         """The type of the queries managed by this queryset."""
