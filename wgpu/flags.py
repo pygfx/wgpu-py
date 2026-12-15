@@ -30,95 +30,41 @@ __all__ = [
 
 
 class BufferUsage(Flags):
-    """Bit flags describing how a GPUBuffer can be used. Combine them with the bitwise OR operator.
-
-    The usage is set when creating the buffer (see the usage field of structs.BufferDescriptor) and cannot be changed afterwards.
-    Using a buffer in a way that was not declared here results in a validation error.
-    """
-
-    #: The buffer can be mapped for reading by the CPU (see flags.MapMode.READ). Can only be combined with COPY_DST.
     MAP_READ = 1
-    #: The buffer can be mapped for writing by the CPU (see flags.MapMode.WRITE). Can only be combined with COPY_SRC.
     MAP_WRITE = 2
-    #: The buffer can be the source of a copy operation, e.g. the source of GPUCommandEncoder.copy_buffer_to_buffer().
     COPY_SRC = 4
-    #: The buffer can be the destination of a copy or write operation, e.g. GPUQueue.write_buffer() or GPUCommandEncoder.clear_buffer().
     COPY_DST = 8
-    #: The buffer can be used as an index buffer, see GPURenderCommandsMixin.set_index_buffer().
     INDEX = 16
-    #: The buffer can be used as a vertex buffer, see GPURenderCommandsMixin.set_vertex_buffer().
     VERTEX = 32
-    #: The buffer can be bound as a uniform buffer, see enums.BufferBindingType.uniform.
     UNIFORM = 64
-    #: The buffer can be bound as a storage buffer, see enums.BufferBindingType.storage.
     STORAGE = 128
-    #: The buffer can be used to source indirect draw or dispatch parameters, e.g. GPURenderCommandsMixin.draw_indirect().
     INDIRECT = 256
-    #: The buffer can be the destination of GPUCommandEncoder.resolve_query_set().
     QUERY_RESOLVE = 512
 
 
 class MapMode(Flags):
-    """Bit flags that specify whether a buffer is mapped for reading or writing.
-
-    Used in the mode argument of the GPUBuffer.map_async() method. The mode must match the
-    flags.BufferUsage of the buffer: READ requires flags.BufferUsage.MAP_READ, WRITE requires flags.BufferUsage.MAP_WRITE.
-    """
-
-    #: Map the buffer for reading. Requires the buffer to have flags.BufferUsage.MAP_READ.
     READ = 1
-    #: Map the buffer for writing. Requires the buffer to have flags.BufferUsage.MAP_WRITE.
     WRITE = 2
 
 
 class TextureUsage(Flags):
-    """Bit flags describing how a GPUTexture can be used. Combine them with the bitwise OR operator.
-
-    The usage is set when creating the texture (see the usage field of structs.TextureDescriptor).
-    Texture views can restrict the usage further (see the usage field of structs.TextureViewDescriptor).
-    """
-
-    #: The texture can be the source of a copy operation, e.g. GPUCommandEncoder.copy_texture_to_buffer().
     COPY_SRC = 1
-    #: The texture can be the destination of a copy or write operation, e.g. GPUQueue.write_texture().
     COPY_DST = 2
-    #: The texture can be bound for sampling in a shader, see structs.TextureBindingLayout.
     TEXTURE_BINDING = 4
-    #: The texture can be bound as a storage texture in a shader, see structs.StorageTextureBindingLayout.
     STORAGE_BINDING = 8
-    #: The texture can be used as a color or depth/stencil attachment in a render pass, see structs.RenderPassDescriptor.
     RENDER_ATTACHMENT = 16
-    #: The texture is a transient attachment: its contents only live for the duration of a render pass and may never be written to memory. Must be combined with RENDER_ATTACHMENT only, and used with enums.StoreOp.discard.
     TRANSIENT_ATTACHMENT = 32
 
 
 class ShaderStage(Flags):
-    """Bit flags that specify in which shader stages a resource is visible.
-
-    Used in the visibility field of structs.BindGroupLayoutEntry.
-    """
-
-    #: The vertex shader stage.
     VERTEX = 1
-    #: The fragment shader stage.
     FRAGMENT = 2
-    #: The compute shader stage.
     COMPUTE = 4
 
 
 class ColorWrite(Flags):
-    """Bit flags that specify which color channels of a render target are written to.
-
-    Used in the write_mask field of structs.ColorTargetState.
-    """
-
-    #: Write the red channel.
     RED = 1
-    #: Write the green channel.
     GREEN = 2
-    #: Write the blue channel.
     BLUE = 4
-    #: Write the alpha channel.
     ALPHA = 8
-    #: Write all channels (RED, GREEN, BLUE and ALPHA).
     ALL = 15

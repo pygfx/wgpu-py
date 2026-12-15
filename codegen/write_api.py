@@ -71,10 +71,10 @@ def write_flags(flags_dict):
     # The flags definitions
     for name, flag_dict in flags_dict.items():
         pylines.append(f"class {name}(Flags):\n")
-        doc = textwrap.indent(flag_dict["doc"].strip(), "    ") + "\n"
-        pylines.append(f'    """{doc}"""')
+        # doc = textwrap.indent(flag_dict["doc"].strip(), "    ") + "\n"
+        # pylines.append(f'    """{doc}"""')
         for field_name, field_dict in flag_dict["fields"].items():
-            pylines.append(f"#: {field_dict['doc']}")
+            # pylines.append(f"#: {field_dict['doc']}")
             pylines.append(f"    {field_name} = {field_dict['value']!r}")
         pylines.append("\n")
 
@@ -105,10 +105,10 @@ def write_enums(enums_dict):
     # The enum definitions
     for name, enum_dict in enums_dict.items():
         pylines.append(f"class {name}(Enum):\n")
-        doc = textwrap.indent(enum_dict["doc"].strip(), "    ") + "\n"
-        pylines.append(f'    """{doc}"""')
+        # doc = textwrap.indent(enum_dict["doc"].strip(), "    ") + "\n"
+        # pylines.append(f'    """{doc}"""')
         for field_name, field_dict in enum_dict["fields"].items():
-            pylines.append(f"#: {field_dict['doc']}")
+            # pylines.append(f"#: {field_dict['doc']}")
             pylines.append(f'    {field_name}: types.{name} = "{field_dict["value"]}"')
         pylines.append("\n")
 
@@ -274,7 +274,7 @@ def write_structs(structs_dict):
         for i in range(len(doclines) - 1, 0, -1):  # avoid double blank lines
             if doclines[i].strip() == doclines[i - 1].strip() == "":
                 doclines.pop(i)
-        pylines += doclines
+        # pylines += doclines
 
         # The function body
         pylines.append(f'    d = cast(types.{name}, StructDict("{name}"))')

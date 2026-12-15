@@ -60,834 +60,381 @@ __all__ = [
 
 
 class PowerPreference(Enum):
-    """Hint for which kind of adapter to select.
-
-    Used in the power_preference field of structs.RequestAdapterOptions. This is only a hint;
-    the implementation may ignore it.
-    """
-
-    #: Prefer an adapter that uses little power, e.g. an integrated GPU.
     low_power: types.PowerPreference = "low-power"
-    #: Prefer an adapter with the highest performance, e.g. a discrete GPU.
     high_performance: types.PowerPreference = "high-performance"
 
 
 class FeatureName(Enum):
-    """Names of optional features that an adapter may support and a device may request.
-
-    Available features can be inspected via the features property of GPUAdapter. Features
-    are enabled by listing them in the required_features field of structs.DeviceDescriptor.
-    The features of the device are available via the features property of GPUDevice.
-    """
-
-    #: Indicates that the adapter supports the core WebGPU features and limits (as opposed to compatibility mode).
     core_features_and_limits: types.FeatureName = "core-features-and-limits"
-    #: Allows disabling depth clipping, see the unclipped_depth field of structs.PrimitiveState.
     depth_clip_control: types.FeatureName = "depth-clip-control"
-    #: Enables enums.TextureFormat.depth32float_stencil8.
     depth32float_stencil8: types.FeatureName = "depth32float-stencil8"
-    #: Enables the BC (S3TC, RGTC, BPTC) compressed texture formats, e.g. enums.TextureFormat.bc1_rgba_unorm.
     texture_compression_bc: types.FeatureName = "texture-compression-bc"
-    #: Allows the BC compressed formats to be used with enums.TextureDimension.d3 textures. Requires enums.FeatureName.texture_compression_bc.
     texture_compression_bc_sliced_d3: types.FeatureName = (
         "texture-compression-bc-sliced-3d"
     )
-    #: Enables the ETC2 and EAC compressed texture formats, e.g. enums.TextureFormat.etc2_rgb8unorm.
     texture_compression_etc2: types.FeatureName = "texture-compression-etc2"
-    #: Enables the ASTC compressed texture formats, e.g. enums.TextureFormat.astc_4x4_unorm.
     texture_compression_astc: types.FeatureName = "texture-compression-astc"
-    #: Allows the ASTC compressed formats to be used with enums.TextureDimension.d3 textures. Requires enums.FeatureName.texture_compression_astc.
     texture_compression_astc_sliced_d3: types.FeatureName = (
         "texture-compression-astc-sliced-3d"
     )
-    #: Enables timestamp queries, see enums.QueryType.timestamp and structs.RenderPassTimestampWrites.
     timestamp_query: types.FeatureName = "timestamp-query"
-    #: Allows a non-zero first_instance in indirect draw commands, e.g. GPURenderCommandsMixin.draw_indirect().
     indirect_first_instance: types.FeatureName = "indirect-first-instance"
-    #: Allows the use of the f16 type in WGSL shaders (the enable f16 directive).
     shader_f16: types.FeatureName = "shader-f16"
-    #: Allows enums.TextureFormat.rg11b10ufloat to be used as a render attachment, with blending and multisampling.
     rg11b10ufloat_renderable: types.FeatureName = "rg11b10ufloat-renderable"
-    #: Allows enums.TextureFormat.bgra8unorm to be used as a storage texture.
     bgra8unorm_storage: types.FeatureName = "bgra8unorm-storage"
-    #: Allows 32-bit float textures to be filtered, i.e. used with a filtering sampler.
     float32_filterable: types.FeatureName = "float32-filterable"
-    #: Allows 32-bit float color attachments to be used with blending.
     float32_blendable: types.FeatureName = "float32-blendable"
-    #: Allows the clip_distances built-in in WGSL vertex shaders, for user-defined clip planes.
     clip_distances: types.FeatureName = "clip-distances"
-    #: Allows blending with a second fragment shader output, see enums.BlendFactor.src1.
     dual_source_blending: types.FeatureName = "dual-source-blending"
-    #: Allows the use of subgroup operations in WGSL shaders.
     subgroups: types.FeatureName = "subgroups"
-    #: Enables additional texture format capabilities, including the 16-bit normalized formats (e.g. enums.TextureFormat.r16unorm), and more storage and render support for existing formats.
     texture_formats_tier1: types.FeatureName = "texture-formats-tier1"
-    #: Enables further texture format capabilities, such as read-write storage access for more formats. Requires enums.FeatureName.texture_formats_tier1.
     texture_formats_tier2: types.FeatureName = "texture-formats-tier2"
-    #: Allows the primitive_index built-in in WGSL fragment shaders.
     primitive_index: types.FeatureName = "primitive-index"
-    #: Allows swizzling the components of a texture view, see the swizzle field of structs.TextureViewDescriptor.
     texture_component_swizzle: types.FeatureName = "texture-component-swizzle"
 
 
 class BufferMapState(Enum):
-    """The mapping state of a GPUBuffer, available via the map_state property of GPUBuffer."""
-
-    #: The buffer is not mapped; it can be used by the GPU.
     unmapped: types.BufferMapState = "unmapped"
-    #: A GPUBuffer.map_async() call is in progress but has not yet completed.
     pending: types.BufferMapState = "pending"
-    #: The buffer is mapped and its memory can be accessed using GPUBuffer.get_mapped_range().
     mapped: types.BufferMapState = "mapped"
 
 
 class TextureDimension(Enum):
-    """The dimensionality of a GPUTexture.
-
-    Used in the dimension field of structs.TextureDescriptor.
-    """
-
-    #: A one-dimensional texture, with only a width.
     d1: types.TextureDimension = "1d"
-    #: A two-dimensional texture, with width and height. Also used for 2D array textures and cube maps (via layers).
     d2: types.TextureDimension = "2d"
-    #: A three-dimensional (volume) texture, with width, height and depth.
     d3: types.TextureDimension = "3d"
 
 
 class TextureViewDimension(Enum):
-    """The dimensionality of a GPUTextureView, i.e. how a texture is interpreted when bound to a shader.
-
-    Used in the dimension field of structs.TextureViewDescriptor and the view_dimension field of
-    structs.TextureBindingLayout and structs.StorageTextureBindingLayout.
-    """
-
-    #: A one-dimensional view; corresponds to texture_1d in WGSL.
     d1: types.TextureViewDimension = "1d"
-    #: A two-dimensional view of a single layer; corresponds to texture_2d in WGSL.
     d2: types.TextureViewDimension = "2d"
-    #: A view of an array of 2D layers; corresponds to texture_2d_array in WGSL.
     d2_array: types.TextureViewDimension = "2d-array"
-    #: A cube map view consisting of six 2D layers; corresponds to texture_cube in WGSL.
     cube: types.TextureViewDimension = "cube"
-    #: A view of an array of cube maps (a multiple of six layers); corresponds to texture_cube_array in WGSL.
     cube_array: types.TextureViewDimension = "cube-array"
-    #: A three-dimensional view; corresponds to texture_3d in WGSL.
     d3: types.TextureViewDimension = "3d"
 
 
 class TextureAspect(Enum):
-    """Which aspect (part) of a texture a view or copy operation refers to.
-
-    This is mostly relevant for depth-stencil formats, which have separate depth and stencil aspects.
-    """
-
-    #: All available aspects of the texture format.
     all: types.TextureAspect = "all"
-    #: Only the stencil aspect of a depth-stencil format.
     stencil_only: types.TextureAspect = "stencil-only"
-    #: Only the depth aspect of a depth-stencil format.
     depth_only: types.TextureAspect = "depth-only"
 
 
 class TextureFormat(Enum):
-    """The pixel format of a GPUTexture.
-
-    Names are of the form: channels, bit size per channel, and a type suffix.
-    The suffixes mean: unorm = unsigned normalized (0..1), snorm = signed normalized (-1..1),
-    uint/sint = unsigned/signed integer, float = floating point, and srgb = the color
-    is stored in sRGB and automatically converted to linear when sampled (and back when written).
-    Some formats require a feature (see enums.FeatureName), and not all formats can be used with all usages (see flags.TextureUsage).
-    """
-
-    #: One channel (red), 8-bit unsigned normalized.
     r8unorm: types.TextureFormat = "r8unorm"
-    #: One channel (red), 8-bit signed normalized.
     r8snorm: types.TextureFormat = "r8snorm"
-    #: One channel (red), 8-bit unsigned integer.
     r8uint: types.TextureFormat = "r8uint"
-    #: One channel (red), 8-bit signed integer.
     r8sint: types.TextureFormat = "r8sint"
-    #: One channel (red), 16-bit unsigned normalized. Requires enums.FeatureName.texture_formats_tier1.
     r16unorm: types.TextureFormat = "r16unorm"
-    #: One channel (red), 16-bit signed normalized. Requires enums.FeatureName.texture_formats_tier1.
     r16snorm: types.TextureFormat = "r16snorm"
-    #: One channel (red), 16-bit unsigned integer.
     r16uint: types.TextureFormat = "r16uint"
-    #: One channel (red), 16-bit signed integer.
     r16sint: types.TextureFormat = "r16sint"
-    #: One channel (red), 16-bit floating point.
     r16float: types.TextureFormat = "r16float"
-    #: Two channels (red, green), 8-bit unsigned normalized each.
     rg8unorm: types.TextureFormat = "rg8unorm"
-    #: Two channels (red, green), 8-bit signed normalized each.
     rg8snorm: types.TextureFormat = "rg8snorm"
-    #: Two channels (red, green), 8-bit unsigned integer each.
     rg8uint: types.TextureFormat = "rg8uint"
-    #: Two channels (red, green), 8-bit signed integer each.
     rg8sint: types.TextureFormat = "rg8sint"
-    #: One channel (red), 32-bit unsigned integer.
     r32uint: types.TextureFormat = "r32uint"
-    #: One channel (red), 32-bit signed integer.
     r32sint: types.TextureFormat = "r32sint"
-    #: One channel (red), 32-bit floating point.
     r32float: types.TextureFormat = "r32float"
-    #: Two channels (red, green), 16-bit unsigned normalized each. Requires enums.FeatureName.texture_formats_tier1.
     rg16unorm: types.TextureFormat = "rg16unorm"
-    #: Two channels (red, green), 16-bit signed normalized each. Requires enums.FeatureName.texture_formats_tier1.
     rg16snorm: types.TextureFormat = "rg16snorm"
-    #: Two channels (red, green), 16-bit unsigned integer each.
     rg16uint: types.TextureFormat = "rg16uint"
-    #: Two channels (red, green), 16-bit signed integer each.
     rg16sint: types.TextureFormat = "rg16sint"
-    #: Two channels (red, green), 16-bit floating point each.
     rg16float: types.TextureFormat = "rg16float"
-    #: Four channels (red, green, blue, alpha), 8-bit unsigned normalized each.
     rgba8unorm: types.TextureFormat = "rgba8unorm"
-    #: Four channels (RGBA), 8-bit unsigned normalized each, with sRGB encoding of the color channels.
     rgba8unorm_srgb: types.TextureFormat = "rgba8unorm-srgb"
-    #: Four channels (RGBA), 8-bit signed normalized each.
     rgba8snorm: types.TextureFormat = "rgba8snorm"
-    #: Four channels (RGBA), 8-bit unsigned integer each.
     rgba8uint: types.TextureFormat = "rgba8uint"
-    #: Four channels (RGBA), 8-bit signed integer each.
     rgba8sint: types.TextureFormat = "rgba8sint"
-    #: Four channels in blue, green, red, alpha order, 8-bit unsigned normalized each. Often the preferred canvas format, see GPU.get_preferred_canvas_format().
     bgra8unorm: types.TextureFormat = "bgra8unorm"
-    #: Four channels in BGRA order, 8-bit unsigned normalized each, with sRGB encoding of the color channels.
     bgra8unorm_srgb: types.TextureFormat = "bgra8unorm-srgb"
-    #: Packed 32-bit format with three 9-bit unsigned float mantissas (RGB) and a shared 5-bit exponent. Not renderable.
     rgb9e5ufloat: types.TextureFormat = "rgb9e5ufloat"
-    #: Packed 32-bit format with 10-bit unsigned integer RGB channels and a 2-bit unsigned integer alpha.
     rgb10a2uint: types.TextureFormat = "rgb10a2uint"
-    #: Packed 32-bit format with 10-bit unsigned normalized RGB channels and a 2-bit unsigned normalized alpha.
     rgb10a2unorm: types.TextureFormat = "rgb10a2unorm"
-    #: Packed 32-bit format with unsigned floating point R and G (11 bits each) and B (10 bits). Renderable only with enums.FeatureName.rg11b10ufloat_renderable.
     rg11b10ufloat: types.TextureFormat = "rg11b10ufloat"
-    #: Two channels (red, green), 32-bit unsigned integer each.
     rg32uint: types.TextureFormat = "rg32uint"
-    #: Two channels (red, green), 32-bit signed integer each.
     rg32sint: types.TextureFormat = "rg32sint"
-    #: Two channels (red, green), 32-bit floating point each.
     rg32float: types.TextureFormat = "rg32float"
-    #: Four channels (RGBA), 16-bit unsigned normalized each. Requires enums.FeatureName.texture_formats_tier1.
     rgba16unorm: types.TextureFormat = "rgba16unorm"
-    #: Four channels (RGBA), 16-bit signed normalized each. Requires enums.FeatureName.texture_formats_tier1.
     rgba16snorm: types.TextureFormat = "rgba16snorm"
-    #: Four channels (RGBA), 16-bit unsigned integer each.
     rgba16uint: types.TextureFormat = "rgba16uint"
-    #: Four channels (RGBA), 16-bit signed integer each.
     rgba16sint: types.TextureFormat = "rgba16sint"
-    #: Four channels (RGBA), 16-bit floating point each.
     rgba16float: types.TextureFormat = "rgba16float"
-    #: Four channels (RGBA), 32-bit unsigned integer each.
     rgba32uint: types.TextureFormat = "rgba32uint"
-    #: Four channels (RGBA), 32-bit signed integer each.
     rgba32sint: types.TextureFormat = "rgba32sint"
-    #: Four channels (RGBA), 32-bit floating point each.
     rgba32float: types.TextureFormat = "rgba32float"
-    #: A stencil-only format with 8 bits per pixel.
     stencil8: types.TextureFormat = "stencil8"
-    #: A depth-only format with 16-bit unsigned normalized depth.
     depth16unorm: types.TextureFormat = "depth16unorm"
-    #: A depth-only format with at least 24 bits of depth. The exact representation is implementation-defined and cannot be copied to a buffer.
     depth24plus: types.TextureFormat = "depth24plus"
-    #: A depth-stencil format with at least 24 bits of depth and 8 bits of stencil. The depth aspect cannot be copied to a buffer.
     depth24plus_stencil8: types.TextureFormat = "depth24plus-stencil8"
-    #: A depth-only format with 32-bit floating point depth.
     depth32float: types.TextureFormat = "depth32float"
-    #: A depth-stencil format with 32-bit floating point depth and 8 bits of stencil. Requires enums.FeatureName.depth32float_stencil8.
     depth32float_stencil8: types.TextureFormat = "depth32float-stencil8"
-    #: BC1 (DXT1) compressed RGBA, unsigned normalized. 4x4 blocks of 8 bytes. Requires enums.FeatureName.texture_compression_bc.
     bc1_rgba_unorm: types.TextureFormat = "bc1-rgba-unorm"
-    #: BC1 (DXT1) compressed RGBA with sRGB encoding. Requires enums.FeatureName.texture_compression_bc.
     bc1_rgba_unorm_srgb: types.TextureFormat = "bc1-rgba-unorm-srgb"
-    #: BC2 (DXT3) compressed RGBA, unsigned normalized. 4x4 blocks of 16 bytes. Requires enums.FeatureName.texture_compression_bc.
     bc2_rgba_unorm: types.TextureFormat = "bc2-rgba-unorm"
-    #: BC2 (DXT3) compressed RGBA with sRGB encoding. Requires enums.FeatureName.texture_compression_bc.
     bc2_rgba_unorm_srgb: types.TextureFormat = "bc2-rgba-unorm-srgb"
-    #: BC3 (DXT5) compressed RGBA, unsigned normalized. 4x4 blocks of 16 bytes. Requires enums.FeatureName.texture_compression_bc.
     bc3_rgba_unorm: types.TextureFormat = "bc3-rgba-unorm"
-    #: BC3 (DXT5) compressed RGBA with sRGB encoding. Requires enums.FeatureName.texture_compression_bc.
     bc3_rgba_unorm_srgb: types.TextureFormat = "bc3-rgba-unorm-srgb"
-    #: BC4 compressed single channel, unsigned normalized. Requires enums.FeatureName.texture_compression_bc.
     bc4_r_unorm: types.TextureFormat = "bc4-r-unorm"
-    #: BC4 compressed single channel, signed normalized. Requires enums.FeatureName.texture_compression_bc.
     bc4_r_snorm: types.TextureFormat = "bc4-r-snorm"
-    #: BC5 compressed two channels, unsigned normalized. Requires enums.FeatureName.texture_compression_bc.
     bc5_rg_unorm: types.TextureFormat = "bc5-rg-unorm"
-    #: BC5 compressed two channels, signed normalized. Requires enums.FeatureName.texture_compression_bc.
     bc5_rg_snorm: types.TextureFormat = "bc5-rg-snorm"
-    #: BC6H compressed HDR RGB, unsigned float. Requires enums.FeatureName.texture_compression_bc.
     bc6h_rgb_ufloat: types.TextureFormat = "bc6h-rgb-ufloat"
-    #: BC6H compressed HDR RGB, signed float. Requires enums.FeatureName.texture_compression_bc.
     bc6h_rgb_float: types.TextureFormat = "bc6h-rgb-float"
-    #: BC7 compressed RGBA, unsigned normalized. Requires enums.FeatureName.texture_compression_bc.
     bc7_rgba_unorm: types.TextureFormat = "bc7-rgba-unorm"
-    #: BC7 compressed RGBA with sRGB encoding. Requires enums.FeatureName.texture_compression_bc.
     bc7_rgba_unorm_srgb: types.TextureFormat = "bc7-rgba-unorm-srgb"
-    #: ETC2 compressed RGB, 8 bits per channel, unsigned normalized. Requires enums.FeatureName.texture_compression_etc2.
     etc2_rgb8unorm: types.TextureFormat = "etc2-rgb8unorm"
-    #: ETC2 compressed RGB with sRGB encoding. Requires enums.FeatureName.texture_compression_etc2.
     etc2_rgb8unorm_srgb: types.TextureFormat = "etc2-rgb8unorm-srgb"
-    #: ETC2 compressed RGB with 1-bit punch-through alpha, unsigned normalized. Requires enums.FeatureName.texture_compression_etc2.
     etc2_rgb8a1unorm: types.TextureFormat = "etc2-rgb8a1unorm"
-    #: ETC2 compressed RGB with 1-bit alpha and sRGB encoding. Requires enums.FeatureName.texture_compression_etc2.
     etc2_rgb8a1unorm_srgb: types.TextureFormat = "etc2-rgb8a1unorm-srgb"
-    #: ETC2 compressed RGBA, 8 bits per channel, unsigned normalized. Requires enums.FeatureName.texture_compression_etc2.
     etc2_rgba8unorm: types.TextureFormat = "etc2-rgba8unorm"
-    #: ETC2 compressed RGBA with sRGB encoding. Requires enums.FeatureName.texture_compression_etc2.
     etc2_rgba8unorm_srgb: types.TextureFormat = "etc2-rgba8unorm-srgb"
-    #: EAC compressed single channel, 11-bit unsigned normalized. Requires enums.FeatureName.texture_compression_etc2.
     eac_r11unorm: types.TextureFormat = "eac-r11unorm"
-    #: EAC compressed single channel, 11-bit signed normalized. Requires enums.FeatureName.texture_compression_etc2.
     eac_r11snorm: types.TextureFormat = "eac-r11snorm"
-    #: EAC compressed two channels, 11-bit unsigned normalized each. Requires enums.FeatureName.texture_compression_etc2.
     eac_rg11unorm: types.TextureFormat = "eac-rg11unorm"
-    #: EAC compressed two channels, 11-bit signed normalized each. Requires enums.FeatureName.texture_compression_etc2.
     eac_rg11snorm: types.TextureFormat = "eac-rg11snorm"
-    #: ASTC compressed RGBA with 4x4 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
     astc_4x4_unorm: types.TextureFormat = "astc-4x4-unorm"
-    #: ASTC compressed RGBA with 4x4 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
     astc_4x4_unorm_srgb: types.TextureFormat = "astc-4x4-unorm-srgb"
-    #: ASTC compressed RGBA with 5x4 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
     astc_5x4_unorm: types.TextureFormat = "astc-5x4-unorm"
-    #: ASTC compressed RGBA with 5x4 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
     astc_5x4_unorm_srgb: types.TextureFormat = "astc-5x4-unorm-srgb"
-    #: ASTC compressed RGBA with 5x5 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
     astc_5x5_unorm: types.TextureFormat = "astc-5x5-unorm"
-    #: ASTC compressed RGBA with 5x5 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
     astc_5x5_unorm_srgb: types.TextureFormat = "astc-5x5-unorm-srgb"
-    #: ASTC compressed RGBA with 6x5 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
     astc_6x5_unorm: types.TextureFormat = "astc-6x5-unorm"
-    #: ASTC compressed RGBA with 6x5 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
     astc_6x5_unorm_srgb: types.TextureFormat = "astc-6x5-unorm-srgb"
-    #: ASTC compressed RGBA with 6x6 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
     astc_6x6_unorm: types.TextureFormat = "astc-6x6-unorm"
-    #: ASTC compressed RGBA with 6x6 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
     astc_6x6_unorm_srgb: types.TextureFormat = "astc-6x6-unorm-srgb"
-    #: ASTC compressed RGBA with 8x5 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
     astc_8x5_unorm: types.TextureFormat = "astc-8x5-unorm"
-    #: ASTC compressed RGBA with 8x5 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
     astc_8x5_unorm_srgb: types.TextureFormat = "astc-8x5-unorm-srgb"
-    #: ASTC compressed RGBA with 8x6 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
     astc_8x6_unorm: types.TextureFormat = "astc-8x6-unorm"
-    #: ASTC compressed RGBA with 8x6 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
     astc_8x6_unorm_srgb: types.TextureFormat = "astc-8x6-unorm-srgb"
-    #: ASTC compressed RGBA with 8x8 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
     astc_8x8_unorm: types.TextureFormat = "astc-8x8-unorm"
-    #: ASTC compressed RGBA with 8x8 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
     astc_8x8_unorm_srgb: types.TextureFormat = "astc-8x8-unorm-srgb"
-    #: ASTC compressed RGBA with 10x5 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
     astc_10x5_unorm: types.TextureFormat = "astc-10x5-unorm"
-    #: ASTC compressed RGBA with 10x5 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
     astc_10x5_unorm_srgb: types.TextureFormat = "astc-10x5-unorm-srgb"
-    #: ASTC compressed RGBA with 10x6 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
     astc_10x6_unorm: types.TextureFormat = "astc-10x6-unorm"
-    #: ASTC compressed RGBA with 10x6 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
     astc_10x6_unorm_srgb: types.TextureFormat = "astc-10x6-unorm-srgb"
-    #: ASTC compressed RGBA with 10x8 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
     astc_10x8_unorm: types.TextureFormat = "astc-10x8-unorm"
-    #: ASTC compressed RGBA with 10x8 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
     astc_10x8_unorm_srgb: types.TextureFormat = "astc-10x8-unorm-srgb"
-    #: ASTC compressed RGBA with 10x10 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
     astc_10x10_unorm: types.TextureFormat = "astc-10x10-unorm"
-    #: ASTC compressed RGBA with 10x10 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
     astc_10x10_unorm_srgb: types.TextureFormat = "astc-10x10-unorm-srgb"
-    #: ASTC compressed RGBA with 12x10 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
     astc_12x10_unorm: types.TextureFormat = "astc-12x10-unorm"
-    #: ASTC compressed RGBA with 12x10 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
     astc_12x10_unorm_srgb: types.TextureFormat = "astc-12x10-unorm-srgb"
-    #: ASTC compressed RGBA with 12x12 blocks, unsigned normalized. Requires enums.FeatureName.texture_compression_astc.
     astc_12x12_unorm: types.TextureFormat = "astc-12x12-unorm"
-    #: ASTC compressed RGBA with 12x12 blocks and sRGB encoding. Requires enums.FeatureName.texture_compression_astc.
     astc_12x12_unorm_srgb: types.TextureFormat = "astc-12x12-unorm-srgb"
 
 
 class AddressMode(Enum):
-    """How a sampler handles texture coordinates outside the 0..1 range, per axis.
-
-    Used in the address_mode_u, address_mode_v and address_mode_w fields of structs.SamplerDescriptor.
-    """
-
-    #: Coordinates are clamped to the range 0..1, so the edge texels are repeated.
     clamp_to_edge: types.AddressMode = "clamp-to-edge"
-    #: The texture tiles: only the fractional part of the coordinate is used.
     repeat: types.AddressMode = "repeat"
-    #: The texture tiles, but is mirrored every other repetition.
     mirror_repeat: types.AddressMode = "mirror-repeat"
 
 
 class FilterMode(Enum):
-    """How a sampler filters texels when a texture is magnified or minified.
-
-    Used in the mag_filter and min_filter fields of structs.SamplerDescriptor.
-    """
-
-    #: Use the value of the nearest texel.
     nearest: types.FilterMode = "nearest"
-    #: Linearly interpolate between the nearest texels.
     linear: types.FilterMode = "linear"
 
 
 class MipmapFilterMode(Enum):
-    """How a sampler filters between mip levels.
-
-    Used in the mipmap_filter field of structs.SamplerDescriptor.
-    """
-
-    #: Use the nearest mip level.
     nearest: types.MipmapFilterMode = "nearest"
-    #: Linearly interpolate between the two nearest mip levels.
     linear: types.MipmapFilterMode = "linear"
 
 
 class CompareFunction(Enum):
-    """A comparison function, used for depth testing, stencil testing and comparison samplers.
-
-    The comparison is made as: new_value (the incoming fragment, or the sampled reference) compared to
-    the existing value. If the comparison is true, the test passes.
-    """
-
-    #: The comparison never passes.
     never: types.CompareFunction = "never"
-    #: Passes if the new value is less than the existing value.
     less: types.CompareFunction = "less"
-    #: Passes if the new value is equal to the existing value.
     equal: types.CompareFunction = "equal"
-    #: Passes if the new value is less than or equal to the existing value.
     less_equal: types.CompareFunction = "less-equal"
-    #: Passes if the new value is greater than the existing value.
     greater: types.CompareFunction = "greater"
-    #: Passes if the new value is not equal to the existing value.
     not_equal: types.CompareFunction = "not-equal"
-    #: Passes if the new value is greater than or equal to the existing value.
     greater_equal: types.CompareFunction = "greater-equal"
-    #: The comparison always passes.
     always: types.CompareFunction = "always"
 
 
 class BufferBindingType(Enum):
-    """The type of a buffer binding in a bind group layout.
-
-    Used in the type field of structs.BufferBindingLayout.
-    """
-
-    #: A uniform buffer: read-only, limited in size, and fast. Requires flags.BufferUsage.UNIFORM.
     uniform: types.BufferBindingType = "uniform"
-    #: A read-write storage buffer. Requires flags.BufferUsage.STORAGE.
     storage: types.BufferBindingType = "storage"
-    #: A read-only storage buffer. Requires flags.BufferUsage.STORAGE.
     read_only_storage: types.BufferBindingType = "read-only-storage"
 
 
 class SamplerBindingType(Enum):
-    """The type of a sampler binding in a bind group layout.
-
-    Used in the type field of structs.SamplerBindingLayout.
-    """
-
-    #: A sampler that may filter (linear) texels. Can be used with textures of sample type float, but not unfilterable_float.
     filtering: types.SamplerBindingType = "filtering"
-    #: A sampler that only uses nearest filtering. Can be used with any float texture.
     non_filtering: types.SamplerBindingType = "non-filtering"
-    #: A comparison sampler, used for depth textures (see the compare field of structs.SamplerDescriptor).
     comparison: types.SamplerBindingType = "comparison"
 
 
 class TextureSampleType(Enum):
-    """The type of values that is returned when sampling a texture in a shader.
-
-    Used in the sample_type field of structs.TextureBindingLayout.
-    """
-
-    #: Floating point values; the texture can be sampled with a filtering sampler.
     float: types.TextureSampleType = "float"
-    #: Floating point values, but the texture cannot be filtered (e.g. 32-bit float without enums.FeatureName.float32_filterable).
     unfilterable_float: types.TextureSampleType = "unfilterable-float"
-    #: Depth values, as returned from depth textures. Can be sampled as float, or with a comparison sampler.
     depth: types.TextureSampleType = "depth"
-    #: Signed integer values.
     sint: types.TextureSampleType = "sint"
-    #: Unsigned integer values.
     uint: types.TextureSampleType = "uint"
 
 
 class StorageTextureAccess(Enum):
-    """How a storage texture can be accessed by a shader.
-
-    Used in the access field of structs.StorageTextureBindingLayout.
-    """
-
-    #: The shader can only write to the texture.
     write_only: types.StorageTextureAccess = "write-only"
-    #: The shader can only read from the texture.
     read_only: types.StorageTextureAccess = "read-only"
-    #: The shader can both read from and write to the texture.
     read_write: types.StorageTextureAccess = "read-write"
 
 
 class CompilationMessageType(Enum):
-    """The severity of a GPUCompilationMessage."""
-
-    #: An error; the shader module is invalid.
     error: types.CompilationMessageType = "error"
-    #: A warning; the shader module is valid but something may be wrong.
     warning: types.CompilationMessageType = "warning"
-    #: An informational message.
     info: types.CompilationMessageType = "info"
 
 
 class PipelineErrorReason(Enum):
-    """The reason for a GPUPipelineError.
-
-    Available via the reason property of GPUPipelineError.
-    """
-
-    #: The pipeline failed validation, e.g. because of an invalid descriptor or shader.
     validation: types.PipelineErrorReason = "validation"
-    #: An internal error occurred when creating the pipeline, e.g. the shader could not be compiled by the backend.
     internal: types.PipelineErrorReason = "internal"
 
 
 class AutoLayoutMode(Enum):
-    """Indicates that a pipeline layout should be derived automatically from the shader code.
-
-    Used as the layout field of structs.ComputePipelineDescriptor and structs.RenderPipelineDescriptor.
-    The resulting bind group layouts can be retrieved with GPUPipelineBase.get_bind_group_layout().
-    """
-
-    #: Derive the pipeline layout from the shader.
     auto: types.AutoLayoutMode = "auto"
 
 
 class PrimitiveTopology(Enum):
-    """How vertices are assembled into primitives.
-
-    Used in the topology field of structs.PrimitiveState.
-    """
-
-    #: Each vertex defines a point.
     point_list: types.PrimitiveTopology = "point-list"
-    #: Each pair of vertices defines a separate line.
     line_list: types.PrimitiveTopology = "line-list"
-    #: Each vertex after the first defines a line to the previous vertex.
     line_strip: types.PrimitiveTopology = "line-strip"
-    #: Each triple of vertices defines a separate triangle.
     triangle_list: types.PrimitiveTopology = "triangle-list"
-    #: Each vertex after the first two defines a triangle with the previous two vertices.
     triangle_strip: types.PrimitiveTopology = "triangle-strip"
 
 
 class FrontFace(Enum):
-    """Defines which winding order of a triangle is considered front-facing.
-
-    Used in the front_face field of structs.PrimitiveState.
-    """
-
-    #: Triangles with counter-clockwise vertices (in framebuffer space) are front-facing.
     ccw: types.FrontFace = "ccw"
-    #: Triangles with clockwise vertices (in framebuffer space) are front-facing.
     cw: types.FrontFace = "cw"
 
 
 class CullMode(Enum):
-    """Defines which faces of triangles are culled (not drawn).
-
-    Used in the cull_mode field of structs.PrimitiveState.
-    """
-
-    #: No faces are culled.
     none: types.CullMode = "none"
-    #: Front-facing triangles are culled.
     front: types.CullMode = "front"
-    #: Back-facing triangles are culled.
     back: types.CullMode = "back"
 
 
 class BlendFactor(Enum):
-    """A factor that is multiplied with the source or destination color or alpha in blending.
-
-    Used in the src_factor and dst_factor fields of structs.BlendComponent. In the descriptions,
-    src is the output of the fragment shader and dst is the existing value in the render target.
-    """
-
-    #: Factor 0.
     zero: types.BlendFactor = "zero"
-    #: Factor 1.
     one: types.BlendFactor = "one"
-    #: The source color, per component.
     src: types.BlendFactor = "src"
-    #: One minus the source color, per component.
     one_minus_src: types.BlendFactor = "one-minus-src"
-    #: The source alpha.
     src_alpha: types.BlendFactor = "src-alpha"
-    #: One minus the source alpha.
     one_minus_src_alpha: types.BlendFactor = "one-minus-src-alpha"
-    #: The destination color, per component.
     dst: types.BlendFactor = "dst"
-    #: One minus the destination color, per component.
     one_minus_dst: types.BlendFactor = "one-minus-dst"
-    #: The destination alpha.
     dst_alpha: types.BlendFactor = "dst-alpha"
-    #: One minus the destination alpha.
     one_minus_dst_alpha: types.BlendFactor = "one-minus-dst-alpha"
-    #: The minimum of the source alpha and one minus the destination alpha (for color), and 1 for alpha.
     src_alpha_saturated: types.BlendFactor = "src-alpha-saturated"
-    #: The blend constant color, see GPURenderPassEncoder.set_blend_constant().
     constant: types.BlendFactor = "constant"
-    #: One minus the blend constant color.
     one_minus_constant: types.BlendFactor = "one-minus-constant"
-    #: The second source color output of the fragment shader. Requires enums.FeatureName.dual_source_blending.
     src1: types.BlendFactor = "src1"
-    #: One minus the second source color. Requires enums.FeatureName.dual_source_blending.
     one_minus_src1: types.BlendFactor = "one-minus-src1"
-    #: The second source alpha. Requires enums.FeatureName.dual_source_blending.
     src1_alpha: types.BlendFactor = "src1-alpha"
-    #: One minus the second source alpha. Requires enums.FeatureName.dual_source_blending.
     one_minus_src1_alpha: types.BlendFactor = "one-minus-src1-alpha"
 
 
 class BlendOperation(Enum):
-    """The operation used to combine the scaled source and destination values in blending.
-
-    Used in the operation field of structs.BlendComponent.
-    """
-
-    #: Result is source plus destination.
     add: types.BlendOperation = "add"
-    #: Result is source minus destination.
     subtract: types.BlendOperation = "subtract"
-    #: Result is destination minus source.
     reverse_subtract: types.BlendOperation = "reverse-subtract"
-    #: Result is the minimum of source and destination (blend factors are ignored).
     min: types.BlendOperation = "min"
-    #: Result is the maximum of source and destination (blend factors are ignored).
     max: types.BlendOperation = "max"
 
 
 class StencilOperation(Enum):
-    """The operation performed on the stencil buffer value after a stencil or depth test.
-
-    Used in the fail_op, depth_fail_op and pass_op fields of structs.StencilFaceState.
-    """
-
-    #: Keep the current stencil value.
     keep: types.StencilOperation = "keep"
-    #: Set the stencil value to zero.
     zero: types.StencilOperation = "zero"
-    #: Replace the stencil value with the stencil reference value, see GPURenderPassEncoder.set_stencil_reference().
     replace: types.StencilOperation = "replace"
-    #: Bitwise invert the current stencil value.
     invert: types.StencilOperation = "invert"
-    #: Increment the stencil value, clamping to the maximum.
     increment_clamp: types.StencilOperation = "increment-clamp"
-    #: Decrement the stencil value, clamping to zero.
     decrement_clamp: types.StencilOperation = "decrement-clamp"
-    #: Increment the stencil value, wrapping to zero on overflow.
     increment_wrap: types.StencilOperation = "increment-wrap"
-    #: Decrement the stencil value, wrapping to the maximum on underflow.
     decrement_wrap: types.StencilOperation = "decrement-wrap"
 
 
 class IndexFormat(Enum):
-    """The data type of the indices in an index buffer.
-
-    Used in the index_format argument of the GPURenderCommandsMixin.set_index_buffer() method
-    and the strip_index_format field of structs.PrimitiveState.
-    """
-
-    #: Indices are 16-bit unsigned integers.
     uint16: types.IndexFormat = "uint16"
-    #: Indices are 32-bit unsigned integers.
     uint32: types.IndexFormat = "uint32"
 
 
 class VertexFormat(Enum):
-    """The format of a vertex attribute in a vertex buffer.
-
-    Used in the format field of structs.VertexAttribute. The name consists of the component type and
-    bit size, optionally followed by xN for the number of components. The shader sees the data as
-    float (for unorm, snorm and float formats), i32 (for sint) or u32 (for uint), with the same number of components.
-    """
-
-    #: One 8-bit unsigned integer.
     uint8: types.VertexFormat = "uint8"
-    #: Two 8-bit unsigned integers.
     uint8x2: types.VertexFormat = "uint8x2"
-    #: Four 8-bit unsigned integers.
     uint8x4: types.VertexFormat = "uint8x4"
-    #: One 8-bit signed integer.
     sint8: types.VertexFormat = "sint8"
-    #: Two 8-bit signed integers.
     sint8x2: types.VertexFormat = "sint8x2"
-    #: Four 8-bit signed integers.
     sint8x4: types.VertexFormat = "sint8x4"
-    #: One 8-bit unsigned normalized value (0..1).
     unorm8: types.VertexFormat = "unorm8"
-    #: Two 8-bit unsigned normalized values (0..1).
     unorm8x2: types.VertexFormat = "unorm8x2"
-    #: Four 8-bit unsigned normalized values (0..1).
     unorm8x4: types.VertexFormat = "unorm8x4"
-    #: One 8-bit signed normalized value (-1..1).
     snorm8: types.VertexFormat = "snorm8"
-    #: Two 8-bit signed normalized values (-1..1).
     snorm8x2: types.VertexFormat = "snorm8x2"
-    #: Four 8-bit signed normalized values (-1..1).
     snorm8x4: types.VertexFormat = "snorm8x4"
-    #: One 16-bit unsigned integer.
     uint16: types.VertexFormat = "uint16"
-    #: Two 16-bit unsigned integers.
     uint16x2: types.VertexFormat = "uint16x2"
-    #: Four 16-bit unsigned integers.
     uint16x4: types.VertexFormat = "uint16x4"
-    #: One 16-bit signed integer.
     sint16: types.VertexFormat = "sint16"
-    #: Two 16-bit signed integers.
     sint16x2: types.VertexFormat = "sint16x2"
-    #: Four 16-bit signed integers.
     sint16x4: types.VertexFormat = "sint16x4"
-    #: One 16-bit unsigned normalized value (0..1).
     unorm16: types.VertexFormat = "unorm16"
-    #: Two 16-bit unsigned normalized values (0..1).
     unorm16x2: types.VertexFormat = "unorm16x2"
-    #: Four 16-bit unsigned normalized values (0..1).
     unorm16x4: types.VertexFormat = "unorm16x4"
-    #: One 16-bit signed normalized value (-1..1).
     snorm16: types.VertexFormat = "snorm16"
-    #: Two 16-bit signed normalized values (-1..1).
     snorm16x2: types.VertexFormat = "snorm16x2"
-    #: Four 16-bit signed normalized values (-1..1).
     snorm16x4: types.VertexFormat = "snorm16x4"
-    #: One 16-bit float.
     float16: types.VertexFormat = "float16"
-    #: Two 16-bit floats.
     float16x2: types.VertexFormat = "float16x2"
-    #: Four 16-bit floats.
     float16x4: types.VertexFormat = "float16x4"
-    #: One 32-bit float.
     float32: types.VertexFormat = "float32"
-    #: Two 32-bit floats.
     float32x2: types.VertexFormat = "float32x2"
-    #: Three 32-bit floats.
     float32x3: types.VertexFormat = "float32x3"
-    #: Four 32-bit floats.
     float32x4: types.VertexFormat = "float32x4"
-    #: One 32-bit unsigned integer.
     uint32: types.VertexFormat = "uint32"
-    #: Two 32-bit unsigned integers.
     uint32x2: types.VertexFormat = "uint32x2"
-    #: Three 32-bit unsigned integers.
     uint32x3: types.VertexFormat = "uint32x3"
-    #: Four 32-bit unsigned integers.
     uint32x4: types.VertexFormat = "uint32x4"
-    #: One 32-bit signed integer.
     sint32: types.VertexFormat = "sint32"
-    #: Two 32-bit signed integers.
     sint32x2: types.VertexFormat = "sint32x2"
-    #: Three 32-bit signed integers.
     sint32x3: types.VertexFormat = "sint32x3"
-    #: Four 32-bit signed integers.
     sint32x4: types.VertexFormat = "sint32x4"
-    #: A packed 32-bit value with three 10-bit and one 2-bit unsigned normalized components, presented as a vec4 of float.
     unorm10_10_10_2: types.VertexFormat = "unorm10-10-10-2"
-    #: Four 8-bit unsigned normalized values stored in BGRA order, presented to the shader in RGBA order.
     unorm8x4_bgra: types.VertexFormat = "unorm8x4-bgra"
 
 
 class VertexStepMode(Enum):
-    """How often a vertex buffer is advanced.
-
-    Used in the step_mode field of structs.VertexBufferLayout.
-    """
-
-    #: The buffer is advanced for each vertex.
     vertex: types.VertexStepMode = "vertex"
-    #: The buffer is advanced for each instance.
     instance: types.VertexStepMode = "instance"
 
 
 class LoadOp(Enum):
-    """What happens to the contents of an attachment at the start of a render pass.
-
-    Used in the load_op fields of structs.RenderPassColorAttachment and structs.RenderPassDepthStencilAttachment.
-    """
-
-    #: Keep the existing contents of the attachment.
     load: types.LoadOp = "load"
-    #: Clear the attachment to the clear value (e.g. the clear_value field of structs.RenderPassColorAttachment). Clearing is preferred over load when the old contents are not needed; it can be faster, especially on tiled GPUs.
     clear: types.LoadOp = "clear"
 
 
 class StoreOp(Enum):
-    """What happens to the contents of an attachment at the end of a render pass.
-
-    Used in the store_op fields of structs.RenderPassColorAttachment and structs.RenderPassDepthStencilAttachment.
-    """
-
-    #: Store the results of the render pass in the attachment.
     store: types.StoreOp = "store"
-    #: Discard the results; the contents of the attachment become undefined (zero-initialized when next used).
     discard: types.StoreOp = "discard"
 
 
 class QueryType(Enum):
-    """The type of queries in a GPUQuerySet.
-
-    Used in the type field of structs.QuerySetDescriptor.
-    """
-
-    #: Occlusion queries count the number of samples that pass the depth and stencil tests, see GPURenderPassEncoder.begin_occlusion_query().
     occlusion: types.QueryType = "occlusion"
-    #: Timestamp queries record GPU timestamps. Requires enums.FeatureName.timestamp_query.
     timestamp: types.QueryType = "timestamp"
 
 
 class CanvasAlphaMode(Enum):
-    """How the alpha channel of a canvas texture is interpreted when compositing with the page or window.
-
-    Used in the alpha_mode field of structs.CanvasConfiguration.
-    """
-
-    #: The alpha channel is ignored and the canvas is treated as fully opaque.
     opaque: types.CanvasAlphaMode = "opaque"
-    #: The color channels are expected to be premultiplied by the alpha channel.
     premultiplied: types.CanvasAlphaMode = "premultiplied"
 
 
 class CanvasToneMappingMode(Enum):
-    """How the content of a canvas is tone mapped when displayed.
-
-    Used in the mode field of structs.CanvasToneMapping.
-    """
-
-    #: Color values are clamped to the standard dynamic range (SDR) of the display.
     standard: types.CanvasToneMappingMode = "standard"
-    #: Color values may exceed the SDR range, up to the dynamic range of the display (HDR).
     extended: types.CanvasToneMappingMode = "extended"
 
 
 class DeviceLostReason(Enum):
-    """The reason a GPUDevice was lost.
-
-    Available via the reason property of GPUDeviceLostInfo.
-    """
-
-    #: The device was lost for a reason other than being destroyed, e.g. a driver crash or hardware removal.
     unknown: types.DeviceLostReason = "unknown"
-    #: The device was lost because GPUDevice.destroy() was called.
     destroyed: types.DeviceLostReason = "destroyed"
 
 
 class ErrorFilter(Enum):
-    """The type of error that is captured by an error scope.
-
-    Used in the filter argument of the GPUDevice.push_error_scope() method.
-    """
-
-    #: Captures GPUValidationError errors, which signal incorrect API usage.
     validation: types.ErrorFilter = "validation"
-    #: Captures GPUOutOfMemoryError errors, which signal that there was not enough memory for an operation.
     out_of_memory: types.ErrorFilter = "out-of-memory"
-    #: Captures GPUInternalError errors, which signal failures not caused by incorrect usage (e.g. implementation limits).
     internal: types.ErrorFilter = "internal"
