@@ -128,21 +128,25 @@ def write_types(enums_dict, flags_dict):
             break
 
     # List'm
-    pylines.append(f"# There are {len(enums_dict)} enum types\n")
-    pylines.append(f"# There are {len(flags_dict)} flag types\n")
     pylines.append("__all__ = [")
     for name in sorted([*enums_dict.keys(), *flags_dict.keys()]):
         pylines.append(f'    "{name}",')
     pylines.append("]\n\n")
 
+    # The flag type definitions
+    pylines.append(
+        f"# ---------- There are {len(flags_dict)} flag types --------------------\n"
+    )
+    for name in flags_dict.keys():
+        pylines.append(f"{name} = int | str\n\n")
+
     # The enum type definitions
+    pylines.append(
+        f"# ---------- There are {len(enums_dict)} enum types --------------------\n"
+    )
     for name, enum_dict in enums_dict.items():
         quoted_values = [f'"{f["value"]}"' for f in enum_dict["fields"].values()]
         pylines.append(f"{name} = Literal[{', '.join(quoted_values)}]\n\n")
-
-    # The flag type definitions
-    for name in flags_dict.keys():
-        pylines.append(f"{name} = int | str\n\n")
 
     # Write
     code = format_code("\n".join(pylines))
