@@ -212,9 +212,9 @@ class ImguiWgpuBackend:
             mag_filter=wgpu.FilterMode.linear,
             min_filter=wgpu.FilterMode.linear,
             mipmap_filter=wgpu.FilterMode.linear,
-            address_mode_u=wgpu.AddressMode.repeat,
-            address_mode_v=wgpu.AddressMode.repeat,
-            address_mode_w=wgpu.AddressMode.repeat,
+            address_mode_u=wgpu.AddressMode.clamp_to_edge,
+            address_mode_v=wgpu.AddressMode.clamp_to_edge,
+            address_mode_w=wgpu.AddressMode.clamp_to_edge,
         )
 
         bind_group_layout = self._device.create_bind_group_layout(
