@@ -18,7 +18,7 @@ from typing import Sequence
 from ._coreutils import ArrayLike, CanvasLike
 from . import _classes as classes
 from . import flags
-from . import enums
+from . import types
 
 
 class Struct(Mapping):
@@ -31,7 +31,7 @@ class Struct(Mapping):
         new_indent = indent + "    "
         lines = [f"wgpu.{self.__class__.__name__}("]
         for name, type in self.__annotations__.items():
-            if type.startswith(("flags.", "enums.")):
+            if type.startswith(("flags.", "enums.", "types.")):
                 type = type.split(".")[-1]
             val = self[name]
             if isinstance(val, Struct):
@@ -132,7 +132,7 @@ class RequestAdapterOptions(Struct):
     #:
     feature_level: str = "core"
     #: `.enums.PowerPreference` | None
-    power_preference: enums.PowerPreferenceEnum | None = None
+    power_preference: types.PowerPreference | None = None
     #:
     force_fallback_adapter: bool = False
     #:
@@ -147,10 +147,10 @@ class DeviceDescriptor(Struct):
     #:
     label: str = ""
     #: Sequence[`.enums.FeatureName`]
-    required_features: Sequence[enums.FeatureNameEnum] = ()
+    required_features: Sequence[types.FeatureName] = ()
     #:
     required_limits: dict[str, int | None] | None = None
-    #: `.structs.QueueDescriptorStruct` | None
+    #: `.structs.QueueDescriptor` | None
     default_queue: QueueDescriptorStruct | None = None
 
 
@@ -176,22 +176,22 @@ BufferDescriptorStruct = BufferDescriptor | dict
 class TextureDescriptor(Struct):
     #:
     label: str = ""
-    #: tuple[int, int, int] | `.structs.Extent3DStruct`
+    #: tuple[int, int, int] | `.structs.Extent3D`
     size: tuple[int, int, int] | Extent3DStruct
     #:
     mip_level_count: int = 1
     #:
     sample_count: int = 1
     #: `.enums.TextureDimension`
-    dimension: enums.TextureDimensionEnum = "2d"
+    dimension: types.TextureDimension = "2d"
     #: `.enums.TextureFormat`
-    format: enums.TextureFormatEnum
+    format: types.TextureFormat
     #: `.flags.TextureUsage`
     usage: flags.TextureUsageFlags
     #: Sequence[`.enums.TextureFormat`]
-    view_formats: Sequence[enums.TextureFormatEnum] = ()
+    view_formats: Sequence[types.TextureFormat] = ()
     #: `.enums.TextureViewDimension` | None
-    texture_binding_view_dimension: enums.TextureViewDimensionEnum | None = None
+    texture_binding_view_dimension: types.TextureViewDimension | None = None
 
 
 TextureDescriptorStruct = TextureDescriptor | dict
@@ -202,13 +202,13 @@ class TextureViewDescriptor(Struct):
     #:
     label: str = ""
     #: `.enums.TextureFormat` | None
-    format: enums.TextureFormatEnum | None = None
+    format: types.TextureFormat | None = None
     #: `.enums.TextureViewDimension` | None
-    dimension: enums.TextureViewDimensionEnum | None = None
+    dimension: types.TextureViewDimension | None = None
     #: `.flags.TextureUsage`
     usage: flags.TextureUsageFlags = 0
     #: `.enums.TextureAspect`
-    aspect: enums.TextureAspectEnum = "all"
+    aspect: types.TextureAspect = "all"
     #:
     base_mip_level: int = 0
     #:
@@ -242,23 +242,23 @@ class SamplerDescriptor(Struct):
     #:
     label: str = ""
     #: `.enums.AddressMode`
-    address_mode_u: enums.AddressModeEnum = "clamp-to-edge"
+    address_mode_u: types.AddressMode = "clamp-to-edge"
     #: `.enums.AddressMode`
-    address_mode_v: enums.AddressModeEnum = "clamp-to-edge"
+    address_mode_v: types.AddressMode = "clamp-to-edge"
     #: `.enums.AddressMode`
-    address_mode_w: enums.AddressModeEnum = "clamp-to-edge"
+    address_mode_w: types.AddressMode = "clamp-to-edge"
     #: `.enums.FilterMode`
-    mag_filter: enums.FilterModeEnum = "nearest"
+    mag_filter: types.FilterMode = "nearest"
     #: `.enums.FilterMode`
-    min_filter: enums.FilterModeEnum = "nearest"
+    min_filter: types.FilterMode = "nearest"
     #: `.enums.MipmapFilterMode`
-    mipmap_filter: enums.MipmapFilterModeEnum = "nearest"
+    mipmap_filter: types.MipmapFilterMode = "nearest"
     #:
     lod_min_clamp: float = 0
     #:
     lod_max_clamp: float = 32
     #: `.enums.CompareFunction` | None
-    compare: enums.CompareFunctionEnum | None = None
+    compare: types.CompareFunction | None = None
     #:
     max_anisotropy: int = 1
 
@@ -270,7 +270,7 @@ SamplerDescriptorStruct = SamplerDescriptor | dict
 class BindGroupLayoutDescriptor(Struct):
     #:
     label: str = ""
-    #: Sequence[`.structs.BindGroupLayoutEntryStruct`]
+    #: Sequence[`.structs.BindGroupLayoutEntry`]
     entries: Sequence[BindGroupLayoutEntryStruct]
 
 
@@ -283,13 +283,13 @@ class BindGroupLayoutEntry(Struct):
     binding: int
     #: `.flags.ShaderStage`
     visibility: flags.ShaderStageFlags
-    #: `.structs.BufferBindingLayoutStruct` | None
+    #: `.structs.BufferBindingLayout` | None
     buffer: BufferBindingLayoutStruct | None = None
-    #: `.structs.SamplerBindingLayoutStruct` | None
+    #: `.structs.SamplerBindingLayout` | None
     sampler: SamplerBindingLayoutStruct | None = None
-    #: `.structs.TextureBindingLayoutStruct` | None
+    #: `.structs.TextureBindingLayout` | None
     texture: TextureBindingLayoutStruct | None = None
-    #: `.structs.StorageTextureBindingLayoutStruct` | None
+    #: `.structs.StorageTextureBindingLayout` | None
     storage_texture: StorageTextureBindingLayoutStruct | None = None
 
 
@@ -299,7 +299,7 @@ BindGroupLayoutEntryStruct = BindGroupLayoutEntry | dict
 @dataclass(kw_only=True, repr=False)
 class BufferBindingLayout(Struct):
     #: `.enums.BufferBindingType`
-    type: enums.BufferBindingTypeEnum = "uniform"
+    type: types.BufferBindingType = "uniform"
     #:
     has_dynamic_offset: bool = False
     #:
@@ -312,7 +312,7 @@ BufferBindingLayoutStruct = BufferBindingLayout | dict
 @dataclass(kw_only=True, repr=False)
 class SamplerBindingLayout(Struct):
     #: `.enums.SamplerBindingType`
-    type: enums.SamplerBindingTypeEnum = "filtering"
+    type: types.SamplerBindingType = "filtering"
 
 
 SamplerBindingLayoutStruct = SamplerBindingLayout | dict
@@ -321,9 +321,9 @@ SamplerBindingLayoutStruct = SamplerBindingLayout | dict
 @dataclass(kw_only=True, repr=False)
 class TextureBindingLayout(Struct):
     #: `.enums.TextureSampleType`
-    sample_type: enums.TextureSampleTypeEnum = "float"
+    sample_type: types.TextureSampleType = "float"
     #: `.enums.TextureViewDimension`
-    view_dimension: enums.TextureViewDimensionEnum = "2d"
+    view_dimension: types.TextureViewDimension = "2d"
     #:
     multisampled: bool = False
 
@@ -334,11 +334,11 @@ TextureBindingLayoutStruct = TextureBindingLayout | dict
 @dataclass(kw_only=True, repr=False)
 class StorageTextureBindingLayout(Struct):
     #: `.enums.StorageTextureAccess`
-    access: enums.StorageTextureAccessEnum = "write-only"
+    access: types.StorageTextureAccess = "write-only"
     #: `.enums.TextureFormat`
-    format: enums.TextureFormatEnum
+    format: types.TextureFormat
     #: `.enums.TextureViewDimension`
-    view_dimension: enums.TextureViewDimensionEnum = "2d"
+    view_dimension: types.TextureViewDimension = "2d"
 
 
 StorageTextureBindingLayoutStruct = StorageTextureBindingLayout | dict
@@ -350,7 +350,7 @@ class BindGroupDescriptor(Struct):
     label: str = ""
     #:
     layout: classes.GPUBindGroupLayout
-    #: Sequence[`.structs.BindGroupEntryStruct`]
+    #: Sequence[`.structs.BindGroupEntry`]
     entries: Sequence[BindGroupEntryStruct]
 
 
@@ -361,7 +361,7 @@ BindGroupDescriptorStruct = BindGroupDescriptor | dict
 class BindGroupEntry(Struct):
     #:
     binding: int
-    #: `.GPUBuffer` | GPUSampler | `.GPUTexture` | GPUTextureView | object | `.structs.BufferBindingStruct`
+    #: `.GPUBuffer` | GPUSampler | `.GPUTexture` | GPUTextureView | object | `.structs.BufferBinding`
     resource: (
         classes.GPUBuffer
         | classes.GPUSampler
@@ -407,7 +407,7 @@ class ShaderModuleDescriptor(Struct):
     label: str = ""
     #:
     code: str
-    #: Sequence[`.structs.ShaderModuleCompilationHintStruct`]
+    #: Sequence[`.structs.ShaderModuleCompilationHint`]
     compilation_hints: Sequence[ShaderModuleCompilationHintStruct] = ()
 
 
@@ -419,7 +419,7 @@ class ShaderModuleCompilationHint(Struct):
     #:
     entry_point: str
     #: `.GPUPipelineLayout` | enums.AutoLayoutMode | None
-    layout: classes.GPUPipelineLayout | enums.AutoLayoutModeEnum | None = None
+    layout: classes.GPUPipelineLayout | types.AutoLayoutMode | None = None
 
 
 ShaderModuleCompilationHintStruct = ShaderModuleCompilationHint | dict
@@ -428,7 +428,7 @@ ShaderModuleCompilationHintStruct = ShaderModuleCompilationHint | dict
 @dataclass(kw_only=True, repr=False)
 class PipelineErrorInit(Struct):
     #: `.enums.PipelineErrorReason`
-    reason: enums.PipelineErrorReasonEnum
+    reason: types.PipelineErrorReason
 
 
 PipelineErrorInitStruct = PipelineErrorInit | dict
@@ -452,8 +452,8 @@ class ComputePipelineDescriptor(Struct):
     #:
     label: str = ""
     #: `.GPUPipelineLayout` | enums.AutoLayoutMode
-    layout: classes.GPUPipelineLayout | enums.AutoLayoutModeEnum
-    #: `.structs.ProgrammableStageStruct`
+    layout: classes.GPUPipelineLayout | types.AutoLayoutMode
+    #: `.structs.ProgrammableStage`
     compute: ProgrammableStageStruct
 
 
@@ -465,16 +465,16 @@ class RenderPipelineDescriptor(Struct):
     #:
     label: str = ""
     #: `.GPUPipelineLayout` | enums.AutoLayoutMode
-    layout: classes.GPUPipelineLayout | enums.AutoLayoutModeEnum
-    #: `.structs.VertexStateStruct`
+    layout: classes.GPUPipelineLayout | types.AutoLayoutMode
+    #: `.structs.VertexState`
     vertex: VertexStateStruct
-    #: `.structs.PrimitiveStateStruct` | None
+    #: `.structs.PrimitiveState` | None
     primitive: PrimitiveStateStruct | None = None
-    #: `.structs.DepthStencilStateStruct` | None
+    #: `.structs.DepthStencilState` | None
     depth_stencil: DepthStencilStateStruct | None = None
-    #: `.structs.MultisampleStateStruct` | None
+    #: `.structs.MultisampleState` | None
     multisample: MultisampleStateStruct | None = None
-    #: `.structs.FragmentStateStruct` | None
+    #: `.structs.FragmentState` | None
     fragment: FragmentStateStruct | None = None
 
 
@@ -484,13 +484,13 @@ RenderPipelineDescriptorStruct = RenderPipelineDescriptor | dict
 @dataclass(kw_only=True, repr=False)
 class PrimitiveState(Struct):
     #: `.enums.PrimitiveTopology`
-    topology: enums.PrimitiveTopologyEnum = "triangle-list"
+    topology: types.PrimitiveTopology = "triangle-list"
     #: `.enums.IndexFormat` | None
-    strip_index_format: enums.IndexFormatEnum | None = None
+    strip_index_format: types.IndexFormat | None = None
     #: `.enums.FrontFace`
-    front_face: enums.FrontFaceEnum = "ccw"
+    front_face: types.FrontFace = "ccw"
     #: `.enums.CullMode`
-    cull_mode: enums.CullModeEnum = "none"
+    cull_mode: types.CullMode = "none"
     #:
     unclipped_depth: bool = False
 
@@ -519,7 +519,7 @@ class FragmentState(Struct):
     entry_point: str | None = None
     #:
     constants: dict[str, float] | None = None
-    #: Sequence[`.structs.ColorTargetStateStruct`]
+    #: Sequence[`.structs.ColorTargetState`]
     targets: Sequence[ColorTargetStateStruct]
 
 
@@ -529,8 +529,8 @@ FragmentStateStruct = FragmentState | dict
 @dataclass(kw_only=True, repr=False)
 class ColorTargetState(Struct):
     #: `.enums.TextureFormat`
-    format: enums.TextureFormatEnum
-    #: `.structs.BlendStateStruct` | None
+    format: types.TextureFormat
+    #: `.structs.BlendState` | None
     blend: BlendStateStruct | None = None
     #: `.flags.ColorWrite`
     write_mask: flags.ColorWriteFlags = 0xF
@@ -541,9 +541,9 @@ ColorTargetStateStruct = ColorTargetState | dict
 
 @dataclass(kw_only=True, repr=False)
 class BlendState(Struct):
-    #: `.structs.BlendComponentStruct`
+    #: `.structs.BlendComponent`
     color: BlendComponentStruct
-    #: `.structs.BlendComponentStruct`
+    #: `.structs.BlendComponent`
     alpha: BlendComponentStruct
 
 
@@ -553,11 +553,11 @@ BlendStateStruct = BlendState | dict
 @dataclass(kw_only=True, repr=False)
 class BlendComponent(Struct):
     #: `.enums.BlendOperation`
-    operation: enums.BlendOperationEnum = "add"
+    operation: types.BlendOperation = "add"
     #: `.enums.BlendFactor`
-    src_factor: enums.BlendFactorEnum = "one"
+    src_factor: types.BlendFactor = "one"
     #: `.enums.BlendFactor`
-    dst_factor: enums.BlendFactorEnum = "zero"
+    dst_factor: types.BlendFactor = "zero"
 
 
 BlendComponentStruct = BlendComponent | dict
@@ -566,14 +566,14 @@ BlendComponentStruct = BlendComponent | dict
 @dataclass(kw_only=True, repr=False)
 class DepthStencilState(Struct):
     #: `.enums.TextureFormat`
-    format: enums.TextureFormatEnum
+    format: types.TextureFormat
     #:
     depth_write_enabled: bool | None = None
     #: `.enums.CompareFunction` | None
-    depth_compare: enums.CompareFunctionEnum | None = None
-    #: `.structs.StencilFaceStateStruct` | None
+    depth_compare: types.CompareFunction | None = None
+    #: `.structs.StencilFaceState` | None
     stencil_front: StencilFaceStateStruct | None = None
-    #: `.structs.StencilFaceStateStruct` | None
+    #: `.structs.StencilFaceState` | None
     stencil_back: StencilFaceStateStruct | None = None
     #:
     stencil_read_mask: int = 0xFFFFFFFF
@@ -593,13 +593,13 @@ DepthStencilStateStruct = DepthStencilState | dict
 @dataclass(kw_only=True, repr=False)
 class StencilFaceState(Struct):
     #: `.enums.CompareFunction`
-    compare: enums.CompareFunctionEnum = "always"
+    compare: types.CompareFunction = "always"
     #: `.enums.StencilOperation`
-    fail_op: enums.StencilOperationEnum = "keep"
+    fail_op: types.StencilOperation = "keep"
     #: `.enums.StencilOperation`
-    depth_fail_op: enums.StencilOperationEnum = "keep"
+    depth_fail_op: types.StencilOperation = "keep"
     #: `.enums.StencilOperation`
-    pass_op: enums.StencilOperationEnum = "keep"
+    pass_op: types.StencilOperation = "keep"
 
 
 StencilFaceStateStruct = StencilFaceState | dict
@@ -613,7 +613,7 @@ class VertexState(Struct):
     entry_point: str | None = None
     #:
     constants: dict[str, float] | None = None
-    #: Sequence[`.structs.VertexBufferLayoutStruct`]
+    #: Sequence[`.structs.VertexBufferLayout`]
     buffers: Sequence[VertexBufferLayoutStruct] = ()
 
 
@@ -625,8 +625,8 @@ class VertexBufferLayout(Struct):
     #:
     array_stride: int
     #: `.enums.VertexStepMode`
-    step_mode: enums.VertexStepModeEnum = "vertex"
-    #: Sequence[`.structs.VertexAttributeStruct`]
+    step_mode: types.VertexStepMode = "vertex"
+    #: Sequence[`.structs.VertexAttribute`]
     attributes: Sequence[VertexAttributeStruct]
 
 
@@ -636,7 +636,7 @@ VertexBufferLayoutStruct = VertexBufferLayout | dict
 @dataclass(kw_only=True, repr=False)
 class VertexAttribute(Struct):
     #: `.enums.VertexFormat`
-    format: enums.VertexFormatEnum
+    format: types.VertexFormat
     #:
     offset: int
     #:
@@ -680,10 +680,10 @@ class TexelCopyTextureInfo(Struct):
     texture: classes.GPUTexture
     #:
     mip_level: int = 0
-    #: tuple[int, int, int] | `.structs.Origin3DStruct` | None
+    #: tuple[int, int, int] | `.structs.Origin3D` | None
     origin: tuple[int, int, int] | Origin3DStruct | None = None
     #: `.enums.TextureAspect`
-    aspect: enums.TextureAspectEnum = "all"
+    aspect: types.TextureAspect = "all"
 
 
 TexelCopyTextureInfoStruct = TexelCopyTextureInfo | dict
@@ -724,7 +724,7 @@ ComputePassTimestampWritesStruct = ComputePassTimestampWrites | dict
 class ComputePassDescriptor(Struct):
     #:
     label: str = ""
-    #: `.structs.ComputePassTimestampWritesStruct` | None
+    #: `.structs.ComputePassTimestampWrites` | None
     timestamp_writes: ComputePassTimestampWritesStruct | None = None
 
 
@@ -748,13 +748,13 @@ RenderPassTimestampWritesStruct = RenderPassTimestampWrites | dict
 class RenderPassDescriptor(Struct):
     #:
     label: str = ""
-    #: Sequence[`.structs.RenderPassColorAttachmentStruct`]
+    #: Sequence[`.structs.RenderPassColorAttachment`]
     color_attachments: Sequence[RenderPassColorAttachmentStruct]
-    #: `.structs.RenderPassDepthStencilAttachmentStruct` | None
+    #: `.structs.RenderPassDepthStencilAttachment` | None
     depth_stencil_attachment: RenderPassDepthStencilAttachmentStruct | None = None
     #:
     occlusion_query_set: classes.GPUQuerySet | None = None
-    #: `.structs.RenderPassTimestampWritesStruct` | None
+    #: `.structs.RenderPassTimestampWrites` | None
     timestamp_writes: RenderPassTimestampWritesStruct | None = None
     #:
     max_draw_count: int = 50000000
@@ -771,12 +771,12 @@ class RenderPassColorAttachment(Struct):
     depth_slice: int | None = None
     #:
     resolve_target: classes.GPUTexture | classes.GPUTextureView | None = None
-    #: tuple[float, float, float, float] | `.structs.ColorStruct` | None
+    #: tuple[float, float, float, float] | `.structs.Color` | None
     clear_value: tuple[float, float, float, float] | ColorStruct | None = None
     #: `.enums.LoadOp`
-    load_op: enums.LoadOpEnum
+    load_op: types.LoadOp
     #: `.enums.StoreOp`
-    store_op: enums.StoreOpEnum
+    store_op: types.StoreOp
 
 
 RenderPassColorAttachmentStruct = RenderPassColorAttachment | dict
@@ -789,17 +789,17 @@ class RenderPassDepthStencilAttachment(Struct):
     #:
     depth_clear_value: float | None = None
     #: `.enums.LoadOp` | None
-    depth_load_op: enums.LoadOpEnum | None = None
+    depth_load_op: types.LoadOp | None = None
     #: `.enums.StoreOp` | None
-    depth_store_op: enums.StoreOpEnum | None = None
+    depth_store_op: types.StoreOp | None = None
     #:
     depth_read_only: bool = False
     #:
     stencil_clear_value: int = 0
     #: `.enums.LoadOp` | None
-    stencil_load_op: enums.LoadOpEnum | None = None
+    stencil_load_op: types.LoadOp | None = None
     #: `.enums.StoreOp` | None
-    stencil_store_op: enums.StoreOpEnum | None = None
+    stencil_store_op: types.StoreOp | None = None
     #:
     stencil_read_only: bool = False
 
@@ -812,9 +812,9 @@ class RenderPassLayout(Struct):
     #:
     label: str = ""
     #: Sequence[`.enums.TextureFormat`]
-    color_formats: Sequence[enums.TextureFormatEnum]
+    color_formats: Sequence[types.TextureFormat]
     #: `.enums.TextureFormat` | None
-    depth_stencil_format: enums.TextureFormatEnum | None = None
+    depth_stencil_format: types.TextureFormat | None = None
     #:
     sample_count: int = 1
 
@@ -836,9 +836,9 @@ class RenderBundleEncoderDescriptor(Struct):
     #:
     label: str = ""
     #: Sequence[`.enums.TextureFormat`]
-    color_formats: Sequence[enums.TextureFormatEnum]
+    color_formats: Sequence[types.TextureFormat]
     #: `.enums.TextureFormat` | None
-    depth_stencil_format: enums.TextureFormatEnum | None = None
+    depth_stencil_format: types.TextureFormat | None = None
     #:
     sample_count: int = 1
     #:
@@ -864,7 +864,7 @@ class QuerySetDescriptor(Struct):
     #:
     label: str = ""
     #: `.enums.QueryType`
-    type: enums.QueryTypeEnum
+    type: types.QueryType
     #:
     count: int
 
@@ -875,7 +875,7 @@ QuerySetDescriptorStruct = QuerySetDescriptor | dict
 @dataclass(kw_only=True, repr=False)
 class CanvasToneMapping(Struct):
     #: `.enums.CanvasToneMappingMode`
-    mode: enums.CanvasToneMappingModeEnum = "standard"
+    mode: types.CanvasToneMappingMode = "standard"
 
 
 CanvasToneMappingStruct = CanvasToneMapping | dict
@@ -886,17 +886,17 @@ class CanvasConfiguration(Struct):
     #:
     device: classes.GPUDevice
     #: `.enums.TextureFormat`
-    format: enums.TextureFormatEnum
+    format: types.TextureFormat
     #: `.flags.TextureUsage`
     usage: flags.TextureUsageFlags = 0x10
     #: Sequence[`.enums.TextureFormat`]
-    view_formats: Sequence[enums.TextureFormatEnum] = ()
+    view_formats: Sequence[types.TextureFormat] = ()
     #:
     color_space: str = "srgb"
-    #: `.structs.CanvasToneMappingStruct` | None
+    #: `.structs.CanvasToneMapping` | None
     tone_mapping: CanvasToneMappingStruct | None = None
     #: `.enums.CanvasAlphaMode`
-    alpha_mode: enums.CanvasAlphaModeEnum = "opaque"
+    alpha_mode: types.CanvasAlphaMode = "opaque"
 
 
 CanvasConfigurationStruct = CanvasConfiguration | dict

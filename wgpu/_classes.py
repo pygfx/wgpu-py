@@ -18,7 +18,7 @@ from typing import Sequence
 from ._async import GPUPromise as BaseGPUPromise, AwaitedType
 from ._coreutils import str_flag_to_int, ArrayLike, CanvasLike, NotSupportedError
 from ._diagnostics import diagnostics, texture_format_to_bpp
-from . import flags, enums, structs
+from . import flags, enums, structs, types
 
 
 __all__ = [
@@ -95,7 +95,7 @@ class GPU:
         self,
         *,
         feature_level: str = "core",
-        power_preference: enums.PowerPreferenceEnum | None = None,
+        power_preference: types.PowerPreference | None = None,
         force_fallback_adapter: bool = False,
         canvas: CanvasLike | None = None,
     ) -> GPUAdapter:
@@ -115,7 +115,7 @@ class GPU:
         self,
         *,
         feature_level: str = "core",
-        power_preference: enums.PowerPreferenceEnum | None = None,
+        power_preference: types.PowerPreference | None = None,
         force_fallback_adapter: bool = False,
         canvas: CanvasLike | None = None,
     ) -> GPUPromise[GPUAdapter]:
@@ -177,7 +177,7 @@ class GPU:
 
         return gpu.enumerate_adapters_async()
 
-    def get_preferred_canvas_format(self) -> enums.TextureFormatEnum:
+    def get_preferred_canvas_format(self) -> types.TextureFormat:
         """Not implemented in wgpu-py; use `GPUCanvasContext.get_preferred_format()` instead.
         The WebGPU spec defines this function, but in wgpu there are different
         kinds of canvases which may each prefer/support a different format.
@@ -286,7 +286,7 @@ class GPUCanvasContext:
         """Get capabilities for a native surface."""
         raise NotImplementedError()
 
-    def get_preferred_format(self, adapter: GPUAdapter) -> enums.TextureFormatEnum:
+    def get_preferred_format(self, adapter: GPUAdapter) -> types.TextureFormat:
         """Get the preferred surface texture format."""
         capabilities = self._get_capabilities(adapter)
         formats = capabilities["formats"]
@@ -300,12 +300,12 @@ class GPUCanvasContext:
         self,
         *,
         device: GPUDevice,
-        format: enums.TextureFormatEnum,
+        format: types.TextureFormat,
         usage: flags.TextureUsageFlags = 0x10,
-        view_formats: Sequence[enums.TextureFormatEnum] = (),
+        view_formats: Sequence[types.TextureFormat] = (),
         color_space: str = "srgb",
         tone_mapping: structs.CanvasToneMappingStruct | None = None,
-        alpha_mode: enums.CanvasAlphaModeEnum = "opaque",
+        alpha_mode: types.CanvasAlphaMode = "opaque",
     ) -> None:
         """Configures the presentation context for the associated canvas.
 
@@ -542,7 +542,7 @@ class GPUAdapter:
         self,
         *,
         label: str = "",
-        required_features: Sequence[enums.FeatureNameEnum] = (),
+        required_features: Sequence[types.FeatureName] = (),
         required_limits: dict[str, int | None] | None = None,
         default_queue: structs.QueueDescriptorStruct | None = None,
     ) -> GPUDevice:
@@ -562,7 +562,7 @@ class GPUAdapter:
         self,
         *,
         label: str = "",
-        required_features: Sequence[enums.FeatureNameEnum] = (),
+        required_features: Sequence[types.FeatureName] = (),
         required_limits: dict[str, int | None] | None = None,
         default_queue: structs.QueueDescriptorStruct | None = None,
     ) -> GPUPromise[GPUDevice]:
@@ -766,11 +766,11 @@ class GPUDevice(GPUObjectBase):
         size: tuple[int, int, int] | structs.Extent3DStruct,
         mip_level_count: int = 1,
         sample_count: int = 1,
-        dimension: enums.TextureDimensionEnum = "2d",
-        format: enums.TextureFormatEnum,
+        dimension: types.TextureDimension = "2d",
+        format: types.TextureFormat,
         usage: flags.TextureUsageFlags,
-        view_formats: Sequence[enums.TextureFormatEnum] = (),
-        texture_binding_view_dimension: enums.TextureViewDimensionEnum | None = None,
+        view_formats: Sequence[types.TextureFormat] = (),
+        texture_binding_view_dimension: types.TextureViewDimension | None = None,
     ) -> GPUTexture:
         """Create a `GPUTexture` object.
 
@@ -798,15 +798,15 @@ class GPUDevice(GPUObjectBase):
         self,
         *,
         label: str = "",
-        address_mode_u: enums.AddressModeEnum = "clamp-to-edge",
-        address_mode_v: enums.AddressModeEnum = "clamp-to-edge",
-        address_mode_w: enums.AddressModeEnum = "clamp-to-edge",
-        mag_filter: enums.FilterModeEnum = "nearest",
-        min_filter: enums.FilterModeEnum = "nearest",
-        mipmap_filter: enums.MipmapFilterModeEnum = "nearest",
+        address_mode_u: types.AddressMode = "clamp-to-edge",
+        address_mode_v: types.AddressMode = "clamp-to-edge",
+        address_mode_w: types.AddressMode = "clamp-to-edge",
+        mag_filter: types.FilterMode = "nearest",
+        min_filter: types.FilterMode = "nearest",
+        mipmap_filter: types.MipmapFilterMode = "nearest",
         lod_min_clamp: float = 0,
         lod_max_clamp: float = 32,
-        compare: enums.CompareFunctionEnum | None = None,
+        compare: types.CompareFunction | None = None,
         max_anisotropy: int = 1,
     ) -> GPUSampler:
         """Create a `GPUSampler` object. Samplers specify how a texture is sampled.
@@ -952,7 +952,7 @@ class GPUDevice(GPUObjectBase):
         self,
         *,
         label: str = "",
-        layout: GPUPipelineLayout | enums.AutoLayoutModeEnum,
+        layout: GPUPipelineLayout | types.AutoLayoutMode,
         compute: structs.ProgrammableStageStruct,
     ) -> GPUComputePipeline:
         """Create a `GPUComputePipeline` object.
@@ -968,7 +968,7 @@ class GPUDevice(GPUObjectBase):
         self,
         *,
         label: str = "",
-        layout: GPUPipelineLayout | enums.AutoLayoutModeEnum,
+        layout: GPUPipelineLayout | types.AutoLayoutMode,
         compute: structs.ProgrammableStageStruct,
     ) -> GPUPromise[GPUComputePipeline]:
         """Async version of `create_compute_pipeline()`.
@@ -980,7 +980,7 @@ class GPUDevice(GPUObjectBase):
         self,
         *,
         label: str = "",
-        layout: GPUPipelineLayout | enums.AutoLayoutModeEnum,
+        layout: GPUPipelineLayout | types.AutoLayoutMode,
         vertex: structs.VertexStateStruct,
         primitive: structs.PrimitiveStateStruct | None = None,
         depth_stencil: structs.DepthStencilStateStruct | None = None,
@@ -1123,7 +1123,7 @@ class GPUDevice(GPUObjectBase):
         self,
         *,
         label: str = "",
-        layout: GPUPipelineLayout | enums.AutoLayoutModeEnum,
+        layout: GPUPipelineLayout | types.AutoLayoutMode,
         vertex: structs.VertexStateStruct,
         primitive: structs.PrimitiveStateStruct | None = None,
         depth_stencil: structs.DepthStencilStateStruct | None = None,
@@ -1149,8 +1149,8 @@ class GPUDevice(GPUObjectBase):
         self,
         *,
         label: str = "",
-        color_formats: Sequence[enums.TextureFormatEnum],
-        depth_stencil_format: enums.TextureFormatEnum | None = None,
+        color_formats: Sequence[types.TextureFormat],
+        depth_stencil_format: types.TextureFormat | None = None,
         sample_count: int = 1,
         depth_read_only: bool = False,
         stencil_read_only: bool = False,
@@ -1172,7 +1172,7 @@ class GPUDevice(GPUObjectBase):
         raise NotImplementedError()
 
     def create_query_set(
-        self, *, label: str = "", type: enums.QueryTypeEnum, count: int
+        self, *, label: str = "", type: types.QueryType, count: int
     ) -> GPUQuerySet:
         """Create a `GPUQuerySet` object."""
         raise NotImplementedError()
@@ -1214,7 +1214,8 @@ class GPUBuffer(GPUObjectBase):
         return self._usage
 
     @property
-    def map_state(self) -> enums.BufferMapStateEnum:
+    @property
+    def map_state(self) -> types.BufferMapState:
         """The mapping state of the buffer, see `BufferMapState`."""
         return self._map_state
 
@@ -1402,12 +1403,14 @@ class GPUTexture(GPUObjectBase):
         return self._tex_info["sample_count"]
 
     @property
-    def dimension(self) -> enums.TextureDimensionEnum:
+    @property
+    def dimension(self) -> types.TextureDimension:
         """The dimension of the texture."""
         return self._tex_info["dimension"]
 
     @property
-    def format(self) -> enums.TextureFormatEnum:
+    @property
+    def format(self) -> types.TextureFormat:
         """The format of the texture."""
         return self._tex_info["format"]
 
@@ -1417,7 +1420,8 @@ class GPUTexture(GPUObjectBase):
         return self._tex_info["usage"]
 
     @property
-    def texture_binding_view_dimension(self) -> enums.TextureViewDimensionEnum | None:
+    @property
+    def texture_binding_view_dimension(self) -> types.TextureViewDimension | None:
         """The required texture binding for views, when in compatibility mode.
 
         On devices without the "core-features-and-limits" feature (i.e. compatibility mode),
@@ -1430,10 +1434,10 @@ class GPUTexture(GPUObjectBase):
         self,
         *,
         label: str = "",
-        format: enums.TextureFormatEnum | None = None,
-        dimension: enums.TextureViewDimensionEnum | None = None,
+        format: types.TextureFormat | None = None,
+        dimension: types.TextureViewDimension | None = None,
         usage: flags.TextureUsageFlags = 0,
-        aspect: enums.TextureAspectEnum = "all",
+        aspect: types.TextureAspect = "all",
         base_mip_level: int = 0,
         mip_level_count: int | None = None,
         base_array_layer: int = 0,
@@ -1674,7 +1678,7 @@ class GPURenderCommandsMixin:
     def set_index_buffer(
         self,
         buffer: GPUBuffer,
-        index_format: enums.IndexFormatEnum,
+        index_format: types.IndexFormat,
         offset: int = 0,
         size: int | None = None,
     ) -> None:
@@ -2238,7 +2242,8 @@ class GPUDeviceLostInfo:
         return self._message
 
     @property
-    def reason(self) -> enums.DeviceLostReasonEnum:
+    @property
+    def reason(self) -> types.DeviceLostReason:
         """The reason (enums.GPUDeviceLostReason) for the device getting lost. Can be None."""
         return self._reason
 
@@ -2283,7 +2288,8 @@ class GPUPipelineError(Exception):
         self._options = options
 
     @property
-    def reason(self) -> enums.PipelineErrorReasonEnum:
+    @property
+    def reason(self) -> types.PipelineErrorReason:
         """The reason for the failure."""
         return self.args[0]
 
@@ -2311,7 +2317,8 @@ class GPUCompilationMessage:
         raise NotSupportedError()
 
     @property
-    def type(self) -> enums.CompilationMessageTypeEnum:
+    @property
+    def type(self) -> types.CompilationMessageType:
         """The type of warning/problem."""
         raise NotSupportedError()
 
@@ -2357,7 +2364,8 @@ class GPUQuerySet(GPUObjectBase):
         self._count = count
 
     @property
-    def type(self) -> enums.QueryTypeEnum:
+    @property
+    def type(self) -> types.QueryType:
         """The type of the queries managed by this queryset."""
         return self._type
 

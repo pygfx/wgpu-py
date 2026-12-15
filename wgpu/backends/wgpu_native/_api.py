@@ -25,7 +25,7 @@ from typing import NoReturn, Sequence
 
 from ..._coreutils import str_flag_to_int, ArrayLike, CanvasLike
 from ..._async import AwaitedType
-from ... import classes, flags, enums, structs
+from ... import classes, flags, enums, structs, types
 
 from ._ffi import ffi, lib
 from ._mappings import cstructfield2enum, enummap, enum_str2int, enum_int2str
@@ -461,7 +461,7 @@ class GPU(classes.GPU):
         self,
         *,
         feature_level: str = "core",
-        power_preference: enums.PowerPreferenceEnum | None = None,
+        power_preference: types.PowerPreference | None = None,
         force_fallback_adapter: bool = False,
         canvas: CanvasLike | None = None,
     ) -> GPUPromise[GPUAdapter]:
@@ -1099,7 +1099,7 @@ class GPUAdapter(classes.GPUAdapter):
         self,
         *,
         label: str = "",
-        required_features: Sequence[enums.FeatureNameEnum] = (),
+        required_features: Sequence[types.FeatureName] = (),
         required_limits: dict[str, int | None] | None = None,
         default_queue: structs.QueueDescriptorStruct | None = None,
     ) -> GPUPromise[GPUDevice]:
@@ -1115,7 +1115,7 @@ class GPUAdapter(classes.GPUAdapter):
     def _request_device_async(
         self,
         label: str,
-        required_features: Sequence[enums.FeatureNameEnum],
+        required_features: Sequence[types.FeatureName],
         required_limits: dict[str, int],
         default_queue: structs.QueueDescriptorStruct,
         trace_path: str,
@@ -1480,11 +1480,11 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         size: tuple[int, int, int] | structs.Extent3DStruct,
         mip_level_count: int = 1,
         sample_count: int = 1,
-        dimension: enums.TextureDimensionEnum = "2d",
-        format: enums.TextureFormatEnum,
+        dimension: types.TextureDimension = "2d",
+        format: types.TextureFormat,
         usage: flags.TextureUsageFlags,
-        view_formats: Sequence[enums.TextureFormatEnum] = (),
-        texture_binding_view_dimension: enums.TextureViewDimensionEnum | None = None,
+        view_formats: Sequence[types.TextureFormat] = (),
+        texture_binding_view_dimension: types.TextureViewDimension | None = None,
     ) -> GPUTexture:
         if isinstance(usage, str):
             usage = str_flag_to_int(flags.TextureUsage, usage)
@@ -1554,15 +1554,15 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         self,
         *,
         label: str = "",
-        address_mode_u: enums.AddressModeEnum = "clamp-to-edge",
-        address_mode_v: enums.AddressModeEnum = "clamp-to-edge",
-        address_mode_w: enums.AddressModeEnum = "clamp-to-edge",
-        mag_filter: enums.FilterModeEnum = "nearest",
-        min_filter: enums.FilterModeEnum = "nearest",
-        mipmap_filter: enums.MipmapFilterModeEnum = "nearest",
+        address_mode_u: types.AddressMode = "clamp-to-edge",
+        address_mode_v: types.AddressMode = "clamp-to-edge",
+        address_mode_w: types.AddressMode = "clamp-to-edge",
+        mag_filter: types.FilterMode = "nearest",
+        min_filter: types.FilterMode = "nearest",
+        mipmap_filter: types.MipmapFilterMode = "nearest",
         lod_min_clamp: float = 0,
         lod_max_clamp: float = 32,
-        compare: enums.CompareFunctionEnum | None = None,
+        compare: types.CompareFunction | None = None,
         max_anisotropy: int = 1,
     ) -> GPUSampler:
         # H: nextInChain: WGPUChainedStruct *, label: WGPUStringView, addressModeU: WGPUAddressMode, addressModeV: WGPUAddressMode, addressModeW: WGPUAddressMode, magFilter: WGPUFilterMode, minFilter: WGPUFilterMode, mipmapFilter: WGPUMipmapFilterMode, lodMinClamp: float, lodMaxClamp: float, compare: WGPUCompareFunction, maxAnisotropy: int
@@ -1911,7 +1911,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         self,
         *,
         label: str = "",
-        layout: GPUPipelineLayout | enums.AutoLayoutModeEnum,
+        layout: GPUPipelineLayout | types.AutoLayoutMode,
         compute: structs.ProgrammableStageStruct,
     ) -> GPUComputePipeline:
         descriptor = self._create_compute_pipeline_descriptor(label, layout, compute)
@@ -1923,7 +1923,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         self,
         *,
         label: str = "",
-        layout: GPUPipelineLayout | enums.AutoLayoutModeEnum,
+        layout: GPUPipelineLayout | types.AutoLayoutMode,
         compute: structs.ProgrammableStageStruct,
     ) -> GPUPromise[GPUComputePipeline]:
         descriptor = self._create_compute_pipeline_descriptor(label, layout, compute)
@@ -1978,7 +1978,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
     def _create_compute_pipeline_descriptor(
         self,
         label: str,
-        layout: GPUPipelineLayout | enums.AutoLayoutModeEnum,
+        layout: GPUPipelineLayout | types.AutoLayoutMode,
         compute: structs.ProgrammableStage,
     ):
         check_struct("ProgrammableStage", compute)
@@ -2016,7 +2016,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         self,
         *,
         label: str = "",
-        layout: GPUPipelineLayout | enums.AutoLayoutModeEnum,
+        layout: GPUPipelineLayout | types.AutoLayoutMode,
         vertex: structs.VertexStateStruct,
         primitive: structs.PrimitiveStateStruct | None = None,
         depth_stencil: structs.DepthStencilStateStruct | None = None,
@@ -2036,7 +2036,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         self,
         *,
         label: str = "",
-        layout: GPUPipelineLayout | enums.AutoLayoutModeEnum,
+        layout: GPUPipelineLayout | types.AutoLayoutMode,
         vertex: structs.VertexStateStruct,
         primitive: structs.PrimitiveStateStruct | None = None,
         depth_stencil: structs.DepthStencilStateStruct | None = None,
@@ -2100,7 +2100,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
     def _create_render_pipeline_descriptor(
         self,
         label: str,
-        layout: GPUPipelineLayout | enums.AutoLayoutModeEnum,
+        layout: GPUPipelineLayout | types.AutoLayoutMode,
         vertex: structs.VertexState,
         primitive: structs.PrimitiveState,
         depth_stencil: structs.DepthStencilState,
@@ -2349,8 +2349,8 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         self,
         *,
         label: str = "",
-        color_formats: Sequence[enums.TextureFormatEnum],
-        depth_stencil_format: enums.TextureFormatEnum | None = None,
+        color_formats: Sequence[types.TextureFormat],
+        depth_stencil_format: types.TextureFormat | None = None,
         sample_count: int = 1,
         depth_read_only: bool = False,
         stencil_read_only: bool = False,
@@ -2382,7 +2382,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         return result
 
     def create_query_set(
-        self, *, label: str = "", type: enums.QueryTypeEnum, count: int
+        self, *, label: str = "", type: types.QueryType, count: int
     ) -> GPUQuerySet:
         return self._create_query_set(label, type, count, None)
 
@@ -2706,10 +2706,10 @@ class GPUTexture(classes.GPUTexture, GPUObjectBase):
         self,
         *,
         label: str = "",
-        format: enums.TextureFormatEnum | None = None,
-        dimension: enums.TextureViewDimensionEnum | None = None,
+        format: types.TextureFormat | None = None,
+        dimension: types.TextureViewDimension | None = None,
         usage: flags.TextureUsageFlags = 0,
-        aspect: enums.TextureAspectEnum = "all",
+        aspect: types.TextureAspect = "all",
         base_mip_level: int = 0,
         mip_level_count: int | None = None,
         base_array_layer: int = 0,
@@ -3020,7 +3020,7 @@ class GPURenderCommandsMixin(classes.GPURenderCommandsMixin):
     def set_index_buffer(
         self,
         buffer: GPUBuffer,
-        index_format: enums.IndexFormatEnum,
+        index_format: types.IndexFormat,
         offset: int = 0,
         size: int | None = None,
     ) -> None:
