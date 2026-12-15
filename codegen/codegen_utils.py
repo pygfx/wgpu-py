@@ -117,20 +117,11 @@ def dict_deep_merge(a: dict, b: dict, allow_add: bool = True) -> dict:
     return result
 
 
-# Maps the definitions prefix to the (prefix, suffix) used in generated code
-_runtime_type_map = {
-    "enums": ("types", ""),
-    "flags": ("types", ""),
-    "structs": ("types", ""),
-}
-
-
 def to_runtime_type(type_str: str) -> str:
     """Triage a type string from the definitions to the runtime form used in
-    generated code. The definitions use the prefix plus the suffix-free
-    name (e.g. "enums.PowerPreference"); the generated code uses the
-    runtime names (e.g. "types.PowerPreference" and "types.Extent3D").
-    References that already have the suffix are left alone.
+    generated code. The definitions use a prefix plus the suffix-free name
+    (e.g. "enums.PowerPreference"); the generated code refers to the type
+    definitions in the types module (e.g. "types.PowerPreference").
     """
     # Split the string into words and separators, so that each api type
     # reference (e.g. "enums.PowerPreference") can be processed in isolation
@@ -150,14 +141,8 @@ def to_runtime_type(type_str: str) -> str:
     # Rewrite each api type reference to its runtime form
     for i, word in enumerate(parts):
         prefix, dot, name = word.partition(".")
-        if not (dot and prefix in _runtime_type_map):
-            continue
-        if not name:
-            continue
-        runtime_prefix, suffix = _runtime_type_map[prefix]
-        if suffix and name.endswith(suffix):
-            continue  # already has the suffix
-        parts[i] = f"{runtime_prefix}.{name}{suffix}"
+        if dot and prefix in ("enums", "flags", "structs"):
+            parts[i] = f"types.{name}"
 
     return "".join(parts)
 
