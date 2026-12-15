@@ -14,7 +14,7 @@ import os
 import re
 import shutil
 import sys
-import textwrap
+import inspect
 
 ROOT_DIR = os.path.abspath(os.path.join(__file__, "..", ".."))
 sys.path.insert(0, ROOT_DIR)
@@ -107,20 +107,20 @@ for module, hide_class_signature in [(wgpu.classes, True)]:
     for cls_name in module.__all__:
         cls = getattr(module, cls_name)
         # Class docstring
-        docs = resolve_crossrefs(cls.__doc__)
+        docs = resolve_crossrefs(inspect.cleandoc(cls.__doc__ or ""))
         if hide_class_signature:
-            docs = cls.__name__ + "()\n\n" + textwrap.indent(docs, "    ")
+            docs = cls.__name__ + "()\n\n" + docs
         cls.__doc__ = docs or None
         # Docstring of methods
         for method in cls.__dict__.values():
             if callable(method) and hasattr(method, "__code__"):
-                docs = resolve_crossrefs(method.__doc__)
+                docs = resolve_crossrefs(inspect.cleandoc(method.__doc__ or ""))
                 if (
                     method.__code__.co_argcount == 1
                     and method.__code__.co_kwonlyargcount > 0
                 ):
                     sig = method.__name__ + "(**parameters)"
-                    docs = sig + "\n\n" + textwrap.indent(docs, "        ")
+                    docs = sig + "\n\n" + docs
                 method.__doc__ = docs or None
 
 
