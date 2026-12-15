@@ -2249,7 +2249,7 @@ class GPUDeviceLostInfo:
 
 
 class DrawCancelled(Exception):
-    """An excepion raised to cancel a draw when the surface texture could not be obtained,
+    """An exception raised to cancel a draw when the surface texture could not be obtained,
     e.g. because the window is hidden or occluded.
     """
 

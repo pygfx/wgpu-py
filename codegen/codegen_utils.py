@@ -147,15 +147,6 @@ def to_runtime_type(type_str: str) -> str:
     return "".join(parts)
 
 
-def indent_code(text: str, indent=4) -> str:
-    text = text.strip()
-    lines = []
-    for line in text.split("\n"):
-        lines.append(" " * indent + line.rstrip())
-    lines.append("")
-    return "\n".join(lines)
-
-
 class FormatError(Exception):
     pass
 

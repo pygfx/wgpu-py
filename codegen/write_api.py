@@ -1,11 +1,11 @@
 import re
+import textwrap
 
 from codegen_utils import (
     print,
     dict_deep_merge,
     to_runtime_type,
     format_code,
-    indent_code,
     read_file,
     write_file,
 )
@@ -71,7 +71,8 @@ def write_flags(flags_dict):
     # The flags definitions
     for name, flag_dict in flags_dict.items():
         pylines.append(f"class {name}(Flags):\n")
-        pylines.append(f'    """{indent_code(flag_dict["doc"])}"""')
+        doc = textwrap.indent(flag_dict["doc"].strip(), "    ") + "\n"
+        pylines.append(f'    """{doc}"""')
         for field_name, field_dict in flag_dict["fields"].items():
             pylines.append(f"#: {field_dict['doc']}")
             pylines.append(f"    {field_name} = {field_dict['value']!r}")
@@ -104,7 +105,8 @@ def write_enums(enums_dict):
     # The enum definitions
     for name, enum_dict in enums_dict.items():
         pylines.append(f"class {name}(Enum):\n")
-        pylines.append(f'    """{indent_code(enum_dict["doc"])}"""')
+        doc = textwrap.indent(enum_dict["doc"].strip(), "    ") + "\n"
+        pylines.append(f'    """{doc}"""')
         for field_name, field_dict in enum_dict["fields"].items():
             pylines.append(f"#: {field_dict['doc']}")
             pylines.append(f'    {field_name}: types.{name} = "{field_dict["value"]}"')

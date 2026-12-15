@@ -14,6 +14,7 @@ import os
 import re
 import shutil
 import sys
+import textwrap
 
 ROOT_DIR = os.path.abspath(os.path.join(__file__, "..", ".."))
 sys.path.insert(0, ROOT_DIR)
@@ -108,7 +109,7 @@ for module, hide_class_signature in [(wgpu.classes, True)]:
         # Class docstring
         docs = resolve_crossrefs(cls.__doc__)
         if hide_class_signature:
-            docs = cls.__name__ + "()\n\n    " + docs
+            docs = cls.__name__ + "()\n\n" + textwrap.indent(docs, "    ")
         cls.__doc__ = docs or None
         # Docstring of methods
         for method in cls.__dict__.values():
@@ -119,7 +120,7 @@ for module, hide_class_signature in [(wgpu.classes, True)]:
                     and method.__code__.co_kwonlyargcount > 0
                 ):
                     sig = method.__name__ + "(**parameters)"
-                    docs = sig + "\n\n        " + docs
+                    docs = sig + "\n\n" + textwrap.indent(docs, "        ")
                 method.__doc__ = docs or None
 
 
