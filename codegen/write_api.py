@@ -261,8 +261,14 @@ def write_structs(structs_dict):
             ]
         doclines += ["", "    Arguments:"]
         for field_name, field_dict in fields.items():
+            field_type = field_dict["type"]
             field_doc = field_dict.get("doc", "").strip() or "-"
-            doclines.append(f"        {field_name}: {field_doc}")
+            field_default = field_dict.get("default", "")
+            # Auto-mention the default value, so the field doc does not have to.
+            if field_default and "default" not in field_doc.lower():
+                field_doc += f" Default {field_default}."
+            doclines.append(f"        {field_name} ({field_type}): {field_doc}")
+
         doclines += ['    """']
         for i in range(len(doclines) - 1, 0, -1):  # avoid double blank lines
             if doclines[i].strip() == doclines[i - 1].strip() == "":
