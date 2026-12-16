@@ -1591,54 +1591,6 @@ The event is passed to the callback set via the onuncapturederror property of GP
 '''
 fields.error.doc = 'The GPUError (GPUValidationError, GPUOutOfMemoryError or GPUInternalError) that was not captured by an error scope.'
 
-[structs.Color]
-doc = '''
-An RGBA color with floating point components.
-
-Can also be given as a tuple (r, g, b, a). Used e.g. in the clear_value field of structs.RenderPassColorAttachment.
-'''
-fields.r.doc = 'The red component.'
-
-fields.g.doc = 'The green component.'
-
-fields.b.doc = 'The blue component.'
-
-fields.a.doc = 'The alpha component.'
-
-[structs.Origin2D]
-doc = '''
-A 2D origin (offset) in a texture or image, in texels.
-
-Can also be given as a tuple (x, y).
-'''
-fields.x.doc = 'The x coordinate (horizontal). Defaults to 0.'
-
-fields.y.doc = 'The y coordinate (vertical). Defaults to 0.'
-
-[structs.Origin3D]
-doc = '''
-A 3D origin (offset) in a texture, in texels.
-
-Can also be given as a tuple (x, y, z).
-'''
-fields.x.doc = 'The x coordinate (horizontal). Defaults to 0.'
-
-fields.y.doc = 'The y coordinate (vertical). Defaults to 0.'
-
-fields.z.doc = 'The z coordinate (depth, or array layer). Defaults to 0.'
-
-[structs.Extent3D]
-doc = '''
-A 3D size (extent) of a texture, in texels.
-
-Can also be given as a tuple (width, height, depth_or_array_layers).
-'''
-fields.width.doc = 'The width of the extent.'
-
-fields.height.doc = 'The height of the extent. Defaults to 1.'
-
-fields.depth_or_array_layers.doc = 'The depth (for 3D textures) or the number of array layers (for other textures). Defaults to 1.'
-
 # ==== classes =====================================================================================
 # ==================================================================================================
 

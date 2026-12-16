@@ -696,7 +696,7 @@ fields.mapped_at_creation.default = 'False'
 fields.label.type = 'str'
 fields.label.default = '""'
 
-fields.size.type = 'tuple[int, int, int] | structs.Extent3D'
+fields.size.type = 'tuple[int, int, int]'
 fields.size.default = ''
 
 fields.mip_level_count.type = 'int'
@@ -1134,7 +1134,7 @@ fields.texture.default = ''
 fields.mip_level.type = 'int'
 fields.mip_level.default = '0'
 
-fields.origin.type = 'tuple[int, int, int] | structs.Origin3D | None'
+fields.origin.type = 'tuple[int, int, int] | None'
 fields.origin.default = 'None'
 
 fields.aspect.type = 'enums.TextureAspect'
@@ -1147,7 +1147,7 @@ fields.texture.default = ''
 fields.mip_level.type = 'int'
 fields.mip_level.default = '0'
 
-fields.origin.type = 'tuple[int, int, int] | structs.Origin3D | None'
+fields.origin.type = 'tuple[int, int, int] | None'
 fields.origin.default = 'None'
 
 fields.aspect.type = 'enums.TextureAspect'
@@ -1163,7 +1163,7 @@ fields.premultiplied_alpha.default = 'False'
 fields.source.type = 'ArrayLike | CanvasLike | object'
 fields.source.default = ''
 
-fields.origin.type = 'tuple[int, int] | structs.Origin2D | None'
+fields.origin.type = 'tuple[int, int] | None'
 fields.origin.default = 'None'
 
 fields.flip_y.type = 'bool'
@@ -1233,7 +1233,7 @@ fields.depth_slice.default = 'None'
 fields.resolve_target.type = 'GPUTexture | GPUTextureView | None'
 fields.resolve_target.default = 'None'
 
-fields.clear_value.type = 'tuple[float, float, float, float] | structs.Color | None'
+fields.clear_value.type = 'tuple[float, float, float, float] | None'
 fields.clear_value.default = 'None'
 
 fields.load_op.type = 'enums.LoadOp'
@@ -1349,46 +1349,6 @@ fields.alpha_mode.default = '"opaque"'
 [structs.UncapturedErrorEventInit]
 fields.error.type = 'GPUError'
 fields.error.default = ''
-
-[structs.Color]
-fields.r.type = 'float'
-fields.r.default = ''
-
-fields.g.type = 'float'
-fields.g.default = ''
-
-fields.b.type = 'float'
-fields.b.default = ''
-
-fields.a.type = 'float'
-fields.a.default = ''
-
-[structs.Origin2D]
-fields.x.type = 'int'
-fields.x.default = '0'
-
-fields.y.type = 'int'
-fields.y.default = '0'
-
-[structs.Origin3D]
-fields.x.type = 'int'
-fields.x.default = '0'
-
-fields.y.type = 'int'
-fields.y.default = '0'
-
-fields.z.type = 'int'
-fields.z.default = '0'
-
-[structs.Extent3D]
-fields.width.type = 'int'
-fields.width.default = ''
-
-fields.height.type = 'int'
-fields.height.default = '1'
-
-fields.depth_or_array_layers.type = 'int'
-fields.depth_or_array_layers.default = '1'
 
 # ==== classes =====================================================================================
 # ==================================================================================================
@@ -1976,7 +1936,7 @@ args.source.default = ''
 args.destination.type = 'structs.TexelCopyTextureInfo'
 args.destination.default = ''
 
-args.copy_size.type = 'tuple[int, int, int] | structs.Extent3D'
+args.copy_size.type = 'tuple[int, int, int]'
 args.copy_size.default = ''
 
 [classes.GPUCommandEncoder.methods.copy_texture_to_buffer]
@@ -1987,7 +1947,7 @@ args.source.default = ''
 args.destination.type = 'structs.TexelCopyBufferInfo'
 args.destination.default = ''
 
-args.copy_size.type = 'tuple[int, int, int] | structs.Extent3D'
+args.copy_size.type = 'tuple[int, int, int]'
 args.copy_size.default = ''
 
 [classes.GPUCommandEncoder.methods.copy_texture_to_texture]
@@ -1998,7 +1958,7 @@ args.source.default = ''
 args.destination.type = 'structs.TexelCopyTextureInfo'
 args.destination.default = ''
 
-args.copy_size.type = 'tuple[int, int, int] | structs.Extent3D'
+args.copy_size.type = 'tuple[int, int, int]'
 args.copy_size.default = ''
 
 [classes.GPUCommandEncoder.methods.clear_buffer]
@@ -2167,7 +2127,7 @@ args.height.default = ''
 
 [classes.GPURenderPassEncoder.methods.set_blend_constant]
 return_type = 'None'
-args.color.type = 'tuple[float, float, float, float] | structs.Color'
+args.color.type = 'tuple[float, float, float, float]'
 args.color.default = ''
 
 [classes.GPURenderPassEncoder.methods.set_stencil_reference]
@@ -2340,7 +2300,7 @@ args.data.default = ''
 args.data_layout.type = 'structs.TexelCopyBufferLayout'
 args.data_layout.default = ''
 
-args.size.type = 'tuple[int, int, int] | structs.Extent3D'
+args.size.type = 'tuple[int, int, int]'
 args.size.default = ''
 
 [classes.GPUQueue.methods.copy_external_image_to_texture]
@@ -2351,7 +2311,7 @@ args.source.default = ''
 args.destination.type = 'structs.CopyExternalImageDestInfo'
 args.destination.default = ''
 
-args.copy_size.type = 'tuple[int, int, int] | structs.Extent3D'
+args.copy_size.type = 'tuple[int, int, int]'
 args.copy_size.default = ''
 
 # ---- GPUQuerySet ---------------------------------------------------------------------------------

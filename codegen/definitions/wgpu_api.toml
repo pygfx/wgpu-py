@@ -1238,7 +1238,7 @@ fields.label.type = 'str'
 fields.label.default = '""'
 
 fields.size.doc = 'The size of the texture as a structs.Extent3D, or a tuple of (width, height, depth_or_array_layers). Height and depth default to 1.'
-fields.size.type = 'tuple[int, int, int] | structs.Extent3D'
+fields.size.type = 'tuple[int, int, int]'
 fields.size.default = ''
 
 fields.mip_level_count.doc = 'The number of mip levels. Defaults to 1.'
@@ -1974,7 +1974,7 @@ fields.mip_level.type = 'int'
 fields.mip_level.default = '0'
 
 fields.origin.doc = 'The origin of the copy in the texture, as a structs.Origin3D or a tuple (x, y, z). Defaults to (0, 0, 0).'
-fields.origin.type = 'tuple[int, int, int] | structs.Origin3D | None'
+fields.origin.type = 'tuple[int, int, int] | None'
 fields.origin.default = 'None'
 
 fields.aspect.doc = 'Which aspect of the texture to copy, see enums.TextureAspect. Defaults to all.'
@@ -2100,7 +2100,7 @@ fields.resolve_target.type = 'GPUTexture | GPUTextureView | None'
 fields.resolve_target.default = 'None'
 
 fields.clear_value.doc = 'The color to clear the attachment to if load_op is clear, as a structs.Color or a tuple (r, g, b, a). Defaults to transparent black.'
-fields.clear_value.type = 'tuple[float, float, float, float] | structs.Color | None'
+fields.clear_value.type = 'tuple[float, float, float, float] | None'
 fields.clear_value.default = 'None'
 
 fields.load_op.doc = 'What to do with the existing contents at the start of the pass, see enums.LoadOp.'
@@ -2298,78 +2298,6 @@ The event is passed to the callback set via the onuncapturederror property of GP
 fields.error.doc = 'The GPUError (GPUValidationError, GPUOutOfMemoryError or GPUInternalError) that was not captured by an error scope.'
 fields.error.type = 'GPUError'
 fields.error.default = ''
-
-[structs.Color]
-doc = '''
-An RGBA color with floating point components.
-
-Can also be given as a tuple (r, g, b, a). Used e.g. in the clear_value field of structs.RenderPassColorAttachment.
-'''
-fields.r.doc = 'The red component.'
-fields.r.type = 'float'
-fields.r.default = ''
-
-fields.g.doc = 'The green component.'
-fields.g.type = 'float'
-fields.g.default = ''
-
-fields.b.doc = 'The blue component.'
-fields.b.type = 'float'
-fields.b.default = ''
-
-fields.a.doc = 'The alpha component.'
-fields.a.type = 'float'
-fields.a.default = ''
-
-[structs.Origin2D]
-doc = '''
-A 2D origin (offset) in a texture or image, in texels.
-
-Can also be given as a tuple (x, y).
-'''
-fields.x.doc = 'The x coordinate (horizontal). Defaults to 0.'
-fields.x.type = 'int'
-fields.x.default = '0'
-
-fields.y.doc = 'The y coordinate (vertical). Defaults to 0.'
-fields.y.type = 'int'
-fields.y.default = '0'
-
-[structs.Origin3D]
-doc = '''
-A 3D origin (offset) in a texture, in texels.
-
-Can also be given as a tuple (x, y, z).
-'''
-fields.x.doc = 'The x coordinate (horizontal). Defaults to 0.'
-fields.x.type = 'int'
-fields.x.default = '0'
-
-fields.y.doc = 'The y coordinate (vertical). Defaults to 0.'
-fields.y.type = 'int'
-fields.y.default = '0'
-
-fields.z.doc = 'The z coordinate (depth, or array layer). Defaults to 0.'
-fields.z.type = 'int'
-fields.z.default = '0'
-
-[structs.Extent3D]
-doc = '''
-A 3D size (extent) of a texture, in texels.
-
-Can also be given as a tuple (width, height, depth_or_array_layers).
-'''
-fields.width.doc = 'The width of the extent.'
-fields.width.type = 'int'
-fields.width.default = ''
-
-fields.height.doc = 'The height of the extent. Defaults to 1.'
-fields.height.type = 'int'
-fields.height.default = '1'
-
-fields.depth_or_array_layers.doc = 'The depth (for 3D textures) or the number of array layers (for other textures). Defaults to 1.'
-fields.depth_or_array_layers.type = 'int'
-fields.depth_or_array_layers.default = '1'
 
 # ==== classes =====================================================================================
 # ==================================================================================================
@@ -3312,7 +3240,7 @@ args.destination.type = 'structs.TexelCopyTextureInfo'
 args.destination.default = ''
 
 args.copy_size.doc = 'A structs.Extent3D (or tuple) with the size of the region to copy, in texels.'
-args.copy_size.type = 'tuple[int, int, int] | structs.Extent3D'
+args.copy_size.type = 'tuple[int, int, int]'
 args.copy_size.default = ''
 
 [classes.GPUCommandEncoder.methods.copy_texture_to_buffer]
@@ -3331,7 +3259,7 @@ args.destination.type = 'structs.TexelCopyBufferInfo'
 args.destination.default = ''
 
 args.copy_size.doc = 'A structs.Extent3D (or tuple) with the size of the region to copy, in texels.'
-args.copy_size.type = 'tuple[int, int, int] | structs.Extent3D'
+args.copy_size.type = 'tuple[int, int, int]'
 args.copy_size.default = ''
 
 [classes.GPUCommandEncoder.methods.copy_texture_to_texture]
@@ -3351,7 +3279,7 @@ args.destination.type = 'structs.TexelCopyTextureInfo'
 args.destination.default = ''
 
 args.copy_size.doc = 'A structs.Extent3D (or tuple) with the size of the region to copy, in texels.'
-args.copy_size.type = 'tuple[int, int, int] | structs.Extent3D'
+args.copy_size.type = 'tuple[int, int, int]'
 args.copy_size.default = ''
 
 [classes.GPUCommandEncoder.methods.clear_buffer]
@@ -3647,7 +3575,7 @@ Defaults to transparent black (0, 0, 0, 0).
 '''
 return_type = 'None'
 args.color.doc = 'The color, as a structs.Color or a tuple (r, g, b, a).'
-args.color.type = 'tuple[float, float, float, float] | structs.Color'
+args.color.type = 'tuple[float, float, float, float]'
 args.color.default = ''
 
 [classes.GPURenderPassEncoder.methods.set_stencil_reference]
@@ -3967,7 +3895,7 @@ args.data_layout.type = 'structs.TexelCopyBufferLayout'
 args.data_layout.default = ''
 
 args.size.doc = 'A structs.Extent3D (or tuple) with the size of the region to write, in texels.'
-args.size.type = 'tuple[int, int, int] | structs.Extent3D'
+args.size.type = 'tuple[int, int, int]'
 args.size.default = ''
 
 [classes.GPUQueue.methods.read_buffer]

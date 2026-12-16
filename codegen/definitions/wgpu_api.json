@@ -1030,7 +1030,7 @@
           "doc": "A human-readable label for the texture, used in debugging and error messages."
         },
         "size": {
-          "type": "tuple[int, int, int] | structs.Extent3D",
+          "type": "tuple[int, int, int]",
           "default": "",
           "doc": "The size of the texture as a structs.Extent3D, or a tuple of (width, height, depth_or_array_layers). Height and depth default to 1."
         },
@@ -1824,7 +1824,7 @@
         "texture": { "type": "GPUTexture", "default": "", "doc": "The GPUTexture to copy to or from." },
         "mip_level": { "type": "int", "default": "0", "doc": "The mip level to copy to or from. Defaults to 0." },
         "origin": {
-          "type": "tuple[int, int, int] | structs.Origin3D | None",
+          "type": "tuple[int, int, int] | None",
           "default": "None",
           "doc": "The origin of the copy in the texture, as a structs.Origin3D or a tuple (x, y, z). Defaults to (0, 0, 0)."
         },
@@ -1964,7 +1964,7 @@
           "doc": "An optional GPUTextureView to resolve the (multisampled) view into at the end of the pass."
         },
         "clear_value": {
-          "type": "tuple[float, float, float, float] | structs.Color | None",
+          "type": "tuple[float, float, float, float] | None",
           "default": "None",
           "doc": "The color to clear the attachment to if load_op is clear, as a structs.Color or a tuple (r, g, b, a). Defaults to transparent black."
         },
@@ -2186,42 +2186,6 @@
         }
       },
       "doc": "Initialization data for an uncaptured error event.\n\nThe event is passed to the callback set via the onuncapturederror property of GPUDevice.\n"
-    },
-    "Color": {
-      "fields": {
-        "r": { "type": "float", "default": "", "doc": "The red component." },
-        "g": { "type": "float", "default": "", "doc": "The green component." },
-        "b": { "type": "float", "default": "", "doc": "The blue component." },
-        "a": { "type": "float", "default": "", "doc": "The alpha component." }
-      },
-      "doc": "An RGBA color with floating point components.\n\nCan also be given as a tuple (r, g, b, a). Used e.g. in the clear_value field of structs.RenderPassColorAttachment.\n"
-    },
-    "Origin2D": {
-      "fields": {
-        "x": { "type": "int", "default": "0", "doc": "The x coordinate (horizontal). Defaults to 0." },
-        "y": { "type": "int", "default": "0", "doc": "The y coordinate (vertical). Defaults to 0." }
-      },
-      "doc": "A 2D origin (offset) in a texture or image, in texels.\n\nCan also be given as a tuple (x, y).\n"
-    },
-    "Origin3D": {
-      "fields": {
-        "x": { "type": "int", "default": "0", "doc": "The x coordinate (horizontal). Defaults to 0." },
-        "y": { "type": "int", "default": "0", "doc": "The y coordinate (vertical). Defaults to 0." },
-        "z": { "type": "int", "default": "0", "doc": "The z coordinate (depth, or array layer). Defaults to 0." }
-      },
-      "doc": "A 3D origin (offset) in a texture, in texels.\n\nCan also be given as a tuple (x, y, z).\n"
-    },
-    "Extent3D": {
-      "fields": {
-        "width": { "type": "int", "default": "", "doc": "The width of the extent." },
-        "height": { "type": "int", "default": "1", "doc": "The height of the extent. Defaults to 1." },
-        "depth_or_array_layers": {
-          "type": "int",
-          "default": "1",
-          "doc": "The depth (for 3D textures) or the number of array layers (for other textures). Defaults to 1."
-        }
-      },
-      "doc": "A 3D size (extent) of a texture, in texels.\n\nCan also be given as a tuple (width, height, depth_or_array_layers).\n"
     }
   },
   "classes": {
@@ -2909,7 +2873,7 @@
               "doc": "A structs.TexelCopyTextureInfo describing the part of the texture to copy to."
             },
             "copy_size": {
-              "type": "tuple[int, int, int] | structs.Extent3D",
+              "type": "tuple[int, int, int]",
               "default": "",
               "doc": "A structs.Extent3D (or tuple) with the size of the region to copy, in texels."
             }
@@ -2930,7 +2894,7 @@
               "doc": "A structs.TexelCopyBufferInfo describing the buffer and the layout of the data in it."
             },
             "copy_size": {
-              "type": "tuple[int, int, int] | structs.Extent3D",
+              "type": "tuple[int, int, int]",
               "default": "",
               "doc": "A structs.Extent3D (or tuple) with the size of the region to copy, in texels."
             }
@@ -2951,7 +2915,7 @@
               "doc": "A structs.TexelCopyTextureInfo describing the part of the texture to copy to."
             },
             "copy_size": {
-              "type": "tuple[int, int, int] | structs.Extent3D",
+              "type": "tuple[int, int, int]",
               "default": "",
               "doc": "A structs.Extent3D (or tuple) with the size of the region to copy, in texels."
             }
@@ -3182,7 +3146,7 @@
           "return_type": "None",
           "args": {
             "color": {
-              "type": "tuple[float, float, float, float] | structs.Color",
+              "type": "tuple[float, float, float, float]",
               "default": "",
               "doc": "The color, as a structs.Color or a tuple (r, g, b, a)."
             }
@@ -3451,7 +3415,7 @@
               "doc": "A structs.TexelCopyBufferLayout describing the layout of the texel data in data."
             },
             "size": {
-              "type": "tuple[int, int, int] | structs.Extent3D",
+              "type": "tuple[int, int, int]",
               "default": "",
               "doc": "A structs.Extent3D (or tuple) with the size of the region to write, in texels."
             }
