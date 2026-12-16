@@ -236,15 +236,16 @@ some_prop = 'REMOVE'
 doc = '''
 bla bla
 '''
-returns.type = 'str'
+return_type = 'str'
 
 args.arg1.doc = ''
 args.arg1.type = 'int'
-args1.arg1.default = '1'
+args.arg1.default = '1'
 
-# Adding an argument to an existing method
+# Adding an argument to an existing method - must be kwonly
 [classes.GPUSomeClass.methods.some_method.args.new_arg_ext]
 doc = ''
 type = 'bool'
 default = 'False'
+kwonly = true
 ```

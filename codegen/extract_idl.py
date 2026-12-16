@@ -95,6 +95,17 @@ def build_api_dict(parser):
             method_dict["args"] = {}
             for attribute in func.args:
                 method_dict["args"][attribute.name] = attribute.to_dict()
+            # Mark args as keyword-only when a required arg follows an optional arg
+            seen_optional = False
+            kwonly = False
+            for arg_dict in method_dict["args"].values():
+                if not kwonly:
+                    if arg_dict["default"]:
+                        seen_optional = True
+                    elif seen_optional:
+                        kwonly = True
+                if kwonly:
+                    arg_dict["kwonly"] = True
 
     return api
 

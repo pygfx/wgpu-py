@@ -14,9 +14,13 @@ def merge_defs():
 
     # Combine
     print("Merging")
+
     _report_dropped(diff_base, webgpu, "diff_base", allow_add=True)
+    _check_args(diff_base, webgpu, "diff_base")
     api = dict_deep_merge(webgpu, diff_base)
+
     _report_dropped(diff_docs, api, "diff_docs", allow_add=False)
+    _check_args(diff_docs, api, "diff_docs")
     api = dict_deep_merge(api, diff_docs, allow_add=False)
 
     print("Adding async props and methods")
@@ -45,6 +49,44 @@ def _report_dropped(diff: dict, base: dict, path: str, allow_add: bool):
                 _report_dropped(val, base[key], f"{path}.{key}", allow_add)
             elif not allow_add:
                 print(f"Warning: dropped in the merge, not in base: {path}.{key}")
+
+
+def _check_args(diff: dict, base: dict, path: str):
+    """Check that a diff does not add positional args to an existing method,
+    and does not change kwonly of an existing arg - both change the signature
+    and would break callers that pass the args positionally.
+    """
+    for cls_name, cls_diff in diff.get("classes", {}).items():
+        if cls_diff == "REMOVE":
+            continue
+        for method_name, method_diff in cls_diff.get("methods", {}).items():
+            if method_diff == "REMOVE":
+                continue
+            method_base = (
+                base.get("classes", {})
+                .get(cls_name, {})
+                .get("methods", {})
+                .get(method_name)
+            )
+            if method_base is None:
+                continue  # the method as a whole is new; its args are free
+            for arg_name, arg_diff in method_diff.get("args", {}).items():
+                if arg_diff == "REMOVE":
+                    continue
+                arg_base = method_base.get("args", {}).get(arg_name)
+                stub = f"{path}: {cls_name}.{method_name}.{arg_name}"
+                if arg_base is None:
+                    if not arg_diff.get("kwonly"):
+                        raise RuntimeError(
+                            f"{stub}: a diff cannot add a positional arg to an"
+                            " existing method; give it kwonly = true"
+                        )
+                elif "kwonly" in arg_diff and arg_diff["kwonly"] != arg_base.get(
+                    "kwonly", False
+                ):
+                    raise RuntimeError(
+                        f"{stub}: a diff cannot change kwonly of an existing arg"
+                    )
 
 
 def add_sync_properties_and_methods(api: dict):

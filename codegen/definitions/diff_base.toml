@@ -176,12 +176,15 @@ type = 'GPUAdapter'
 return_type = 'GPUBuffer'
 args.label.type = 'str'
 args.label.default = '""'
+args.label.kwonly = true
 
 args.data.type = 'ArrayLike'
 args.data.default = ''
+args.data.kwonly = true
 
 args.usage.type = 'flags.BufferUsage'
 args.usage.default = ''
+args.usage.kwonly = true
 
 # ---- GPUBuffer -----------------------------------------------------------------------------------
 
@@ -224,6 +227,7 @@ after the buffer is unmapped.
 '''
 args.copy.type = 'bool'
 args.copy.default = 'True'
+args.copy.kwonly = true
 
 [classes.GPUBuffer.methods.write_mapped]
 doc = '''

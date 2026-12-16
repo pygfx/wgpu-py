@@ -376,19 +376,10 @@ class ApiPatcher(Patcher):
                     arg_type_name = arg_type_name[:-7]
                 args.append("*")
                 args_dict = self.api_dict["structs"][arg_type_name[8:]]["fields"]
-        # Maybe make the args non-positional
-        if "*" not in args:
-            need_star = False
-            previous_where_all_required = True
-            for arg_name, arg_dict in args_dict.items():
-                if arg_dict["default"]:
-                    previous_where_all_required = False
-                elif not previous_where_all_required:
-                    need_star = True
-            if need_star:
-                args.append("*")
         # Build signature
         for arg_name, arg_dict in args_dict.items():
+            if "*" not in args and arg_dict.get("kwonly"):
+                args.append("*")
             typ = to_runtime_type(arg_dict["type"])
             assert "list[" not in typ, (
                 "For method param types, we should use Sequence[..], not list[..]"

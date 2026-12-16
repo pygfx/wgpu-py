@@ -1855,6 +1855,7 @@ args.message.default = '""'
 
 args.options.type = 'structs.PipelineErrorInit'
 args.options.default = ''
+args.options.kwonly = true
 
 # ---- GPUPipelineBase -----------------------------------------------------------------------------
 

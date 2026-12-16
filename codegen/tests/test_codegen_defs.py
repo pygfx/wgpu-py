@@ -65,6 +65,12 @@ def make_structure():
                         "return_type": "int",
                         "args": {
                             "temp": {"type": "int", "default": "100", "doc": ""},
+                            "spice": {
+                                "type": "int",
+                                "default": "1",
+                                "doc": "",
+                                "kwonly": True,
+                            },
                             "keep": "REMOVE",
                         },
                     },
@@ -223,6 +229,31 @@ def test_check_definition_structure():
             {"classes": {"C": {"methods": {"ok": {"args": {"X": {"type": "int"}}}}}}}
         )
 
+    # Method args: kwonly must be a bool
+    with raises(AssertionError):
+        check_definition_structure(
+            {"classes": {"C": {"methods": {"ok": {"args": {"x": {"kwonly": "yes"}}}}}}}
+        )
+
+    # Method args: a positional arg after a kwonly arg
+    with raises(RuntimeError):
+        check_definition_structure(
+            {
+                "classes": {
+                    "C": {
+                        "methods": {
+                            "ok": {
+                                "args": {
+                                    "x": {"kwonly": True},
+                                    "y": {"kwonly": False},
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        )
+
 
 def test_structure_to_json():
     # Scalars
@@ -306,6 +337,7 @@ def test_structure_to_toml(monkeypatch):
     assert "fields.dark_green.value = 'dark-green'" in text
     assert "[classes.Spam.properties.size]" in text
     assert "[classes.Spam.methods.cook]" in text
+    assert "args.spice.kwonly = true" in text
     assert "args.keep = 'REMOVE'" in text
     # Classes get a banner of their own
     assert any(line.startswith("# ---- Spam ") for line in text.splitlines())
