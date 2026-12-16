@@ -723,7 +723,6 @@ class GPUDevice(GPUObjectBase):
         """
         raise NotImplementedError()
 
-    # FIXME: was create_buffer_with_data(self, *, label: str = "", data: ArrayLike, usage: types.BufferUsageFlags) -> GPUBuffer:
     def create_buffer_with_data(
         self, *, label: str = "", data: ArrayLike, usage: types.BufferUsage
     ) -> GPUBuffer:
