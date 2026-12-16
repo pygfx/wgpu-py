@@ -2596,6 +2596,7 @@ class GPUBuffer(classes.GPUBuffer, GPUObjectBase):
         self,
         buffer_offset: int | None = None,
         size: int | None = None,
+        *,
         copy: bool = True,
     ) -> ArrayLike:
         # Can we even read?

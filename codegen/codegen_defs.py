@@ -200,11 +200,20 @@ def check_definition_structure(structure: dict):
                                     assert isinstance(method_dict_val, str)
                                 elif method_dict_key == "args":
                                     assert isinstance(method_dict_val, dict)
+                                    seen_kwonly = False
                                     for arg_name, arg_dict in method_dict_val.items():
                                         assert arg_name.lower() == arg_name
                                         if arg_dict == "REMOVE":
                                             continue
                                         assert isinstance(arg_dict, dict)
+                                        if not arg_dict.get("kwonly") and seen_kwonly:
+                                            raise RuntimeError(
+                                                f"Positional arg {arg_name!r} after a kwonly arg"
+                                                f" in method {class_name}.{method_name}"
+                                            )
+                                        seen_kwonly = seen_kwonly or bool(
+                                            arg_dict.get("kwonly")
+                                        )
                                         for (
                                             arg_dict_key,
                                             arg_dict_val,
@@ -215,6 +224,8 @@ def check_definition_structure(structure: dict):
                                                 assert isinstance(arg_dict_val, str)
                                             elif arg_dict_key == "default":
                                                 assert isinstance(arg_dict_val, str)
+                                            elif arg_dict_key == "kwonly":
+                                                assert isinstance(arg_dict_val, bool)
                                             else:
                                                 raise RuntimeError(
                                                     f"Invalid method arg dict key {arg_dict_key!r}"
@@ -276,7 +287,15 @@ def structure_to_json(obj, indent=2, level=0, max_len=100, **kw):
 
 # ----- TOML --------------------
 
-_scalar_key_order = ("doc", "value", "type", "return_type", "default", "bases")
+_scalar_key_order = (
+    "doc",
+    "value",
+    "type",
+    "return_type",
+    "default",
+    "kwonly",
+    "bases",
+)
 _section_names = ("flags", "enums", "structs", "classes")
 _child_table_keys = ("methods", "properties")
 _banner_width = 100

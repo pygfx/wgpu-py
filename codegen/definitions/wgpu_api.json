@@ -2504,9 +2504,9 @@
         "create_buffer_with_data": {
           "return_type": "GPUBuffer",
           "args": {
-            "label": { "type": "str", "default": "\"\"" },
-            "data": { "type": "ArrayLike", "default": "" },
-            "usage": { "type": "flags.BufferUsage", "default": "" }
+            "label": { "type": "str", "default": "\"\"", "kwonly": true },
+            "data": { "type": "ArrayLike", "default": "", "kwonly": true },
+            "usage": { "type": "flags.BufferUsage", "default": "", "kwonly": true }
           }
         }
       },
@@ -2592,7 +2592,8 @@
             "copy": {
               "doc": "whether a copy of the data is given. Default True.\nIf False, the returned memoryview represents the mapped data\ndirectly, and is released when the buffer is unmapped.\nWARNING: views of the returned data (e.g. memoryview objects or\nnumpy arrays) can still be used after the base memory is released,\nwhich can result in corrupted data and segfaults. Therefore, when\nsetting copy to False, make *very* sure the memory is not accessed\nafter the buffer is unmapped.\n",
               "type": "bool",
-              "default": "True"
+              "default": "True",
+              "kwonly": true
             }
           }
         },
@@ -2756,7 +2757,7 @@
         "__init__": {
           "return_type": "None",
           "args": {
-            "message": { "type": "str", "default": "\"\"", "doc": "The human-readable error message." },
+            "message": { "type": "str", "default": "", "doc": "The human-readable error message." },
             "options": {
               "type": "structs.PipelineErrorInit",
               "default": "",

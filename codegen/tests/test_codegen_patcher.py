@@ -79,7 +79,10 @@ def make_api_dict():
                 "methods": {
                     "bar": {
                         "doc": "Do bar.",
-                        "args": {"x": {"type": "int", "default": ""}},
+                        "args": {
+                            "x": {"type": "int", "default": ""},
+                            "y": {"type": "str", "default": '"hi"', "kwonly": True},
+                        },
                         "return_type": "None",
                     },
                     "from_struct": {
@@ -158,7 +161,7 @@ def test_api_patcher():
 
     # Methods missing in the code are added, with correct signatures
     assert "# FIXME: new method to implement" in code2
-    assert "def bar(self, x: int) -> None:" in code2
+    assert 'def bar(self, x: int, *, y: str = "hi") -> None:' in code2
     assert "def cook(self, temp: int = 100) -> int:" in code2
     # A single arg that is a struct is exploded into its fields
     assert (
