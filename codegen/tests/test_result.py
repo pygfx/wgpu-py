@@ -33,6 +33,9 @@ def test_codegen_report_has_no_errors():
     # All caps, some function names may contain the name "error".
     assert "ERROR" not in text
 
+    # Same for fixme's; these should have been resolved
+    assert "FIXME" not in text
+
 
 def test_that_code_is_up_to_date(monkeypatch):
     """Test that running the codegen pipeline updates what we expect, but

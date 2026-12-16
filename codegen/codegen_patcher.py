@@ -190,9 +190,17 @@ class CommentRemover(Patcher):
 
     def apply(self, code):
         self._init(code)
+        triggers = tuple(t.lower() for t in self.triggers)
+        fixme_count = 0
         for line, i in self.iter_lines():
-            if line.lstrip().startswith(self.triggers):
+            norm_line = line.lstrip().lower()
+            if norm_line.startswith("# fixme"):
+                fixme_count += 1
+            if norm_line.startswith(triggers):
                 self.remove_line(i)
+        # Report on the number of found fixme's
+        if fixme_count:
+            print(f"Found {fixme_count} FIXME's")
 
 
 class ApiPatcher(Patcher):
