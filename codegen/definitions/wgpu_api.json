@@ -2542,7 +2542,7 @@
           "args": {
             "label": { "type": "str", "default": "\"\"" },
             "data": { "type": "ArrayLike", "default": "" },
-            "usage": { "type": "flags.BufferUsageFlags", "default": "" }
+            "usage": { "type": "flags.BufferUsage", "default": "" }
           }
         }
       },

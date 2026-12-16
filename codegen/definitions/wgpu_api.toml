@@ -2767,7 +2767,7 @@ args.label.default = '""'
 args.data.type = 'ArrayLike'
 args.data.default = ''
 
-args.usage.type = 'flags.BufferUsageFlags'
+args.usage.type = 'flags.BufferUsage'
 args.usage.default = ''
 
 # ---- GPUBuffer -----------------------------------------------------------------------------------
