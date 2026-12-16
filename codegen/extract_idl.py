@@ -8,7 +8,11 @@ if not isinstance(builtins, dict):
     builtins = builtins.__dict__
 
 
+# JS-specific base classes
 IGNORE_BASES = {"EventTarget", "DOMException"}
+
+# Same structs are always interchangable with Sequences in JS; in Python it makes sense to just use tuples.
+IGNORE_STRUCTS = {"Color", "Origin2D", "Origin3D", "Extent3D"}
 
 
 def extract_idl():
@@ -37,6 +41,9 @@ def extract_idl():
     # Convert names and types
     make_names_pythonic(api)
     resolve_types(api, parser)
+
+    for struct_name in IGNORE_STRUCTS:
+        api["structs"].pop(struct_name)
 
     # Write
     write_definition_file(api, "webgpu.toml")
@@ -240,11 +247,11 @@ class TypeResolver:
                 )
             ):
                 if names[1].endswith("Color"):
-                    names[0] = "tuple[float, float, float, float]"
+                    names = ["tuple[float, float, float, float]"]
                 elif names[1].endswith("2D"):
-                    names[0] = "tuple[int, int]"
+                    names = ["tuple[int, int]"]
                 elif names[1].endswith("3D"):
-                    names[0] = "tuple[int, int, int]"
+                    names = ["tuple[int, int, int]"]
             return " | ".join(names)
         elif (
             name.startswith("sequence<") or name.startswith("FrozenArray<")

@@ -1476,7 +1476,7 @@ class GPUDevice(classes.GPUDevice, GPUObjectBase):
         self,
         *,
         label: str = "",
-        size: tuple[int, int, int] | types.Extent3D,
+        size: tuple[int, int, int],
         mip_level_count: int = 1,
         sample_count: int = 1,
         dimension: types.TextureDimension = "2d",
@@ -3363,7 +3363,7 @@ class GPUCommandEncoder(
         self,
         source: types.TexelCopyBufferInfo,
         destination: types.TexelCopyTextureInfo,
-        copy_size: tuple[int, int, int] | types.Extent3D,
+        copy_size: tuple[int, int, int],
     ) -> None:
         check_struct("TexelCopyBufferInfo", source)
         check_struct("TexelCopyTextureInfo", destination)
@@ -3429,7 +3429,7 @@ class GPUCommandEncoder(
         self,
         source: types.TexelCopyTextureInfo,
         destination: types.TexelCopyBufferInfo,
-        copy_size: tuple[int, int, int] | types.Extent3D,
+        copy_size: tuple[int, int, int],
     ) -> None:
         check_struct("TexelCopyTextureInfo", source)
         check_struct("TexelCopyBufferInfo", destination)
@@ -3495,7 +3495,7 @@ class GPUCommandEncoder(
         self,
         source: types.TexelCopyTextureInfo,
         destination: types.TexelCopyTextureInfo,
-        copy_size: tuple[int, int, int] | types.Extent3D,
+        copy_size: tuple[int, int, int],
     ) -> None:
         check_struct("TexelCopyTextureInfo", source)
         check_struct("TexelCopyTextureInfo", destination)
@@ -3700,9 +3700,7 @@ class GPURenderPassEncoder(
             self._internal, int(x), int(y), int(width), int(height)
         )
 
-    def set_blend_constant(
-        self, color: tuple[float, float, float, float] | types.Color
-    ) -> None:
+    def set_blend_constant(self, color: tuple[float, float, float, float]) -> None:
         if isinstance(color, dict):
             check_struct("Color", color)
             color = _tuple_from_color(color)
@@ -3926,7 +3924,7 @@ class GPUQueue(classes.GPUQueue, GPUObjectBase):
         destination: types.TexelCopyTextureInfo,
         data: ArrayLike,
         data_layout: types.TexelCopyBufferLayout,
-        size: tuple[int, int, int] | types.Extent3D,
+        size: tuple[int, int, int],
     ) -> None:
         # Note that the bytes_per_row restriction does not apply for
         # this function; wgpu-native deals with it.

@@ -764,7 +764,7 @@ class GPUDevice(GPUObjectBase):
         self,
         *,
         label: str = "",
-        size: tuple[int, int, int] | types.Extent3D,
+        size: tuple[int, int, int],
         mip_level_count: int = 1,
         sample_count: int = 1,
         dimension: types.TextureDimension = "2d",
@@ -777,7 +777,7 @@ class GPUDevice(GPUObjectBase):
 
         Arguments:
             label (str): A human-readable label. Optional.
-            size (tuple or dict): The texture size as a 3-tuple or a `structs.Extent3D`.
+            size (tuple or dict): The texture size as a 3-tuple.
             mip_level_count (int): The number of mip leveles. Default 1.
             sample_count (int): The number of samples. Default 1.
             dimension (enums.TextureDimension): The dimensionality of the texture. Default 2d.
@@ -1852,7 +1852,7 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
         self,
         source: types.TexelCopyBufferInfo,
         destination: types.TexelCopyTextureInfo,
-        copy_size: tuple[int, int, int] | types.Extent3D,
+        copy_size: tuple[int, int, int],
     ) -> None:
         """Copy the contents of a buffer to a texture (view).
 
@@ -1869,7 +1869,7 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
         self,
         source: types.TexelCopyTextureInfo,
         destination: types.TexelCopyBufferInfo,
-        copy_size: tuple[int, int, int] | types.Extent3D,
+        copy_size: tuple[int, int, int],
     ) -> None:
         """Copy the contents of a texture (view) to a buffer.
 
@@ -1886,7 +1886,7 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
         self,
         source: types.TexelCopyTextureInfo,
         destination: types.TexelCopyTextureInfo,
-        copy_size: tuple[int, int, int] | types.Extent3D,
+        copy_size: tuple[int, int, int],
     ) -> None:
         """Copy the contents of a texture (view) to another texture (view).
 
@@ -2022,9 +2022,7 @@ class GPURenderPassEncoder(
         """
         raise NotImplementedError()
 
-    def set_blend_constant(
-        self, color: tuple[float, float, float, float] | types.Color
-    ) -> None:
+    def set_blend_constant(self, color: tuple[float, float, float, float]) -> None:
         """Set the blend color for the render pass.
 
         Arguments:
@@ -2162,7 +2160,7 @@ class GPUQueue(GPUObjectBase):
         destination: types.TexelCopyTextureInfo,
         data: ArrayLike,
         data_layout: types.TexelCopyBufferLayout,
-        size: tuple[int, int, int] | types.Extent3D,
+        size: tuple[int, int, int],
     ) -> None:
         """Takes the data contents and schedules a write operation of
         these contents to the destination texture in the queue. A

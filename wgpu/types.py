@@ -44,7 +44,6 @@ __all__ = [
     "CanvasLike",
     "CanvasToneMapping",
     "CanvasToneMappingMode",
-    "Color",
     "ColorTargetState",
     "ColorWrite",
     "CommandBufferDescriptor",
@@ -59,7 +58,6 @@ __all__ = [
     "DeviceDescriptor",
     "DeviceLostReason",
     "ErrorFilter",
-    "Extent3D",
     "ExternalTextureDescriptor",
     "FeatureName",
     "FilterMode",
@@ -70,8 +68,6 @@ __all__ = [
     "MapMode",
     "MipmapFilterMode",
     "MultisampleState",
-    "Origin2D",
-    "Origin3D",
     "PipelineErrorInit",
     "PipelineErrorReason",
     "PipelineLayoutDescriptor",
@@ -459,7 +455,7 @@ DeviceLostReason = Literal["unknown", "destroyed"]
 ErrorFilter = Literal["validation", "out-of-memory", "internal"]
 
 
-# ---------- There are 57 struct types --------------------
+# ---------- There are 53 struct types --------------------
 
 
 class RequestAdapterOptions(TypedDict, total=False):
@@ -505,7 +501,7 @@ class TextureDescriptor(TypedDict, total=False):
     """
 
     label: str
-    size: tuple[int, int, int] | Extent3D
+    size: tuple[int, int, int]
     mip_level_count: int
     sample_count: int
     dimension: TextureDimension
@@ -915,7 +911,7 @@ class TexelCopyTextureInfo(TypedDict, total=False):
 
     texture: classes.GPUTexture
     mip_level: int
-    origin: tuple[int, int, int] | Origin3D | None
+    origin: tuple[int, int, int] | None
     aspect: TextureAspect
 
 
@@ -992,7 +988,7 @@ class RenderPassColorAttachment(TypedDict, total=False):
     view: classes.GPUTexture | classes.GPUTextureView
     depth_slice: int | None
     resolve_target: classes.GPUTexture | classes.GPUTextureView | None
-    clear_value: tuple[float, float, float, float] | Color | None
+    clear_value: tuple[float, float, float, float] | None
     load_op: LoadOp
     store_op: StoreOp
 
@@ -1102,47 +1098,3 @@ class UncapturedErrorEventInit(TypedDict, total=False):
     """
 
     error: classes.GPUError
-
-
-class Color(TypedDict, total=False):
-    """An RGBA color with floating point components.
-
-    Can also be given as a tuple (r, g, b, a). Used e.g. in the clear_value field of structs.RenderPassColorAttachment.
-    """
-
-    r: float
-    g: float
-    b: float
-    a: float
-
-
-class Origin2D(TypedDict, total=False):
-    """A 2D origin (offset) in a texture or image, in texels.
-
-    Can also be given as a tuple (x, y).
-    """
-
-    x: int
-    y: int
-
-
-class Origin3D(TypedDict, total=False):
-    """A 3D origin (offset) in a texture, in texels.
-
-    Can also be given as a tuple (x, y, z).
-    """
-
-    x: int
-    y: int
-    z: int
-
-
-class Extent3D(TypedDict, total=False):
-    """A 3D size (extent) of a texture, in texels.
-
-    Can also be given as a tuple (width, height, depth_or_array_layers).
-    """
-
-    width: int
-    height: int
-    depth_or_array_layers: int

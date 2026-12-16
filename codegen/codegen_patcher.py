@@ -382,6 +382,9 @@ class ApiPatcher(Patcher):
         # Build signature
         for arg_name, arg_dict in args_dict.items():
             typ = to_runtime_type(arg_dict["type"])
+            assert "list[" not in typ, (
+                "For method param types, we should use Sequence[..], not list[..]"
+            )
             arg = f"{arg_name}: {typ}"
             if arg_dict["default"]:
                 arg += f" = {arg_dict['default']}"
@@ -391,6 +394,9 @@ class ApiPatcher(Patcher):
             return f"    def {method_name}({sig}):"
         else:
             return_type = to_runtime_type(method_dict["return_type"])
+            assert "Sequence[" not in return_type, (
+                "For method return types, we should use list[..], not Sequence[..]"
+            )
             return f"    def {method_name}({sig}) -> {return_type}:"
 
     def class_is_known(self, class_name):
