@@ -777,7 +777,7 @@ class GPUDevice(GPUObjectBase):
 
         Arguments:
             label (str): A human-readable label. Optional.
-            size (tuple or dict): The texture size as a 3-tuple or a `structs.Extent3D`.
+            size (tuple or dict): The texture size as a 3-tuple.
             mip_level_count (int): The number of mip leveles. Default 1.
             sample_count (int): The number of samples. Default 1.
             dimension (enums.TextureDimension): The dimensionality of the texture. Default 2d.

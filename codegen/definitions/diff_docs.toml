@@ -909,7 +909,7 @@ Used as the descriptor argument of the GPUDevice.create_texture() method.
 '''
 fields.label.doc = 'A human-readable label for the texture, used in debugging and error messages.'
 
-fields.size.doc = 'The size of the texture as a structs.Extent3D, or a tuple of (width, height, depth_or_array_layers). Height and depth default to 1.'
+fields.size.doc = 'The size of the texture as a tuple of (width, height, depth_or_array_layers). Height and depth default to 1.'
 
 fields.mip_level_count.doc = 'The number of mip levels. Defaults to 1.'
 
@@ -1379,7 +1379,7 @@ fields.texture.doc = 'The GPUTexture to copy to or from.'
 
 fields.mip_level.doc = 'The mip level to copy to or from. Defaults to 0.'
 
-fields.origin.doc = 'The origin of the copy in the texture, as a structs.Origin3D or a tuple (x, y, z). Defaults to (0, 0, 0).'
+fields.origin.doc = 'The origin of the copy in the texture, as a tuple (x, y, z). Defaults to (0, 0, 0).'
 
 fields.aspect.doc = 'Which aspect of the texture to copy, see enums.TextureAspect. Defaults to all.'
 
@@ -1463,7 +1463,7 @@ fields.depth_slice.doc = 'For 3D textures, the index of the depth slice to rende
 
 fields.resolve_target.doc = 'An optional GPUTextureView to resolve the (multisampled) view into at the end of the pass.'
 
-fields.clear_value.doc = 'The color to clear the attachment to if load_op is clear, as a structs.Color or a tuple (r, g, b, a). Defaults to transparent black.'
+fields.clear_value.doc = 'The color to clear the attachment to if load_op is clear, as a tuple (r, g, b, a). Defaults to transparent black.'
 
 fields.load_op.doc = 'What to do with the existing contents at the start of the pass, see enums.LoadOp.'
 
@@ -2191,7 +2191,7 @@ args.source.doc = 'A structs.TexelCopyBufferInfo describing the buffer and the l
 
 args.destination.doc = 'A structs.TexelCopyTextureInfo describing the part of the texture to copy to.'
 
-args.copy_size.doc = 'A structs.Extent3D (or tuple) with the size of the region to copy, in texels.'
+args.copy_size.doc = 'A tuple with the size of the region to copy, in texels.'
 
 [classes.GPUCommandEncoder.methods.copy_texture_to_buffer]
 doc = '''
@@ -2203,7 +2203,7 @@ args.source.doc = 'A structs.TexelCopyTextureInfo describing the part of the tex
 
 args.destination.doc = 'A structs.TexelCopyBufferInfo describing the buffer and the layout of the data in it.'
 
-args.copy_size.doc = 'A structs.Extent3D (or tuple) with the size of the region to copy, in texels.'
+args.copy_size.doc = 'A tuple with the size of the region to copy, in texels.'
 
 [classes.GPUCommandEncoder.methods.copy_texture_to_texture]
 doc = '''
@@ -2216,7 +2216,7 @@ args.source.doc = 'A structs.TexelCopyTextureInfo describing the part of the tex
 
 args.destination.doc = 'A structs.TexelCopyTextureInfo describing the part of the texture to copy to.'
 
-args.copy_size.doc = 'A structs.Extent3D (or tuple) with the size of the region to copy, in texels.'
+args.copy_size.doc = 'A tuple with the size of the region to copy, in texels.'
 
 [classes.GPUCommandEncoder.methods.clear_buffer]
 doc = '''
@@ -2413,7 +2413,7 @@ Set the blend constant color, used by blend factors enums.BlendFactor.constant a
 
 Defaults to transparent black (0, 0, 0, 0).
 '''
-args.color.doc = 'The color, as a structs.Color or a tuple (r, g, b, a).'
+args.color.doc = 'The color, as a tuple (r, g, b, a).'
 
 [classes.GPURenderPassEncoder.methods.set_stencil_reference]
 doc = '''
@@ -2627,7 +2627,7 @@ args.data.doc = 'The data to write, as an object that supports the buffer protoc
 
 args.data_layout.doc = 'A structs.TexelCopyBufferLayout describing the layout of the texel data in data.'
 
-args.size.doc = 'A structs.Extent3D (or tuple) with the size of the region to write, in texels.'
+args.size.doc = 'A tuple with the size of the region to write, in texels.'
 
 # ---- GPUQuerySet ---------------------------------------------------------------------------------
 

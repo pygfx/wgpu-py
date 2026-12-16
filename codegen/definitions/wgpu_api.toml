@@ -1237,7 +1237,7 @@ fields.label.doc = 'A human-readable label for the texture, used in debugging an
 fields.label.type = 'str'
 fields.label.default = '""'
 
-fields.size.doc = 'The size of the texture as a structs.Extent3D, or a tuple of (width, height, depth_or_array_layers). Height and depth default to 1.'
+fields.size.doc = 'The size of the texture as a tuple of (width, height, depth_or_array_layers). Height and depth default to 1.'
 fields.size.type = 'tuple[int, int, int]'
 fields.size.default = ''
 
@@ -1973,7 +1973,7 @@ fields.mip_level.doc = 'The mip level to copy to or from. Defaults to 0.'
 fields.mip_level.type = 'int'
 fields.mip_level.default = '0'
 
-fields.origin.doc = 'The origin of the copy in the texture, as a structs.Origin3D or a tuple (x, y, z). Defaults to (0, 0, 0).'
+fields.origin.doc = 'The origin of the copy in the texture, as a tuple (x, y, z). Defaults to (0, 0, 0).'
 fields.origin.type = 'tuple[int, int, int] | None'
 fields.origin.default = 'None'
 
@@ -2099,7 +2099,7 @@ fields.resolve_target.doc = 'An optional GPUTextureView to resolve the (multisam
 fields.resolve_target.type = 'GPUTexture | GPUTextureView | None'
 fields.resolve_target.default = 'None'
 
-fields.clear_value.doc = 'The color to clear the attachment to if load_op is clear, as a structs.Color or a tuple (r, g, b, a). Defaults to transparent black.'
+fields.clear_value.doc = 'The color to clear the attachment to if load_op is clear, as a tuple (r, g, b, a). Defaults to transparent black.'
 fields.clear_value.type = 'tuple[float, float, float, float] | None'
 fields.clear_value.default = 'None'
 
@@ -3239,7 +3239,7 @@ args.destination.doc = 'A structs.TexelCopyTextureInfo describing the part of th
 args.destination.type = 'structs.TexelCopyTextureInfo'
 args.destination.default = ''
 
-args.copy_size.doc = 'A structs.Extent3D (or tuple) with the size of the region to copy, in texels.'
+args.copy_size.doc = 'A tuple with the size of the region to copy, in texels.'
 args.copy_size.type = 'tuple[int, int, int]'
 args.copy_size.default = ''
 
@@ -3258,7 +3258,7 @@ args.destination.doc = 'A structs.TexelCopyBufferInfo describing the buffer and 
 args.destination.type = 'structs.TexelCopyBufferInfo'
 args.destination.default = ''
 
-args.copy_size.doc = 'A structs.Extent3D (or tuple) with the size of the region to copy, in texels.'
+args.copy_size.doc = 'A tuple with the size of the region to copy, in texels.'
 args.copy_size.type = 'tuple[int, int, int]'
 args.copy_size.default = ''
 
@@ -3278,7 +3278,7 @@ args.destination.doc = 'A structs.TexelCopyTextureInfo describing the part of th
 args.destination.type = 'structs.TexelCopyTextureInfo'
 args.destination.default = ''
 
-args.copy_size.doc = 'A structs.Extent3D (or tuple) with the size of the region to copy, in texels.'
+args.copy_size.doc = 'A tuple with the size of the region to copy, in texels.'
 args.copy_size.type = 'tuple[int, int, int]'
 args.copy_size.default = ''
 
@@ -3574,7 +3574,7 @@ Set the blend constant color, used by blend factors enums.BlendFactor.constant a
 Defaults to transparent black (0, 0, 0, 0).
 '''
 return_type = 'None'
-args.color.doc = 'The color, as a structs.Color or a tuple (r, g, b, a).'
+args.color.doc = 'The color, as a tuple (r, g, b, a).'
 args.color.type = 'tuple[float, float, float, float]'
 args.color.default = ''
 
@@ -3894,7 +3894,7 @@ args.data_layout.doc = 'A structs.TexelCopyBufferLayout describing the layout of
 args.data_layout.type = 'structs.TexelCopyBufferLayout'
 args.data_layout.default = ''
 
-args.size.doc = 'A structs.Extent3D (or tuple) with the size of the region to write, in texels.'
+args.size.doc = 'A tuple with the size of the region to write, in texels.'
 args.size.type = 'tuple[int, int, int]'
 args.size.default = ''
 
