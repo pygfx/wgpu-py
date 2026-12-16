@@ -3087,12 +3087,11 @@ Returns a GPUPipelineError.'''
 return_type = 'None'
 args.message.doc = 'The human-readable error message.'
 args.message.type = 'str'
-args.message.default = '""'
+args.message.default = ''
 
 args.options.doc = 'A structs.PipelineErrorInit with the reason of the error.'
 args.options.type = 'structs.PipelineErrorInit'
 args.options.default = ''
-args.options.kwonly = true
 
 # ---- GPUPipelineBase -----------------------------------------------------------------------------
 

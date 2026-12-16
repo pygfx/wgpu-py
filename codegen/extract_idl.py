@@ -1,6 +1,7 @@
 from typing import Literal
+import tomllib
 
-from codegen_utils import print, to_snake_case, read_file
+from codegen_utils import dict_deep_merge, print, to_snake_case, read_file
 from codegen_defs import write_definition_file
 
 builtins = __builtins__
@@ -11,8 +12,20 @@ if not isinstance(builtins, dict):
 # JS-specific base classes
 IGNORE_BASES = {"EventTarget", "DOMException"}
 
-# Same structs are always interchangable with Sequences in JS; in Python it makes sense to just use tuples.
-IGNORE_STRUCTS = {"Color", "Origin2D", "Origin3D", "Extent3D"}
+
+# A small local api-diff to fix specific cases. The result should still be valid WebGPU.
+API_DIFF = """
+    # Remove structs that we replace with tuples
+    [structs]
+    Color = 'REMOVE'
+    Origin2D = 'REMOVE'
+    Origin3D = 'REMOVE'
+    Extent3D = 'REMOVE'
+
+    # Make first arg required, because second one is
+    [classes.GPUPipelineError.methods.__init__]
+    args.message.default = ''
+"""
 
 
 def extract_idl():
@@ -42,8 +55,7 @@ def extract_idl():
     make_names_pythonic(api)
     resolve_types(api, parser)
 
-    for struct_name in IGNORE_STRUCTS:
-        api["structs"].pop(struct_name)
+    api = dict_deep_merge(api, tomllib.loads(API_DIFF))
 
     # Write
     write_definition_file(api, "webgpu.toml")
@@ -95,17 +107,6 @@ def build_api_dict(parser):
             method_dict["args"] = {}
             for attribute in func.args:
                 method_dict["args"][attribute.name] = attribute.to_dict()
-            # Mark args as keyword-only when a required arg follows an optional arg
-            seen_optional = False
-            kwonly = False
-            for arg_dict in method_dict["args"].values():
-                if not kwonly:
-                    if arg_dict["default"]:
-                        seen_optional = True
-                    elif seen_optional:
-                        kwonly = True
-                if kwonly:
-                    arg_dict["kwonly"] = True
 
     return api
 

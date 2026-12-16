@@ -1851,11 +1851,10 @@ type = 'enums.PipelineErrorReason'
 [classes.GPUPipelineError.methods.__init__]
 return_type = 'None'
 args.message.type = 'str'
-args.message.default = '""'
+args.message.default = ''
 
 args.options.type = 'structs.PipelineErrorInit'
 args.options.default = ''
-args.options.kwonly = true
 
 # ---- GPUPipelineBase -----------------------------------------------------------------------------
 

@@ -2277,7 +2277,7 @@ class GPUValidationError(GPUError):
 class GPUPipelineError(Exception):
     """An error raised when a pipeline could not be created."""
 
-    def __init__(self, message: str = "", *, options: types.PipelineErrorInit):
+    def __init__(self, message: str, options: types.PipelineErrorInit):
         super().__init__(message or "")
         self._options = options
 

@@ -2757,11 +2757,10 @@
         "__init__": {
           "return_type": "None",
           "args": {
-            "message": { "type": "str", "default": "\"\"", "doc": "The human-readable error message." },
+            "message": { "type": "str", "default": "", "doc": "The human-readable error message." },
             "options": {
               "type": "structs.PipelineErrorInit",
               "default": "",
-              "kwonly": true,
               "doc": "A structs.PipelineErrorInit with the reason of the error."
             }
           },
