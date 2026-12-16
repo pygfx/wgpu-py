@@ -6,9 +6,8 @@ Enum values are strings, so instead of ``wgpu.TextureFormat.rgba8unorm``,
 one can also write ``"rgba8unorm"``.
 """
 
-from typing import Literal
-
 from ._coreutils import BaseEnum as _BaseEnum
+from . import types
 
 
 class Enum(_BaseEnum):
@@ -60,708 +59,382 @@ __all__ = [
 ]
 
 
-PowerPreferenceEnum = Literal["low-power", "high-performance"] | str
-
-
 class PowerPreference(Enum):
-    low_power = "low-power"
-    high_performance = "high-performance"
-
-
-FeatureNameEnum = (
-    Literal[
-        "core-features-and-limits",
-        "depth-clip-control",
-        "depth32float-stencil8",
-        "texture-compression-bc",
-        "texture-compression-bc-sliced-3d",
-        "texture-compression-etc2",
-        "texture-compression-astc",
-        "texture-compression-astc-sliced-3d",
-        "timestamp-query",
-        "indirect-first-instance",
-        "shader-f16",
-        "rg11b10ufloat-renderable",
-        "bgra8unorm-storage",
-        "float32-filterable",
-        "float32-blendable",
-        "clip-distances",
-        "dual-source-blending",
-        "subgroups",
-        "texture-formats-tier1",
-        "texture-formats-tier2",
-        "primitive-index",
-        "texture-component-swizzle",
-    ]
-    | str
-)
+    low_power: types.PowerPreference = "low-power"
+    high_performance: types.PowerPreference = "high-performance"
 
 
 class FeatureName(Enum):
-    core_features_and_limits = "core-features-and-limits"
-    depth_clip_control = "depth-clip-control"
-    depth32float_stencil8 = "depth32float-stencil8"
-    texture_compression_bc = "texture-compression-bc"
-    texture_compression_bc_sliced_d3 = "texture-compression-bc-sliced-3d"
-    texture_compression_etc2 = "texture-compression-etc2"
-    texture_compression_astc = "texture-compression-astc"
-    texture_compression_astc_sliced_d3 = "texture-compression-astc-sliced-3d"
-    timestamp_query = "timestamp-query"
-    indirect_first_instance = "indirect-first-instance"
-    shader_f16 = "shader-f16"
-    rg11b10ufloat_renderable = "rg11b10ufloat-renderable"
-    bgra8unorm_storage = "bgra8unorm-storage"
-    float32_filterable = "float32-filterable"
-    float32_blendable = "float32-blendable"
-    clip_distances = "clip-distances"
-    dual_source_blending = "dual-source-blending"
-    subgroups = "subgroups"
-    texture_formats_tier1 = "texture-formats-tier1"
-    texture_formats_tier2 = "texture-formats-tier2"
-    primitive_index = "primitive-index"
-    texture_component_swizzle = "texture-component-swizzle"
-
-
-BufferMapStateEnum = Literal["unmapped", "pending", "mapped"] | str
+    core_features_and_limits: types.FeatureName = "core-features-and-limits"
+    depth_clip_control: types.FeatureName = "depth-clip-control"
+    depth32float_stencil8: types.FeatureName = "depth32float-stencil8"
+    texture_compression_bc: types.FeatureName = "texture-compression-bc"
+    texture_compression_bc_sliced_d3: types.FeatureName = (
+        "texture-compression-bc-sliced-3d"
+    )
+    texture_compression_etc2: types.FeatureName = "texture-compression-etc2"
+    texture_compression_astc: types.FeatureName = "texture-compression-astc"
+    texture_compression_astc_sliced_d3: types.FeatureName = (
+        "texture-compression-astc-sliced-3d"
+    )
+    timestamp_query: types.FeatureName = "timestamp-query"
+    indirect_first_instance: types.FeatureName = "indirect-first-instance"
+    shader_f16: types.FeatureName = "shader-f16"
+    rg11b10ufloat_renderable: types.FeatureName = "rg11b10ufloat-renderable"
+    bgra8unorm_storage: types.FeatureName = "bgra8unorm-storage"
+    float32_filterable: types.FeatureName = "float32-filterable"
+    float32_blendable: types.FeatureName = "float32-blendable"
+    clip_distances: types.FeatureName = "clip-distances"
+    dual_source_blending: types.FeatureName = "dual-source-blending"
+    subgroups: types.FeatureName = "subgroups"
+    texture_formats_tier1: types.FeatureName = "texture-formats-tier1"
+    texture_formats_tier2: types.FeatureName = "texture-formats-tier2"
+    primitive_index: types.FeatureName = "primitive-index"
+    texture_component_swizzle: types.FeatureName = "texture-component-swizzle"
 
 
 class BufferMapState(Enum):
-    unmapped = "unmapped"
-    pending = "pending"
-    mapped = "mapped"
-
-
-TextureDimensionEnum = Literal["1d", "2d", "3d"] | str
+    unmapped: types.BufferMapState = "unmapped"
+    pending: types.BufferMapState = "pending"
+    mapped: types.BufferMapState = "mapped"
 
 
 class TextureDimension(Enum):
-    d1 = "1d"
-    d2 = "2d"
-    d3 = "3d"
-
-
-TextureViewDimensionEnum = (
-    Literal["1d", "2d", "2d-array", "cube", "cube-array", "3d"] | str
-)
+    d1: types.TextureDimension = "1d"
+    d2: types.TextureDimension = "2d"
+    d3: types.TextureDimension = "3d"
 
 
 class TextureViewDimension(Enum):
-    d1 = "1d"
-    d2 = "2d"
-    d2_array = "2d-array"
-    cube = "cube"
-    cube_array = "cube-array"
-    d3 = "3d"
-
-
-TextureAspectEnum = Literal["all", "stencil-only", "depth-only"] | str
+    d1: types.TextureViewDimension = "1d"
+    d2: types.TextureViewDimension = "2d"
+    d2_array: types.TextureViewDimension = "2d-array"
+    cube: types.TextureViewDimension = "cube"
+    cube_array: types.TextureViewDimension = "cube-array"
+    d3: types.TextureViewDimension = "3d"
 
 
 class TextureAspect(Enum):
-    all = "all"
-    stencil_only = "stencil-only"
-    depth_only = "depth-only"
-
-
-TextureFormatEnum = (
-    Literal[
-        "r8unorm",
-        "r8snorm",
-        "r8uint",
-        "r8sint",
-        "r16unorm",
-        "r16snorm",
-        "r16uint",
-        "r16sint",
-        "r16float",
-        "rg8unorm",
-        "rg8snorm",
-        "rg8uint",
-        "rg8sint",
-        "r32uint",
-        "r32sint",
-        "r32float",
-        "rg16unorm",
-        "rg16snorm",
-        "rg16uint",
-        "rg16sint",
-        "rg16float",
-        "rgba8unorm",
-        "rgba8unorm-srgb",
-        "rgba8snorm",
-        "rgba8uint",
-        "rgba8sint",
-        "bgra8unorm",
-        "bgra8unorm-srgb",
-        "rgb9e5ufloat",
-        "rgb10a2uint",
-        "rgb10a2unorm",
-        "rg11b10ufloat",
-        "rg32uint",
-        "rg32sint",
-        "rg32float",
-        "rgba16unorm",
-        "rgba16snorm",
-        "rgba16uint",
-        "rgba16sint",
-        "rgba16float",
-        "rgba32uint",
-        "rgba32sint",
-        "rgba32float",
-        "stencil8",
-        "depth16unorm",
-        "depth24plus",
-        "depth24plus-stencil8",
-        "depth32float",
-        "depth32float-stencil8",
-        "bc1-rgba-unorm",
-        "bc1-rgba-unorm-srgb",
-        "bc2-rgba-unorm",
-        "bc2-rgba-unorm-srgb",
-        "bc3-rgba-unorm",
-        "bc3-rgba-unorm-srgb",
-        "bc4-r-unorm",
-        "bc4-r-snorm",
-        "bc5-rg-unorm",
-        "bc5-rg-snorm",
-        "bc6h-rgb-ufloat",
-        "bc6h-rgb-float",
-        "bc7-rgba-unorm",
-        "bc7-rgba-unorm-srgb",
-        "etc2-rgb8unorm",
-        "etc2-rgb8unorm-srgb",
-        "etc2-rgb8a1unorm",
-        "etc2-rgb8a1unorm-srgb",
-        "etc2-rgba8unorm",
-        "etc2-rgba8unorm-srgb",
-        "eac-r11unorm",
-        "eac-r11snorm",
-        "eac-rg11unorm",
-        "eac-rg11snorm",
-        "astc-4x4-unorm",
-        "astc-4x4-unorm-srgb",
-        "astc-5x4-unorm",
-        "astc-5x4-unorm-srgb",
-        "astc-5x5-unorm",
-        "astc-5x5-unorm-srgb",
-        "astc-6x5-unorm",
-        "astc-6x5-unorm-srgb",
-        "astc-6x6-unorm",
-        "astc-6x6-unorm-srgb",
-        "astc-8x5-unorm",
-        "astc-8x5-unorm-srgb",
-        "astc-8x6-unorm",
-        "astc-8x6-unorm-srgb",
-        "astc-8x8-unorm",
-        "astc-8x8-unorm-srgb",
-        "astc-10x5-unorm",
-        "astc-10x5-unorm-srgb",
-        "astc-10x6-unorm",
-        "astc-10x6-unorm-srgb",
-        "astc-10x8-unorm",
-        "astc-10x8-unorm-srgb",
-        "astc-10x10-unorm",
-        "astc-10x10-unorm-srgb",
-        "astc-12x10-unorm",
-        "astc-12x10-unorm-srgb",
-        "astc-12x12-unorm",
-        "astc-12x12-unorm-srgb",
-    ]
-    | str
-)
+    all: types.TextureAspect = "all"
+    stencil_only: types.TextureAspect = "stencil-only"
+    depth_only: types.TextureAspect = "depth-only"
 
 
 class TextureFormat(Enum):
-    r8unorm = "r8unorm"
-    r8snorm = "r8snorm"
-    r8uint = "r8uint"
-    r8sint = "r8sint"
-    r16unorm = "r16unorm"
-    r16snorm = "r16snorm"
-    r16uint = "r16uint"
-    r16sint = "r16sint"
-    r16float = "r16float"
-    rg8unorm = "rg8unorm"
-    rg8snorm = "rg8snorm"
-    rg8uint = "rg8uint"
-    rg8sint = "rg8sint"
-    r32uint = "r32uint"
-    r32sint = "r32sint"
-    r32float = "r32float"
-    rg16unorm = "rg16unorm"
-    rg16snorm = "rg16snorm"
-    rg16uint = "rg16uint"
-    rg16sint = "rg16sint"
-    rg16float = "rg16float"
-    rgba8unorm = "rgba8unorm"
-    rgba8unorm_srgb = "rgba8unorm-srgb"
-    rgba8snorm = "rgba8snorm"
-    rgba8uint = "rgba8uint"
-    rgba8sint = "rgba8sint"
-    bgra8unorm = "bgra8unorm"
-    bgra8unorm_srgb = "bgra8unorm-srgb"
-    rgb9e5ufloat = "rgb9e5ufloat"
-    rgb10a2uint = "rgb10a2uint"
-    rgb10a2unorm = "rgb10a2unorm"
-    rg11b10ufloat = "rg11b10ufloat"
-    rg32uint = "rg32uint"
-    rg32sint = "rg32sint"
-    rg32float = "rg32float"
-    rgba16unorm = "rgba16unorm"
-    rgba16snorm = "rgba16snorm"
-    rgba16uint = "rgba16uint"
-    rgba16sint = "rgba16sint"
-    rgba16float = "rgba16float"
-    rgba32uint = "rgba32uint"
-    rgba32sint = "rgba32sint"
-    rgba32float = "rgba32float"
-    stencil8 = "stencil8"
-    depth16unorm = "depth16unorm"
-    depth24plus = "depth24plus"
-    depth24plus_stencil8 = "depth24plus-stencil8"
-    depth32float = "depth32float"
-    depth32float_stencil8 = "depth32float-stencil8"
-    bc1_rgba_unorm = "bc1-rgba-unorm"
-    bc1_rgba_unorm_srgb = "bc1-rgba-unorm-srgb"
-    bc2_rgba_unorm = "bc2-rgba-unorm"
-    bc2_rgba_unorm_srgb = "bc2-rgba-unorm-srgb"
-    bc3_rgba_unorm = "bc3-rgba-unorm"
-    bc3_rgba_unorm_srgb = "bc3-rgba-unorm-srgb"
-    bc4_r_unorm = "bc4-r-unorm"
-    bc4_r_snorm = "bc4-r-snorm"
-    bc5_rg_unorm = "bc5-rg-unorm"
-    bc5_rg_snorm = "bc5-rg-snorm"
-    bc6h_rgb_ufloat = "bc6h-rgb-ufloat"
-    bc6h_rgb_float = "bc6h-rgb-float"
-    bc7_rgba_unorm = "bc7-rgba-unorm"
-    bc7_rgba_unorm_srgb = "bc7-rgba-unorm-srgb"
-    etc2_rgb8unorm = "etc2-rgb8unorm"
-    etc2_rgb8unorm_srgb = "etc2-rgb8unorm-srgb"
-    etc2_rgb8a1unorm = "etc2-rgb8a1unorm"
-    etc2_rgb8a1unorm_srgb = "etc2-rgb8a1unorm-srgb"
-    etc2_rgba8unorm = "etc2-rgba8unorm"
-    etc2_rgba8unorm_srgb = "etc2-rgba8unorm-srgb"
-    eac_r11unorm = "eac-r11unorm"
-    eac_r11snorm = "eac-r11snorm"
-    eac_rg11unorm = "eac-rg11unorm"
-    eac_rg11snorm = "eac-rg11snorm"
-    astc_4x4_unorm = "astc-4x4-unorm"
-    astc_4x4_unorm_srgb = "astc-4x4-unorm-srgb"
-    astc_5x4_unorm = "astc-5x4-unorm"
-    astc_5x4_unorm_srgb = "astc-5x4-unorm-srgb"
-    astc_5x5_unorm = "astc-5x5-unorm"
-    astc_5x5_unorm_srgb = "astc-5x5-unorm-srgb"
-    astc_6x5_unorm = "astc-6x5-unorm"
-    astc_6x5_unorm_srgb = "astc-6x5-unorm-srgb"
-    astc_6x6_unorm = "astc-6x6-unorm"
-    astc_6x6_unorm_srgb = "astc-6x6-unorm-srgb"
-    astc_8x5_unorm = "astc-8x5-unorm"
-    astc_8x5_unorm_srgb = "astc-8x5-unorm-srgb"
-    astc_8x6_unorm = "astc-8x6-unorm"
-    astc_8x6_unorm_srgb = "astc-8x6-unorm-srgb"
-    astc_8x8_unorm = "astc-8x8-unorm"
-    astc_8x8_unorm_srgb = "astc-8x8-unorm-srgb"
-    astc_10x5_unorm = "astc-10x5-unorm"
-    astc_10x5_unorm_srgb = "astc-10x5-unorm-srgb"
-    astc_10x6_unorm = "astc-10x6-unorm"
-    astc_10x6_unorm_srgb = "astc-10x6-unorm-srgb"
-    astc_10x8_unorm = "astc-10x8-unorm"
-    astc_10x8_unorm_srgb = "astc-10x8-unorm-srgb"
-    astc_10x10_unorm = "astc-10x10-unorm"
-    astc_10x10_unorm_srgb = "astc-10x10-unorm-srgb"
-    astc_12x10_unorm = "astc-12x10-unorm"
-    astc_12x10_unorm_srgb = "astc-12x10-unorm-srgb"
-    astc_12x12_unorm = "astc-12x12-unorm"
-    astc_12x12_unorm_srgb = "astc-12x12-unorm-srgb"
-
-
-AddressModeEnum = Literal["clamp-to-edge", "repeat", "mirror-repeat"] | str
+    r8unorm: types.TextureFormat = "r8unorm"
+    r8snorm: types.TextureFormat = "r8snorm"
+    r8uint: types.TextureFormat = "r8uint"
+    r8sint: types.TextureFormat = "r8sint"
+    r16unorm: types.TextureFormat = "r16unorm"
+    r16snorm: types.TextureFormat = "r16snorm"
+    r16uint: types.TextureFormat = "r16uint"
+    r16sint: types.TextureFormat = "r16sint"
+    r16float: types.TextureFormat = "r16float"
+    rg8unorm: types.TextureFormat = "rg8unorm"
+    rg8snorm: types.TextureFormat = "rg8snorm"
+    rg8uint: types.TextureFormat = "rg8uint"
+    rg8sint: types.TextureFormat = "rg8sint"
+    r32uint: types.TextureFormat = "r32uint"
+    r32sint: types.TextureFormat = "r32sint"
+    r32float: types.TextureFormat = "r32float"
+    rg16unorm: types.TextureFormat = "rg16unorm"
+    rg16snorm: types.TextureFormat = "rg16snorm"
+    rg16uint: types.TextureFormat = "rg16uint"
+    rg16sint: types.TextureFormat = "rg16sint"
+    rg16float: types.TextureFormat = "rg16float"
+    rgba8unorm: types.TextureFormat = "rgba8unorm"
+    rgba8unorm_srgb: types.TextureFormat = "rgba8unorm-srgb"
+    rgba8snorm: types.TextureFormat = "rgba8snorm"
+    rgba8uint: types.TextureFormat = "rgba8uint"
+    rgba8sint: types.TextureFormat = "rgba8sint"
+    bgra8unorm: types.TextureFormat = "bgra8unorm"
+    bgra8unorm_srgb: types.TextureFormat = "bgra8unorm-srgb"
+    rgb9e5ufloat: types.TextureFormat = "rgb9e5ufloat"
+    rgb10a2uint: types.TextureFormat = "rgb10a2uint"
+    rgb10a2unorm: types.TextureFormat = "rgb10a2unorm"
+    rg11b10ufloat: types.TextureFormat = "rg11b10ufloat"
+    rg32uint: types.TextureFormat = "rg32uint"
+    rg32sint: types.TextureFormat = "rg32sint"
+    rg32float: types.TextureFormat = "rg32float"
+    rgba16unorm: types.TextureFormat = "rgba16unorm"
+    rgba16snorm: types.TextureFormat = "rgba16snorm"
+    rgba16uint: types.TextureFormat = "rgba16uint"
+    rgba16sint: types.TextureFormat = "rgba16sint"
+    rgba16float: types.TextureFormat = "rgba16float"
+    rgba32uint: types.TextureFormat = "rgba32uint"
+    rgba32sint: types.TextureFormat = "rgba32sint"
+    rgba32float: types.TextureFormat = "rgba32float"
+    stencil8: types.TextureFormat = "stencil8"
+    depth16unorm: types.TextureFormat = "depth16unorm"
+    depth24plus: types.TextureFormat = "depth24plus"
+    depth24plus_stencil8: types.TextureFormat = "depth24plus-stencil8"
+    depth32float: types.TextureFormat = "depth32float"
+    depth32float_stencil8: types.TextureFormat = "depth32float-stencil8"
+    bc1_rgba_unorm: types.TextureFormat = "bc1-rgba-unorm"
+    bc1_rgba_unorm_srgb: types.TextureFormat = "bc1-rgba-unorm-srgb"
+    bc2_rgba_unorm: types.TextureFormat = "bc2-rgba-unorm"
+    bc2_rgba_unorm_srgb: types.TextureFormat = "bc2-rgba-unorm-srgb"
+    bc3_rgba_unorm: types.TextureFormat = "bc3-rgba-unorm"
+    bc3_rgba_unorm_srgb: types.TextureFormat = "bc3-rgba-unorm-srgb"
+    bc4_r_unorm: types.TextureFormat = "bc4-r-unorm"
+    bc4_r_snorm: types.TextureFormat = "bc4-r-snorm"
+    bc5_rg_unorm: types.TextureFormat = "bc5-rg-unorm"
+    bc5_rg_snorm: types.TextureFormat = "bc5-rg-snorm"
+    bc6h_rgb_ufloat: types.TextureFormat = "bc6h-rgb-ufloat"
+    bc6h_rgb_float: types.TextureFormat = "bc6h-rgb-float"
+    bc7_rgba_unorm: types.TextureFormat = "bc7-rgba-unorm"
+    bc7_rgba_unorm_srgb: types.TextureFormat = "bc7-rgba-unorm-srgb"
+    etc2_rgb8unorm: types.TextureFormat = "etc2-rgb8unorm"
+    etc2_rgb8unorm_srgb: types.TextureFormat = "etc2-rgb8unorm-srgb"
+    etc2_rgb8a1unorm: types.TextureFormat = "etc2-rgb8a1unorm"
+    etc2_rgb8a1unorm_srgb: types.TextureFormat = "etc2-rgb8a1unorm-srgb"
+    etc2_rgba8unorm: types.TextureFormat = "etc2-rgba8unorm"
+    etc2_rgba8unorm_srgb: types.TextureFormat = "etc2-rgba8unorm-srgb"
+    eac_r11unorm: types.TextureFormat = "eac-r11unorm"
+    eac_r11snorm: types.TextureFormat = "eac-r11snorm"
+    eac_rg11unorm: types.TextureFormat = "eac-rg11unorm"
+    eac_rg11snorm: types.TextureFormat = "eac-rg11snorm"
+    astc_4x4_unorm: types.TextureFormat = "astc-4x4-unorm"
+    astc_4x4_unorm_srgb: types.TextureFormat = "astc-4x4-unorm-srgb"
+    astc_5x4_unorm: types.TextureFormat = "astc-5x4-unorm"
+    astc_5x4_unorm_srgb: types.TextureFormat = "astc-5x4-unorm-srgb"
+    astc_5x5_unorm: types.TextureFormat = "astc-5x5-unorm"
+    astc_5x5_unorm_srgb: types.TextureFormat = "astc-5x5-unorm-srgb"
+    astc_6x5_unorm: types.TextureFormat = "astc-6x5-unorm"
+    astc_6x5_unorm_srgb: types.TextureFormat = "astc-6x5-unorm-srgb"
+    astc_6x6_unorm: types.TextureFormat = "astc-6x6-unorm"
+    astc_6x6_unorm_srgb: types.TextureFormat = "astc-6x6-unorm-srgb"
+    astc_8x5_unorm: types.TextureFormat = "astc-8x5-unorm"
+    astc_8x5_unorm_srgb: types.TextureFormat = "astc-8x5-unorm-srgb"
+    astc_8x6_unorm: types.TextureFormat = "astc-8x6-unorm"
+    astc_8x6_unorm_srgb: types.TextureFormat = "astc-8x6-unorm-srgb"
+    astc_8x8_unorm: types.TextureFormat = "astc-8x8-unorm"
+    astc_8x8_unorm_srgb: types.TextureFormat = "astc-8x8-unorm-srgb"
+    astc_10x5_unorm: types.TextureFormat = "astc-10x5-unorm"
+    astc_10x5_unorm_srgb: types.TextureFormat = "astc-10x5-unorm-srgb"
+    astc_10x6_unorm: types.TextureFormat = "astc-10x6-unorm"
+    astc_10x6_unorm_srgb: types.TextureFormat = "astc-10x6-unorm-srgb"
+    astc_10x8_unorm: types.TextureFormat = "astc-10x8-unorm"
+    astc_10x8_unorm_srgb: types.TextureFormat = "astc-10x8-unorm-srgb"
+    astc_10x10_unorm: types.TextureFormat = "astc-10x10-unorm"
+    astc_10x10_unorm_srgb: types.TextureFormat = "astc-10x10-unorm-srgb"
+    astc_12x10_unorm: types.TextureFormat = "astc-12x10-unorm"
+    astc_12x10_unorm_srgb: types.TextureFormat = "astc-12x10-unorm-srgb"
+    astc_12x12_unorm: types.TextureFormat = "astc-12x12-unorm"
+    astc_12x12_unorm_srgb: types.TextureFormat = "astc-12x12-unorm-srgb"
 
 
 class AddressMode(Enum):
-    clamp_to_edge = "clamp-to-edge"
-    repeat = "repeat"
-    mirror_repeat = "mirror-repeat"
-
-
-FilterModeEnum = Literal["nearest", "linear"] | str
+    clamp_to_edge: types.AddressMode = "clamp-to-edge"
+    repeat: types.AddressMode = "repeat"
+    mirror_repeat: types.AddressMode = "mirror-repeat"
 
 
 class FilterMode(Enum):
-    nearest = "nearest"
-    linear = "linear"
-
-
-MipmapFilterModeEnum = Literal["nearest", "linear"] | str
+    nearest: types.FilterMode = "nearest"
+    linear: types.FilterMode = "linear"
 
 
 class MipmapFilterMode(Enum):
-    nearest = "nearest"
-    linear = "linear"
-
-
-CompareFunctionEnum = (
-    Literal[
-        "never",
-        "less",
-        "equal",
-        "less-equal",
-        "greater",
-        "not-equal",
-        "greater-equal",
-        "always",
-    ]
-    | str
-)
+    nearest: types.MipmapFilterMode = "nearest"
+    linear: types.MipmapFilterMode = "linear"
 
 
 class CompareFunction(Enum):
-    never = "never"
-    less = "less"
-    equal = "equal"
-    less_equal = "less-equal"
-    greater = "greater"
-    not_equal = "not-equal"
-    greater_equal = "greater-equal"
-    always = "always"
-
-
-BufferBindingTypeEnum = Literal["uniform", "storage", "read-only-storage"] | str
+    never: types.CompareFunction = "never"
+    less: types.CompareFunction = "less"
+    equal: types.CompareFunction = "equal"
+    less_equal: types.CompareFunction = "less-equal"
+    greater: types.CompareFunction = "greater"
+    not_equal: types.CompareFunction = "not-equal"
+    greater_equal: types.CompareFunction = "greater-equal"
+    always: types.CompareFunction = "always"
 
 
 class BufferBindingType(Enum):
-    uniform = "uniform"
-    storage = "storage"
-    read_only_storage = "read-only-storage"
-
-
-SamplerBindingTypeEnum = Literal["filtering", "non-filtering", "comparison"] | str
+    uniform: types.BufferBindingType = "uniform"
+    storage: types.BufferBindingType = "storage"
+    read_only_storage: types.BufferBindingType = "read-only-storage"
 
 
 class SamplerBindingType(Enum):
-    filtering = "filtering"
-    non_filtering = "non-filtering"
-    comparison = "comparison"
-
-
-TextureSampleTypeEnum = (
-    Literal["float", "unfilterable-float", "depth", "sint", "uint"] | str
-)
+    filtering: types.SamplerBindingType = "filtering"
+    non_filtering: types.SamplerBindingType = "non-filtering"
+    comparison: types.SamplerBindingType = "comparison"
 
 
 class TextureSampleType(Enum):
-    float = "float"
-    unfilterable_float = "unfilterable-float"
-    depth = "depth"
-    sint = "sint"
-    uint = "uint"
-
-
-StorageTextureAccessEnum = Literal["write-only", "read-only", "read-write"] | str
+    float: types.TextureSampleType = "float"
+    unfilterable_float: types.TextureSampleType = "unfilterable-float"
+    depth: types.TextureSampleType = "depth"
+    sint: types.TextureSampleType = "sint"
+    uint: types.TextureSampleType = "uint"
 
 
 class StorageTextureAccess(Enum):
-    write_only = "write-only"
-    read_only = "read-only"
-    read_write = "read-write"
-
-
-CompilationMessageTypeEnum = Literal["error", "warning", "info"] | str
+    write_only: types.StorageTextureAccess = "write-only"
+    read_only: types.StorageTextureAccess = "read-only"
+    read_write: types.StorageTextureAccess = "read-write"
 
 
 class CompilationMessageType(Enum):
-    error = "error"
-    warning = "warning"
-    info = "info"
-
-
-PipelineErrorReasonEnum = Literal["validation", "internal"] | str
+    error: types.CompilationMessageType = "error"
+    warning: types.CompilationMessageType = "warning"
+    info: types.CompilationMessageType = "info"
 
 
 class PipelineErrorReason(Enum):
-    validation = "validation"
-    internal = "internal"
-
-
-AutoLayoutModeEnum = Literal["auto"] | str
+    validation: types.PipelineErrorReason = "validation"
+    internal: types.PipelineErrorReason = "internal"
 
 
 class AutoLayoutMode(Enum):
-    auto = "auto"
-
-
-PrimitiveTopologyEnum = (
-    Literal["point-list", "line-list", "line-strip", "triangle-list", "triangle-strip"]
-    | str
-)
+    auto: types.AutoLayoutMode = "auto"
 
 
 class PrimitiveTopology(Enum):
-    point_list = "point-list"
-    line_list = "line-list"
-    line_strip = "line-strip"
-    triangle_list = "triangle-list"
-    triangle_strip = "triangle-strip"
-
-
-FrontFaceEnum = Literal["ccw", "cw"] | str
+    point_list: types.PrimitiveTopology = "point-list"
+    line_list: types.PrimitiveTopology = "line-list"
+    line_strip: types.PrimitiveTopology = "line-strip"
+    triangle_list: types.PrimitiveTopology = "triangle-list"
+    triangle_strip: types.PrimitiveTopology = "triangle-strip"
 
 
 class FrontFace(Enum):
-    ccw = "ccw"
-    cw = "cw"
-
-
-CullModeEnum = Literal["none", "front", "back"] | str
+    ccw: types.FrontFace = "ccw"
+    cw: types.FrontFace = "cw"
 
 
 class CullMode(Enum):
-    none = "none"
-    front = "front"
-    back = "back"
-
-
-BlendFactorEnum = (
-    Literal[
-        "zero",
-        "one",
-        "src",
-        "one-minus-src",
-        "src-alpha",
-        "one-minus-src-alpha",
-        "dst",
-        "one-minus-dst",
-        "dst-alpha",
-        "one-minus-dst-alpha",
-        "src-alpha-saturated",
-        "constant",
-        "one-minus-constant",
-        "src1",
-        "one-minus-src1",
-        "src1-alpha",
-        "one-minus-src1-alpha",
-    ]
-    | str
-)
+    none: types.CullMode = "none"
+    front: types.CullMode = "front"
+    back: types.CullMode = "back"
 
 
 class BlendFactor(Enum):
-    zero = "zero"
-    one = "one"
-    src = "src"
-    one_minus_src = "one-minus-src"
-    src_alpha = "src-alpha"
-    one_minus_src_alpha = "one-minus-src-alpha"
-    dst = "dst"
-    one_minus_dst = "one-minus-dst"
-    dst_alpha = "dst-alpha"
-    one_minus_dst_alpha = "one-minus-dst-alpha"
-    src_alpha_saturated = "src-alpha-saturated"
-    constant = "constant"
-    one_minus_constant = "one-minus-constant"
-    src1 = "src1"
-    one_minus_src1 = "one-minus-src1"
-    src1_alpha = "src1-alpha"
-    one_minus_src1_alpha = "one-minus-src1-alpha"
-
-
-BlendOperationEnum = Literal["add", "subtract", "reverse-subtract", "min", "max"] | str
+    zero: types.BlendFactor = "zero"
+    one: types.BlendFactor = "one"
+    src: types.BlendFactor = "src"
+    one_minus_src: types.BlendFactor = "one-minus-src"
+    src_alpha: types.BlendFactor = "src-alpha"
+    one_minus_src_alpha: types.BlendFactor = "one-minus-src-alpha"
+    dst: types.BlendFactor = "dst"
+    one_minus_dst: types.BlendFactor = "one-minus-dst"
+    dst_alpha: types.BlendFactor = "dst-alpha"
+    one_minus_dst_alpha: types.BlendFactor = "one-minus-dst-alpha"
+    src_alpha_saturated: types.BlendFactor = "src-alpha-saturated"
+    constant: types.BlendFactor = "constant"
+    one_minus_constant: types.BlendFactor = "one-minus-constant"
+    src1: types.BlendFactor = "src1"
+    one_minus_src1: types.BlendFactor = "one-minus-src1"
+    src1_alpha: types.BlendFactor = "src1-alpha"
+    one_minus_src1_alpha: types.BlendFactor = "one-minus-src1-alpha"
 
 
 class BlendOperation(Enum):
-    add = "add"
-    subtract = "subtract"
-    reverse_subtract = "reverse-subtract"
-    min = "min"
-    max = "max"
-
-
-StencilOperationEnum = (
-    Literal[
-        "keep",
-        "zero",
-        "replace",
-        "invert",
-        "increment-clamp",
-        "decrement-clamp",
-        "increment-wrap",
-        "decrement-wrap",
-    ]
-    | str
-)
+    add: types.BlendOperation = "add"
+    subtract: types.BlendOperation = "subtract"
+    reverse_subtract: types.BlendOperation = "reverse-subtract"
+    min: types.BlendOperation = "min"
+    max: types.BlendOperation = "max"
 
 
 class StencilOperation(Enum):
-    keep = "keep"
-    zero = "zero"
-    replace = "replace"
-    invert = "invert"
-    increment_clamp = "increment-clamp"
-    decrement_clamp = "decrement-clamp"
-    increment_wrap = "increment-wrap"
-    decrement_wrap = "decrement-wrap"
-
-
-IndexFormatEnum = Literal["uint16", "uint32"] | str
+    keep: types.StencilOperation = "keep"
+    zero: types.StencilOperation = "zero"
+    replace: types.StencilOperation = "replace"
+    invert: types.StencilOperation = "invert"
+    increment_clamp: types.StencilOperation = "increment-clamp"
+    decrement_clamp: types.StencilOperation = "decrement-clamp"
+    increment_wrap: types.StencilOperation = "increment-wrap"
+    decrement_wrap: types.StencilOperation = "decrement-wrap"
 
 
 class IndexFormat(Enum):
-    uint16 = "uint16"
-    uint32 = "uint32"
-
-
-VertexFormatEnum = (
-    Literal[
-        "uint8",
-        "uint8x2",
-        "uint8x4",
-        "sint8",
-        "sint8x2",
-        "sint8x4",
-        "unorm8",
-        "unorm8x2",
-        "unorm8x4",
-        "snorm8",
-        "snorm8x2",
-        "snorm8x4",
-        "uint16",
-        "uint16x2",
-        "uint16x4",
-        "sint16",
-        "sint16x2",
-        "sint16x4",
-        "unorm16",
-        "unorm16x2",
-        "unorm16x4",
-        "snorm16",
-        "snorm16x2",
-        "snorm16x4",
-        "float16",
-        "float16x2",
-        "float16x4",
-        "float32",
-        "float32x2",
-        "float32x3",
-        "float32x4",
-        "uint32",
-        "uint32x2",
-        "uint32x3",
-        "uint32x4",
-        "sint32",
-        "sint32x2",
-        "sint32x3",
-        "sint32x4",
-        "unorm10-10-10-2",
-        "unorm8x4-bgra",
-    ]
-    | str
-)
+    uint16: types.IndexFormat = "uint16"
+    uint32: types.IndexFormat = "uint32"
 
 
 class VertexFormat(Enum):
-    uint8 = "uint8"
-    uint8x2 = "uint8x2"
-    uint8x4 = "uint8x4"
-    sint8 = "sint8"
-    sint8x2 = "sint8x2"
-    sint8x4 = "sint8x4"
-    unorm8 = "unorm8"
-    unorm8x2 = "unorm8x2"
-    unorm8x4 = "unorm8x4"
-    snorm8 = "snorm8"
-    snorm8x2 = "snorm8x2"
-    snorm8x4 = "snorm8x4"
-    uint16 = "uint16"
-    uint16x2 = "uint16x2"
-    uint16x4 = "uint16x4"
-    sint16 = "sint16"
-    sint16x2 = "sint16x2"
-    sint16x4 = "sint16x4"
-    unorm16 = "unorm16"
-    unorm16x2 = "unorm16x2"
-    unorm16x4 = "unorm16x4"
-    snorm16 = "snorm16"
-    snorm16x2 = "snorm16x2"
-    snorm16x4 = "snorm16x4"
-    float16 = "float16"
-    float16x2 = "float16x2"
-    float16x4 = "float16x4"
-    float32 = "float32"
-    float32x2 = "float32x2"
-    float32x3 = "float32x3"
-    float32x4 = "float32x4"
-    uint32 = "uint32"
-    uint32x2 = "uint32x2"
-    uint32x3 = "uint32x3"
-    uint32x4 = "uint32x4"
-    sint32 = "sint32"
-    sint32x2 = "sint32x2"
-    sint32x3 = "sint32x3"
-    sint32x4 = "sint32x4"
-    unorm10_10_10_2 = "unorm10-10-10-2"
-    unorm8x4_bgra = "unorm8x4-bgra"
-
-
-VertexStepModeEnum = Literal["vertex", "instance"] | str
+    uint8: types.VertexFormat = "uint8"
+    uint8x2: types.VertexFormat = "uint8x2"
+    uint8x4: types.VertexFormat = "uint8x4"
+    sint8: types.VertexFormat = "sint8"
+    sint8x2: types.VertexFormat = "sint8x2"
+    sint8x4: types.VertexFormat = "sint8x4"
+    unorm8: types.VertexFormat = "unorm8"
+    unorm8x2: types.VertexFormat = "unorm8x2"
+    unorm8x4: types.VertexFormat = "unorm8x4"
+    snorm8: types.VertexFormat = "snorm8"
+    snorm8x2: types.VertexFormat = "snorm8x2"
+    snorm8x4: types.VertexFormat = "snorm8x4"
+    uint16: types.VertexFormat = "uint16"
+    uint16x2: types.VertexFormat = "uint16x2"
+    uint16x4: types.VertexFormat = "uint16x4"
+    sint16: types.VertexFormat = "sint16"
+    sint16x2: types.VertexFormat = "sint16x2"
+    sint16x4: types.VertexFormat = "sint16x4"
+    unorm16: types.VertexFormat = "unorm16"
+    unorm16x2: types.VertexFormat = "unorm16x2"
+    unorm16x4: types.VertexFormat = "unorm16x4"
+    snorm16: types.VertexFormat = "snorm16"
+    snorm16x2: types.VertexFormat = "snorm16x2"
+    snorm16x4: types.VertexFormat = "snorm16x4"
+    float16: types.VertexFormat = "float16"
+    float16x2: types.VertexFormat = "float16x2"
+    float16x4: types.VertexFormat = "float16x4"
+    float32: types.VertexFormat = "float32"
+    float32x2: types.VertexFormat = "float32x2"
+    float32x3: types.VertexFormat = "float32x3"
+    float32x4: types.VertexFormat = "float32x4"
+    uint32: types.VertexFormat = "uint32"
+    uint32x2: types.VertexFormat = "uint32x2"
+    uint32x3: types.VertexFormat = "uint32x3"
+    uint32x4: types.VertexFormat = "uint32x4"
+    sint32: types.VertexFormat = "sint32"
+    sint32x2: types.VertexFormat = "sint32x2"
+    sint32x3: types.VertexFormat = "sint32x3"
+    sint32x4: types.VertexFormat = "sint32x4"
+    unorm10_10_10_2: types.VertexFormat = "unorm10-10-10-2"
+    unorm8x4_bgra: types.VertexFormat = "unorm8x4-bgra"
 
 
 class VertexStepMode(Enum):
-    vertex = "vertex"
-    instance = "instance"
-
-
-LoadOpEnum = Literal["load", "clear"] | str
+    vertex: types.VertexStepMode = "vertex"
+    instance: types.VertexStepMode = "instance"
 
 
 class LoadOp(Enum):
-    load = "load"
-    clear = "clear"
-
-
-StoreOpEnum = Literal["store", "discard"] | str
+    load: types.LoadOp = "load"
+    clear: types.LoadOp = "clear"
 
 
 class StoreOp(Enum):
-    store = "store"
-    discard = "discard"
-
-
-QueryTypeEnum = Literal["occlusion", "timestamp"] | str
+    store: types.StoreOp = "store"
+    discard: types.StoreOp = "discard"
 
 
 class QueryType(Enum):
-    occlusion = "occlusion"
-    timestamp = "timestamp"
-
-
-CanvasAlphaModeEnum = Literal["opaque", "premultiplied"] | str
+    occlusion: types.QueryType = "occlusion"
+    timestamp: types.QueryType = "timestamp"
 
 
 class CanvasAlphaMode(Enum):
-    opaque = "opaque"
-    premultiplied = "premultiplied"
-
-
-CanvasToneMappingModeEnum = Literal["standard", "extended"] | str
+    opaque: types.CanvasAlphaMode = "opaque"
+    premultiplied: types.CanvasAlphaMode = "premultiplied"
 
 
 class CanvasToneMappingMode(Enum):
-    standard = "standard"
-    extended = "extended"
-
-
-DeviceLostReasonEnum = Literal["unknown", "destroyed"] | str
+    standard: types.CanvasToneMappingMode = "standard"
+    extended: types.CanvasToneMappingMode = "extended"
 
 
 class DeviceLostReason(Enum):
-    unknown = "unknown"
-    destroyed = "destroyed"
-
-
-ErrorFilterEnum = Literal["validation", "out-of-memory", "internal"] | str
+    unknown: types.DeviceLostReason = "unknown"
+    destroyed: types.DeviceLostReason = "destroyed"
 
 
 class ErrorFilter(Enum):
-    validation = "validation"
-    out_of_memory = "out-of-memory"
-    internal = "internal"
+    validation: types.ErrorFilter = "validation"
+    out_of_memory: types.ErrorFilter = "out-of-memory"
+    internal: types.ErrorFilter = "internal"

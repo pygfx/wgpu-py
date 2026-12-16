@@ -13,7 +13,7 @@ from . import (
 from ._api import (
     enums,
     logger,
-    structs,
+    types,
     new_struct_p,
     to_c_string_view,
     enum_str2int,
@@ -46,7 +46,7 @@ def request_device_sync(
     label: str = "",
     required_features: Sequence[enums.FeatureName] = (),
     required_limits: dict[str, int] | None = None,
-    default_queue: structs.QueueDescriptorStruct | None = None,
+    default_queue: types.QueueDescriptor | None = None,
 ) -> GPUDevice:
     """Write a trace of all commands to a file so it can be reproduced
     elsewhere. The trace is cross-platform!

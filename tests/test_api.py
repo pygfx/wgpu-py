@@ -1,7 +1,6 @@
 import sys
 import logging
 import subprocess
-from dataclasses import fields
 
 import wgpu
 
@@ -81,21 +80,19 @@ def test_enums_and_flags_and_structs():
     # Flag groups show their field names (in uppercase)
     assert "STORAGE" in repr(wgpu.BufferUsage)
 
-    # Structs are dataclasses
-    assert issubclass(wgpu.structs.DeviceDescriptor, wgpu.structs.Struct)
-    assert isinstance(wgpu.structs.DeviceDescriptor.label, str)
-    assert wgpu.structs.DeviceDescriptor.required_features == ()
-
-    # Structs show their field names ... in the instance
+    # Structs are factory functions that produce dicts
+    assert callable(wgpu.structs.DeviceDescriptor)
     instance = wgpu.structs.DeviceDescriptor()
-    for field in fields(wgpu.structs.DeviceDescriptor):
-        assert field.name in repr(instance)
+    assert isinstance(instance, dict)
+    assert instance["required_features"] == ()
+    assert instance.get("default_queue") is None  # None means omitted
 
-    # Structs have nice repr
+    # Structs show their name and their non-None fields in the repr
     r = repr(instance)
     assert "DeviceDescriptor" in r
     assert "label" in r
-    assert "required_features: Sequence[enums.FeatureNameEnum] = ()" in r
+    assert "required_features" in r
+    assert "required_features=()" in r
 
 
 def test_base_wgpu_api():

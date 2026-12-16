@@ -51,7 +51,6 @@ Further changes:
 * Removed: the ``CopyExternalImageSourceInfo`` struct.
 * Removed: the ``external_texture`` field of the ``BindGroupLayoutEntry`` struct.
 * Removed: the ``xr_compatible`` field of the ``RequestAdapterOptions`` struct.
-* Changed: the ``power_preference`` field of the ``RequestAdapterOptions`` struct is now ``enums.PowerPreference | None``.
 * Added: the ``canvas`` field of the ``RequestAdapterOptions`` struct.
 * Removed: the ``NavigatorGPU`` class.
 * Removed: the ``GPUExternalTexture`` class.

@@ -11,7 +11,6 @@ from codegen_utils import (
     _get_line_endings,
     dict_deep_merge,
     format_code,
-    indent_code,
     to_snake_case,
 )
 from codegen_patcher import Patcher
@@ -323,15 +322,6 @@ def test_dict_deep_merge():
     # Scalars overwrite
     merged = dict_deep_merge({"a": {"b": {"c": 1}}}, {"a": {"b": {"c": 2}}})
     assert merged == {"a": {"b": {"c": 2}}}
-
-
-def test_indent_code():
-    code = dedent("""
-    def foo():
-        pass
-    """)
-    assert indent_code(code) == "    def foo():\n        pass\n"
-    assert indent_code(code, 2) == "  def foo():\n      pass\n"
 
 
 def test_format_code_error():

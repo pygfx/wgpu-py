@@ -16,9 +16,10 @@ import itertools
 from typing import Sequence
 
 from ._async import GPUPromise as BaseGPUPromise, AwaitedType
-from ._coreutils import str_flag_to_int, ArrayLike, CanvasLike, NotSupportedError
+from ._coreutils import str_flag_to_int, NotSupportedError
+from .types import ArrayLike, CanvasLike
 from ._diagnostics import diagnostics, texture_format_to_bpp
-from . import flags, enums, structs
+from . import flags, enums, types
 
 
 __all__ = [
@@ -95,7 +96,7 @@ class GPU:
         self,
         *,
         feature_level: str = "core",
-        power_preference: enums.PowerPreference | None = None,
+        power_preference: types.PowerPreference | None = None,
         force_fallback_adapter: bool = False,
         canvas: CanvasLike | None = None,
     ) -> GPUAdapter:
@@ -115,7 +116,7 @@ class GPU:
         self,
         *,
         feature_level: str = "core",
-        power_preference: enums.PowerPreference | None = None,
+        power_preference: types.PowerPreference | None = None,
         force_fallback_adapter: bool = False,
         canvas: CanvasLike | None = None,
     ) -> GPUPromise[GPUAdapter]:
@@ -177,7 +178,7 @@ class GPU:
 
         return gpu.enumerate_adapters_async()
 
-    def get_preferred_canvas_format(self) -> enums.TextureFormatEnum:
+    def get_preferred_canvas_format(self) -> types.TextureFormat:
         """Not implemented in wgpu-py; use `GPUCanvasContext.get_preferred_format()` instead.
         The WebGPU spec defines this function, but in wgpu there are different
         kinds of canvases which may each prefer/support a different format.
@@ -286,13 +287,13 @@ class GPUCanvasContext:
         """Get capabilities for a native surface."""
         raise NotImplementedError()
 
-    def get_preferred_format(self, adapter: GPUAdapter) -> enums.TextureFormat:
+    def get_preferred_format(self, adapter: GPUAdapter) -> types.TextureFormat:
         """Get the preferred surface texture format."""
         capabilities = self._get_capabilities(adapter)
         formats = capabilities["formats"]
         return formats[0] if formats else "bgra8-unorm"
 
-    def get_configuration(self) -> structs.CanvasConfigurationStruct:
+    def get_configuration(self) -> types.CanvasConfiguration:
         """Get the current configuration (or None if the context is not yet configured)."""
         return self._config
 
@@ -300,12 +301,12 @@ class GPUCanvasContext:
         self,
         *,
         device: GPUDevice,
-        format: enums.TextureFormatEnum,
-        usage: flags.TextureUsageFlags = 0x10,
-        view_formats: Sequence[enums.TextureFormatEnum] = (),
+        format: types.TextureFormat,
+        usage: types.TextureUsage = 0x10,
+        view_formats: Sequence[types.TextureFormat] = (),
         color_space: str = "srgb",
-        tone_mapping: structs.CanvasToneMappingStruct | None = None,
-        alpha_mode: enums.CanvasAlphaModeEnum = "opaque",
+        tone_mapping: types.CanvasToneMapping | None = None,
+        alpha_mode: types.CanvasAlphaMode = "opaque",
     ) -> None:
         """Configures the presentation context for the associated canvas.
 
@@ -542,9 +543,9 @@ class GPUAdapter:
         self,
         *,
         label: str = "",
-        required_features: Sequence[enums.FeatureNameEnum] = (),
+        required_features: Sequence[types.FeatureName] = (),
         required_limits: dict[str, int | None] | None = None,
-        default_queue: structs.QueueDescriptorStruct | None = None,
+        default_queue: types.QueueDescriptor | None = None,
     ) -> GPUDevice:
         """Sync version of `request_device_async()`.
 
@@ -562,9 +563,9 @@ class GPUAdapter:
         self,
         *,
         label: str = "",
-        required_features: Sequence[enums.FeatureNameEnum] = (),
+        required_features: Sequence[types.FeatureName] = (),
         required_limits: dict[str, int | None] | None = None,
-        default_queue: structs.QueueDescriptorStruct | None = None,
+        default_queue: types.QueueDescriptor | None = None,
     ) -> GPUPromise[GPUDevice]:
         """Request a `GPUDevice` from the adapter.
 
@@ -706,7 +707,7 @@ class GPUDevice(GPUObjectBase):
         *,
         label: str = "",
         size: int,
-        usage: flags.BufferUsageFlags,
+        usage: types.BufferUsage,
         mapped_at_creation: bool = False,
     ) -> GPUBuffer:
         """Create a `GPUBuffer` object.
@@ -723,7 +724,7 @@ class GPUDevice(GPUObjectBase):
         raise NotImplementedError()
 
     def create_buffer_with_data(
-        self, *, label: str = "", data: ArrayLike, usage: flags.BufferUsageFlags
+        self, *, label: str = "", data: ArrayLike, usage: types.BufferUsage
     ) -> GPUBuffer:
         """Create a `GPUBuffer` object initialized with the given data.
 
@@ -763,14 +764,14 @@ class GPUDevice(GPUObjectBase):
         self,
         *,
         label: str = "",
-        size: tuple[int, int, int] | structs.Extent3DStruct,
+        size: tuple[int, int, int] | types.Extent3D,
         mip_level_count: int = 1,
         sample_count: int = 1,
-        dimension: enums.TextureDimensionEnum = "2d",
-        format: enums.TextureFormatEnum,
-        usage: flags.TextureUsageFlags,
-        view_formats: Sequence[enums.TextureFormatEnum] = (),
-        texture_binding_view_dimension: enums.TextureViewDimensionEnum | None = None,
+        dimension: types.TextureDimension = "2d",
+        format: types.TextureFormat,
+        usage: types.TextureUsage,
+        view_formats: Sequence[types.TextureFormat] = (),
+        texture_binding_view_dimension: types.TextureViewDimension | None = None,
     ) -> GPUTexture:
         """Create a `GPUTexture` object.
 
@@ -798,15 +799,15 @@ class GPUDevice(GPUObjectBase):
         self,
         *,
         label: str = "",
-        address_mode_u: enums.AddressModeEnum = "clamp-to-edge",
-        address_mode_v: enums.AddressModeEnum = "clamp-to-edge",
-        address_mode_w: enums.AddressModeEnum = "clamp-to-edge",
-        mag_filter: enums.FilterModeEnum = "nearest",
-        min_filter: enums.FilterModeEnum = "nearest",
-        mipmap_filter: enums.MipmapFilterModeEnum = "nearest",
+        address_mode_u: types.AddressMode = "clamp-to-edge",
+        address_mode_v: types.AddressMode = "clamp-to-edge",
+        address_mode_w: types.AddressMode = "clamp-to-edge",
+        mag_filter: types.FilterMode = "nearest",
+        min_filter: types.FilterMode = "nearest",
+        mipmap_filter: types.MipmapFilterMode = "nearest",
         lod_min_clamp: float = 0,
         lod_max_clamp: float = 32,
-        compare: enums.CompareFunctionEnum | None = None,
+        compare: types.CompareFunction | None = None,
         max_anisotropy: int = 1,
     ) -> GPUSampler:
         """Create a `GPUSampler` object. Samplers specify how a texture is sampled.
@@ -832,7 +833,7 @@ class GPUDevice(GPUObjectBase):
         raise NotImplementedError()
 
     def create_bind_group_layout(
-        self, *, label: str = "", entries: Sequence[structs.BindGroupLayoutEntryStruct]
+        self, *, label: str = "", entries: Sequence[types.BindGroupLayoutEntry]
     ) -> GPUBindGroupLayout:
         """Create a `GPUBindGroupLayout` object.
 
@@ -873,7 +874,7 @@ class GPUDevice(GPUObjectBase):
         *,
         label: str = "",
         layout: GPUBindGroupLayout,
-        entries: Sequence[structs.BindGroupEntryStruct],
+        entries: Sequence[types.BindGroupEntry],
     ) -> GPUBindGroup:
         """Create a `GPUBindGroup` object, which can be used in `pass.set_bind_group()` to attach a group of resources.
 
@@ -931,7 +932,7 @@ class GPUDevice(GPUObjectBase):
         *,
         label: str = "",
         code: str,
-        compilation_hints: Sequence[structs.ShaderModuleCompilationHintStruct] = (),
+        compilation_hints: Sequence[types.ShaderModuleCompilationHint] = (),
     ) -> GPUShaderModule:
         """Create a `GPUShaderModule` object from shader source.
 
@@ -952,8 +953,8 @@ class GPUDevice(GPUObjectBase):
         self,
         *,
         label: str = "",
-        layout: GPUPipelineLayout | enums.AutoLayoutModeEnum,
-        compute: structs.ProgrammableStageStruct,
+        layout: GPUPipelineLayout | types.AutoLayoutMode,
+        compute: types.ProgrammableStage,
     ) -> GPUComputePipeline:
         """Create a `GPUComputePipeline` object.
 
@@ -968,8 +969,8 @@ class GPUDevice(GPUObjectBase):
         self,
         *,
         label: str = "",
-        layout: GPUPipelineLayout | enums.AutoLayoutModeEnum,
-        compute: structs.ProgrammableStageStruct,
+        layout: GPUPipelineLayout | types.AutoLayoutMode,
+        compute: types.ProgrammableStage,
     ) -> GPUPromise[GPUComputePipeline]:
         """Async version of `create_compute_pipeline()`.
 
@@ -980,12 +981,12 @@ class GPUDevice(GPUObjectBase):
         self,
         *,
         label: str = "",
-        layout: GPUPipelineLayout | enums.AutoLayoutModeEnum,
-        vertex: structs.VertexStateStruct,
-        primitive: structs.PrimitiveStateStruct | None = None,
-        depth_stencil: structs.DepthStencilStateStruct | None = None,
-        multisample: structs.MultisampleStateStruct | None = None,
-        fragment: structs.FragmentStateStruct | None = None,
+        layout: GPUPipelineLayout | types.AutoLayoutMode,
+        vertex: types.VertexState,
+        primitive: types.PrimitiveState | None = None,
+        depth_stencil: types.DepthStencilState | None = None,
+        multisample: types.MultisampleState | None = None,
+        fragment: types.FragmentState | None = None,
     ) -> GPURenderPipeline:
         """Create a `GPURenderPipeline` object.
 
@@ -1123,12 +1124,12 @@ class GPUDevice(GPUObjectBase):
         self,
         *,
         label: str = "",
-        layout: GPUPipelineLayout | enums.AutoLayoutModeEnum,
-        vertex: structs.VertexStateStruct,
-        primitive: structs.PrimitiveStateStruct | None = None,
-        depth_stencil: structs.DepthStencilStateStruct | None = None,
-        multisample: structs.MultisampleStateStruct | None = None,
-        fragment: structs.FragmentStateStruct | None = None,
+        layout: GPUPipelineLayout | types.AutoLayoutMode,
+        vertex: types.VertexState,
+        primitive: types.PrimitiveState | None = None,
+        depth_stencil: types.DepthStencilState | None = None,
+        multisample: types.MultisampleState | None = None,
+        fragment: types.FragmentState | None = None,
     ) -> GPUPromise[GPURenderPipeline]:
         """Async version of `create_render_pipeline()`.
 
@@ -1149,8 +1150,8 @@ class GPUDevice(GPUObjectBase):
         self,
         *,
         label: str = "",
-        color_formats: Sequence[enums.TextureFormatEnum],
-        depth_stencil_format: enums.TextureFormatEnum | None = None,
+        color_formats: Sequence[types.TextureFormat],
+        depth_stencil_format: types.TextureFormat | None = None,
         sample_count: int = 1,
         depth_read_only: bool = False,
         stencil_read_only: bool = False,
@@ -1172,7 +1173,7 @@ class GPUDevice(GPUObjectBase):
         raise NotImplementedError()
 
     def create_query_set(
-        self, *, label: str = "", type: enums.QueryTypeEnum, count: int
+        self, *, label: str = "", type: types.QueryType, count: int
     ) -> GPUQuerySet:
         """Create a `GPUQuerySet` object."""
         raise NotImplementedError()
@@ -1214,7 +1215,7 @@ class GPUBuffer(GPUObjectBase):
         return self._usage
 
     @property
-    def map_state(self) -> enums.BufferMapStateEnum:
+    def map_state(self) -> types.BufferMapState:
         """The mapping state of the buffer, see `BufferMapState`."""
         return self._map_state
 
@@ -1233,7 +1234,7 @@ class GPUBuffer(GPUObjectBase):
     # an array-like object that exposes the shared memory.
 
     def map_sync(
-        self, mode: flags.MapModeFlags, offset: int = 0, size: int | None = None
+        self, mode: types.MapMode, offset: int = 0, size: int | None = None
     ) -> None:
         """Sync version of `map_async()`.
 
@@ -1243,7 +1244,7 @@ class GPUBuffer(GPUObjectBase):
         return promise.sync_wait()
 
     def map_async(
-        self, mode: flags.MapModeFlags, offset: int = 0, size: int | None = None
+        self, mode: types.MapMode, offset: int = 0, size: int | None = None
     ) -> GPUPromise[None]:
         """Maps the given range of the GPUBuffer.
 
@@ -1402,12 +1403,12 @@ class GPUTexture(GPUObjectBase):
         return self._tex_info["sample_count"]
 
     @property
-    def dimension(self) -> enums.TextureDimensionEnum:
+    def dimension(self) -> types.TextureDimension:
         """The dimension of the texture."""
         return self._tex_info["dimension"]
 
     @property
-    def format(self) -> enums.TextureFormatEnum:
+    def format(self) -> types.TextureFormat:
         """The format of the texture."""
         return self._tex_info["format"]
 
@@ -1417,7 +1418,7 @@ class GPUTexture(GPUObjectBase):
         return self._tex_info["usage"]
 
     @property
-    def texture_binding_view_dimension(self) -> enums.TextureViewDimensionEnum | None:
+    def texture_binding_view_dimension(self) -> types.TextureViewDimension | None:
         """The required texture binding for views, when in compatibility mode.
 
         On devices without the "core-features-and-limits" feature (i.e. compatibility mode),
@@ -1430,10 +1431,10 @@ class GPUTexture(GPUObjectBase):
         self,
         *,
         label: str = "",
-        format: enums.TextureFormatEnum | None = None,
-        dimension: enums.TextureViewDimensionEnum | None = None,
-        usage: flags.TextureUsageFlags = 0,
-        aspect: enums.TextureAspectEnum = "all",
+        format: types.TextureFormat | None = None,
+        dimension: types.TextureViewDimension | None = None,
+        usage: types.TextureUsage = 0,
+        aspect: types.TextureAspect = "all",
         base_mip_level: int = 0,
         mip_level_count: int | None = None,
         base_array_layer: int = 0,
@@ -1674,7 +1675,7 @@ class GPURenderCommandsMixin:
     def set_index_buffer(
         self,
         buffer: GPUBuffer,
-        index_format: enums.IndexFormatEnum,
+        index_format: types.IndexFormat,
         offset: int = 0,
         size: int | None = None,
     ) -> None:
@@ -1781,7 +1782,7 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
         self,
         *,
         label: str = "",
-        timestamp_writes: structs.ComputePassTimestampWritesStruct | None = None,
+        timestamp_writes: types.ComputePassTimestampWrites | None = None,
     ) -> GPUComputePassEncoder:
         """Record the beginning of a compute pass. Returns a `GPUComputePassEncoder` object.
 
@@ -1795,11 +1796,10 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
         self,
         *,
         label: str = "",
-        color_attachments: Sequence[structs.RenderPassColorAttachmentStruct],
-        depth_stencil_attachment: structs.RenderPassDepthStencilAttachmentStruct
-        | None = None,
+        color_attachments: Sequence[types.RenderPassColorAttachment],
+        depth_stencil_attachment: types.RenderPassDepthStencilAttachment | None = None,
         occlusion_query_set: GPUQuerySet | None = None,
-        timestamp_writes: structs.RenderPassTimestampWritesStruct | None = None,
+        timestamp_writes: types.RenderPassTimestampWrites | None = None,
         max_draw_count: int = 50000000,
     ) -> GPURenderPassEncoder:
         """Record the beginning of a render pass. Returns a `GPURenderPassEncoder` object.
@@ -1850,9 +1850,9 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
 
     def copy_buffer_to_texture(
         self,
-        source: structs.TexelCopyBufferInfoStruct,
-        destination: structs.TexelCopyTextureInfoStruct,
-        copy_size: tuple[int, int, int] | structs.Extent3DStruct,
+        source: types.TexelCopyBufferInfo,
+        destination: types.TexelCopyTextureInfo,
+        copy_size: tuple[int, int, int] | types.Extent3D,
     ) -> None:
         """Copy the contents of a buffer to a texture (view).
 
@@ -1867,9 +1867,9 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
 
     def copy_texture_to_buffer(
         self,
-        source: structs.TexelCopyTextureInfoStruct,
-        destination: structs.TexelCopyBufferInfoStruct,
-        copy_size: tuple[int, int, int] | structs.Extent3DStruct,
+        source: types.TexelCopyTextureInfo,
+        destination: types.TexelCopyBufferInfo,
+        copy_size: tuple[int, int, int] | types.Extent3D,
     ) -> None:
         """Copy the contents of a texture (view) to a buffer.
 
@@ -1884,9 +1884,9 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
 
     def copy_texture_to_texture(
         self,
-        source: structs.TexelCopyTextureInfoStruct,
-        destination: structs.TexelCopyTextureInfoStruct,
-        copy_size: tuple[int, int, int] | structs.Extent3DStruct,
+        source: types.TexelCopyTextureInfo,
+        destination: types.TexelCopyTextureInfo,
+        copy_size: tuple[int, int, int] | types.Extent3D,
     ) -> None:
         """Copy the contents of a texture (view) to another texture (view).
 
@@ -2023,7 +2023,7 @@ class GPURenderPassEncoder(
         raise NotImplementedError()
 
     def set_blend_constant(
-        self, color: tuple[float, float, float, float] | structs.ColorStruct
+        self, color: tuple[float, float, float, float] | types.Color
     ) -> None:
         """Set the blend color for the render pass.
 
@@ -2159,10 +2159,10 @@ class GPUQueue(GPUObjectBase):
 
     def write_texture(
         self,
-        destination: structs.TexelCopyTextureInfoStruct,
+        destination: types.TexelCopyTextureInfo,
         data: ArrayLike,
-        data_layout: structs.TexelCopyBufferLayoutStruct,
-        size: tuple[int, int, int] | structs.Extent3DStruct,
+        data_layout: types.TexelCopyBufferLayout,
+        size: tuple[int, int, int] | types.Extent3D,
     ) -> None:
         """Takes the data contents and schedules a write operation of
         these contents to the destination texture in the queue. A
@@ -2186,8 +2186,8 @@ class GPUQueue(GPUObjectBase):
 
     def read_texture(
         self,
-        source: structs.TexelCopyTextureInfoStruct,
-        data_layout: structs.TexelCopyBufferLayoutStruct,
+        source: types.TexelCopyTextureInfoStruct,
+        data_layout: types.TexelCopyBufferLayoutStruct,
         size: tuple[int, int, int],
     ) -> GPUTexture:
         """Reads the contents of the texture and return them as a memoryview.
@@ -2238,13 +2238,13 @@ class GPUDeviceLostInfo:
         return self._message
 
     @property
-    def reason(self) -> enums.DeviceLostReasonEnum:
+    def reason(self) -> types.DeviceLostReason:
         """The reason (enums.GPUDeviceLostReason) for the device getting lost. Can be None."""
         return self._reason
 
 
 class DrawCancelled(Exception):
-    """An excepion raised to cancel a draw when the surface texture could not be obtained,
+    """An exception raised to cancel a draw when the surface texture could not be obtained,
     e.g. because the window is hidden or occluded.
     """
 
@@ -2278,12 +2278,12 @@ class GPUValidationError(GPUError):
 class GPUPipelineError(Exception):
     """An error raised when a pipeline could not be created."""
 
-    def __init__(self, *, message: str = "", options: structs.PipelineErrorInitStruct):
+    def __init__(self, *, message: str = "", options: types.PipelineErrorInit):
         super().__init__(message or "")
         self._options = options
 
     @property
-    def reason(self) -> enums.PipelineErrorReasonEnum:
+    def reason(self) -> types.PipelineErrorReason:
         """The reason for the failure."""
         return self.args[0]
 
@@ -2311,7 +2311,7 @@ class GPUCompilationMessage:
         raise NotSupportedError()
 
     @property
-    def type(self) -> enums.CompilationMessageTypeEnum:
+    def type(self) -> types.CompilationMessageType:
         """The type of warning/problem."""
         raise NotSupportedError()
 
@@ -2357,7 +2357,7 @@ class GPUQuerySet(GPUObjectBase):
         self._count = count
 
     @property
-    def type(self) -> enums.QueryTypeEnum:
+    def type(self) -> types.QueryType:
         """The type of the queries managed by this queryset."""
         return self._type
 

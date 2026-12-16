@@ -117,13 +117,34 @@ def dict_deep_merge(a: dict, b: dict, allow_add: bool = True) -> dict:
     return result
 
 
-def indent_code(text: str, indent=4) -> str:
-    text = text.strip()
-    lines = []
-    for line in text.split("\n"):
-        lines.append(" " * indent + line.rstrip())
-    lines.append("")
-    return "\n".join(lines)
+def to_runtime_type(type_str: str) -> str:
+    """Triage a type string from the definitions to the runtime form used in
+    generated code. The definitions use a prefix plus the suffix-free name
+    (e.g. "enums.PowerPreference"); the generated code refers to the type
+    definitions in the types module (e.g. "types.PowerPreference").
+    """
+    # Split the string into words and separators, so that each api type
+    # reference (e.g. "enums.PowerPreference") can be processed in isolation
+    parts = []
+    word = ""
+    for c in type_str:
+        if c.isalnum() or c in "._":
+            word += c
+            continue
+        if word:
+            parts.append(word)
+            word = ""
+        parts.append(c)
+    if word:
+        parts.append(word)
+
+    # Rewrite each api type reference to its runtime form
+    for i, word in enumerate(parts):
+        prefix, dot, name = word.partition(".")
+        if dot and prefix in ("enums", "flags", "structs"):
+            parts[i] = f"types.{name}"
+
+    return "".join(parts)
 
 
 class FormatError(Exception):

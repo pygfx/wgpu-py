@@ -29,9 +29,6 @@ __all__ = [
 ]
 
 
-BufferUsageFlags = int | str
-
-
 class BufferUsage(Flags):
     MAP_READ = 1
     MAP_WRITE = 2
@@ -45,15 +42,9 @@ class BufferUsage(Flags):
     QUERY_RESOLVE = 512
 
 
-MapModeFlags = int | str
-
-
 class MapMode(Flags):
     READ = 1
     WRITE = 2
-
-
-TextureUsageFlags = int | str
 
 
 class TextureUsage(Flags):
@@ -65,16 +56,10 @@ class TextureUsage(Flags):
     TRANSIENT_ATTACHMENT = 32
 
 
-ShaderStageFlags = int | str
-
-
 class ShaderStage(Flags):
     VERTEX = 1
     FRAGMENT = 2
     COMPUTE = 4
-
-
-ColorWriteFlags = int | str
 
 
 class ColorWrite(Flags):

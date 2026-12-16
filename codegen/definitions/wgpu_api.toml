@@ -1194,7 +1194,7 @@ fields.label.type = 'str'
 fields.label.default = '""'
 
 fields.required_features.doc = 'A list of enums.FeatureName that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device.'
-fields.required_features.type = 'Sequence[enums.FeatureNameEnum]'
+fields.required_features.type = 'Sequence[enums.FeatureName]'
 fields.required_features.default = '()'
 
 fields.required_limits.doc = 'A mapping of limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter.'
@@ -1202,7 +1202,7 @@ fields.required_limits.type = 'dict[str, int | None] | None'
 fields.required_limits.default = 'None'
 
 fields.default_queue.doc = 'A structs.QueueDescriptor with options for the default queue of the device.'
-fields.default_queue.type = 'structs.QueueDescriptorStruct | None'
+fields.default_queue.type = 'structs.QueueDescriptor | None'
 fields.default_queue.default = 'None'
 
 [structs.BufferDescriptor]
@@ -1220,7 +1220,7 @@ fields.size.type = 'int'
 fields.size.default = ''
 
 fields.usage.doc = 'The allowed usages of the buffer, a combination of flags.BufferUsage.'
-fields.usage.type = 'flags.BufferUsageFlags'
+fields.usage.type = 'flags.BufferUsage'
 fields.usage.default = ''
 
 fields.mapped_at_creation.doc = 'If true, the buffer is created in a mapped state so GPUBuffer.get_mapped_range() can be called immediately, which is useful to set initial data. This is allowed even without flags.BufferUsage.MAP_READ or flags.BufferUsage.MAP_WRITE. The size must then be a multiple of 4.'
@@ -1238,7 +1238,7 @@ fields.label.type = 'str'
 fields.label.default = '""'
 
 fields.size.doc = 'The size of the texture as a structs.Extent3D, or a tuple of (width, height, depth_or_array_layers). Height and depth default to 1.'
-fields.size.type = 'tuple[int, int, int] | structs.Extent3DStruct'
+fields.size.type = 'tuple[int, int, int] | structs.Extent3D'
 fields.size.default = ''
 
 fields.mip_level_count.doc = 'The number of mip levels. Defaults to 1.'
@@ -1250,23 +1250,23 @@ fields.sample_count.type = 'int'
 fields.sample_count.default = '1'
 
 fields.dimension.doc = 'The dimensionality of the texture, see enums.TextureDimension. Defaults to d2.'
-fields.dimension.type = 'enums.TextureDimensionEnum'
+fields.dimension.type = 'enums.TextureDimension'
 fields.dimension.default = '"2d"'
 
 fields.format.doc = 'The pixel format of the texture, see enums.TextureFormat.'
-fields.format.type = 'enums.TextureFormatEnum'
+fields.format.type = 'enums.TextureFormat'
 fields.format.default = ''
 
 fields.usage.doc = 'The allowed usages of the texture, a combination of flags.TextureUsage.'
-fields.usage.type = 'flags.TextureUsageFlags'
+fields.usage.type = 'flags.TextureUsage'
 fields.usage.default = ''
 
 fields.view_formats.doc = 'Additional enums.TextureFormat values that views of this texture may use in GPUTexture.create_view(). They must be view-compatible with the texture format: equal, or (on devices with enums.FeatureName.core_features_and_limits) differing only in sRGB-ness. Adding formats can hurt performance on some systems, so only add what is needed.'
-fields.view_formats.type = 'Sequence[enums.TextureFormatEnum]'
+fields.view_formats.type = 'Sequence[enums.TextureFormat]'
 fields.view_formats.default = '()'
 
 fields.texture_binding_view_dimension.doc = 'Compatibility mode only: on devices without enums.FeatureName.core_features_and_limits, views of this texture must have this enums.TextureViewDimension. A default is chosen if omitted. Ignored on core devices.'
-fields.texture_binding_view_dimension.type = 'enums.TextureViewDimensionEnum | None'
+fields.texture_binding_view_dimension.type = 'enums.TextureViewDimension | None'
 fields.texture_binding_view_dimension.default = 'None'
 
 [structs.TextureViewDescriptor]
@@ -1281,19 +1281,19 @@ fields.label.type = 'str'
 fields.label.default = '""'
 
 fields.format.doc = 'The format of the view, see enums.TextureFormat. Must be the texture format or one of its view_formats. Defaults to the texture format.'
-fields.format.type = 'enums.TextureFormatEnum | None'
+fields.format.type = 'enums.TextureFormat | None'
 fields.format.default = 'None'
 
 fields.dimension.doc = 'The dimensionality of the view, see enums.TextureViewDimension. Defaults to a dimension matching the texture.'
-fields.dimension.type = 'enums.TextureViewDimensionEnum | None'
+fields.dimension.type = 'enums.TextureViewDimension | None'
 fields.dimension.default = 'None'
 
 fields.usage.doc = 'The usages the view will be used for, a subset of the usage of the texture (see flags.TextureUsage). If 0 or omitted, defaults to all usages of the texture; this fails if the view format does not support all of them, in which case set it explicitly.'
-fields.usage.type = 'flags.TextureUsageFlags'
+fields.usage.type = 'flags.TextureUsage'
 fields.usage.default = '0'
 
 fields.aspect.doc = 'Which aspect of the texture the view refers to, see enums.TextureAspect. Defaults to all.'
-fields.aspect.type = 'enums.TextureAspectEnum'
+fields.aspect.type = 'enums.TextureAspect'
 fields.aspect.default = '"all"'
 
 fields.base_mip_level.doc = 'The first mip level accessible via the view. Defaults to 0.'
@@ -1345,27 +1345,27 @@ fields.label.type = 'str'
 fields.label.default = '""'
 
 fields.address_mode_u.doc = 'How to handle texture coordinates outside 0..1 along the u (x) axis, see enums.AddressMode. Defaults to clamp_to_edge.'
-fields.address_mode_u.type = 'enums.AddressModeEnum'
+fields.address_mode_u.type = 'enums.AddressMode'
 fields.address_mode_u.default = '"clamp-to-edge"'
 
 fields.address_mode_v.doc = 'How to handle texture coordinates outside 0..1 along the v (y) axis, see enums.AddressMode. Defaults to clamp_to_edge.'
-fields.address_mode_v.type = 'enums.AddressModeEnum'
+fields.address_mode_v.type = 'enums.AddressMode'
 fields.address_mode_v.default = '"clamp-to-edge"'
 
 fields.address_mode_w.doc = 'How to handle texture coordinates outside 0..1 along the w (z) axis, see enums.AddressMode. Defaults to clamp_to_edge.'
-fields.address_mode_w.type = 'enums.AddressModeEnum'
+fields.address_mode_w.type = 'enums.AddressMode'
 fields.address_mode_w.default = '"clamp-to-edge"'
 
 fields.mag_filter.doc = 'The filter used when the sampled area is smaller than or equal to one texel (magnification), see enums.FilterMode. Defaults to nearest.'
-fields.mag_filter.type = 'enums.FilterModeEnum'
+fields.mag_filter.type = 'enums.FilterMode'
 fields.mag_filter.default = '"nearest"'
 
 fields.min_filter.doc = 'The filter used when the sampled area is larger than one texel (minification), see enums.FilterMode. Defaults to nearest.'
-fields.min_filter.type = 'enums.FilterModeEnum'
+fields.min_filter.type = 'enums.FilterMode'
 fields.min_filter.default = '"nearest"'
 
 fields.mipmap_filter.doc = 'How to filter between mip levels, see enums.MipmapFilterMode. Defaults to nearest.'
-fields.mipmap_filter.type = 'enums.MipmapFilterModeEnum'
+fields.mipmap_filter.type = 'enums.MipmapFilterMode'
 fields.mipmap_filter.default = '"nearest"'
 
 fields.lod_min_clamp.doc = 'The minimum level of detail used when sampling. Defaults to 0.'
@@ -1377,7 +1377,7 @@ fields.lod_max_clamp.type = 'float'
 fields.lod_max_clamp.default = '32'
 
 fields.compare.doc = 'If set, makes this a comparison sampler using this enums.CompareFunction. Used for sampling depth textures. Filtering results of comparison samplers are implementation-dependent.'
-fields.compare.type = 'enums.CompareFunctionEnum | None'
+fields.compare.type = 'enums.CompareFunction | None'
 fields.compare.default = 'None'
 
 fields.max_anisotropy.doc = 'The maximum anisotropy for anisotropic filtering: 1 (default) disables it. Values above 1 require all filters to be linear. The value is clamped to the platform maximum (typically 16).'
@@ -1395,7 +1395,7 @@ fields.label.type = 'str'
 fields.label.default = '""'
 
 fields.entries.doc = 'A list of structs.BindGroupLayoutEntry describing the resources in the bind group.'
-fields.entries.type = 'Sequence[structs.BindGroupLayoutEntryStruct]'
+fields.entries.type = 'Sequence[structs.BindGroupLayoutEntry]'
 fields.entries.default = ''
 
 [structs.BindGroupLayoutEntry]
@@ -1410,23 +1410,23 @@ fields.binding.type = 'int'
 fields.binding.default = ''
 
 fields.visibility.doc = 'The shader stages in which the resource is visible, a combination of flags.ShaderStage.'
-fields.visibility.type = 'flags.ShaderStageFlags'
+fields.visibility.type = 'flags.ShaderStage'
 fields.visibility.default = ''
 
 fields.buffer.doc = 'If set, a structs.BufferBindingLayout: the entry is a buffer binding.'
-fields.buffer.type = 'structs.BufferBindingLayoutStruct | None'
+fields.buffer.type = 'structs.BufferBindingLayout | None'
 fields.buffer.default = 'None'
 
 fields.sampler.doc = 'If set, a structs.SamplerBindingLayout: the entry is a sampler binding.'
-fields.sampler.type = 'structs.SamplerBindingLayoutStruct | None'
+fields.sampler.type = 'structs.SamplerBindingLayout | None'
 fields.sampler.default = 'None'
 
 fields.texture.doc = 'If set, a structs.TextureBindingLayout: the entry is a sampled texture binding.'
-fields.texture.type = 'structs.TextureBindingLayoutStruct | None'
+fields.texture.type = 'structs.TextureBindingLayout | None'
 fields.texture.default = 'None'
 
 fields.storage_texture.doc = 'If set, a structs.StorageTextureBindingLayout: the entry is a storage texture binding.'
-fields.storage_texture.type = 'structs.StorageTextureBindingLayoutStruct | None'
+fields.storage_texture.type = 'structs.StorageTextureBindingLayout | None'
 fields.storage_texture.default = 'None'
 
 [structs.BufferBindingLayout]
@@ -1436,7 +1436,7 @@ Describes the layout of a buffer binding.
 Used in the buffer field of structs.BindGroupLayoutEntry.
 '''
 fields.type.doc = 'The type of buffer binding, see enums.BufferBindingType. Defaults to uniform.'
-fields.type.type = 'enums.BufferBindingTypeEnum'
+fields.type.type = 'enums.BufferBindingType'
 fields.type.default = '"uniform"'
 
 fields.has_dynamic_offset.doc = 'If true, an offset can be given in GPUBindingCommandsMixin.set_bind_group() when binding. Defaults to false.'
@@ -1454,7 +1454,7 @@ Describes the layout of a sampler binding.
 Used in the sampler field of structs.BindGroupLayoutEntry.
 '''
 fields.type.doc = 'The type of sampler binding, see enums.SamplerBindingType. Defaults to filtering.'
-fields.type.type = 'enums.SamplerBindingTypeEnum'
+fields.type.type = 'enums.SamplerBindingType'
 fields.type.default = '"filtering"'
 
 [structs.TextureBindingLayout]
@@ -1464,11 +1464,11 @@ Describes the layout of a sampled texture binding.
 Used in the texture field of structs.BindGroupLayoutEntry.
 '''
 fields.sample_type.doc = 'The type of values returned when sampling, see enums.TextureSampleType. Defaults to float.'
-fields.sample_type.type = 'enums.TextureSampleTypeEnum'
+fields.sample_type.type = 'enums.TextureSampleType'
 fields.sample_type.default = '"float"'
 
 fields.view_dimension.doc = 'The dimension of texture views that can be bound, see enums.TextureViewDimension. Defaults to d2.'
-fields.view_dimension.type = 'enums.TextureViewDimensionEnum'
+fields.view_dimension.type = 'enums.TextureViewDimension'
 fields.view_dimension.default = '"2d"'
 
 fields.multisampled.doc = 'If true, the bound texture must be multisampled. Defaults to false.'
@@ -1482,15 +1482,15 @@ Describes the layout of a storage texture binding.
 Used in the storage_texture field of structs.BindGroupLayoutEntry.
 '''
 fields.access.doc = 'How the shader can access the texture, see enums.StorageTextureAccess. Defaults to write_only.'
-fields.access.type = 'enums.StorageTextureAccessEnum'
+fields.access.type = 'enums.StorageTextureAccess'
 fields.access.default = '"write-only"'
 
 fields.format.doc = 'The enums.TextureFormat that the bound texture view must have.'
-fields.format.type = 'enums.TextureFormatEnum'
+fields.format.type = 'enums.TextureFormat'
 fields.format.default = ''
 
 fields.view_dimension.doc = 'The dimension of texture views that can be bound, see enums.TextureViewDimension. Defaults to d2.'
-fields.view_dimension.type = 'enums.TextureViewDimensionEnum'
+fields.view_dimension.type = 'enums.TextureViewDimension'
 fields.view_dimension.default = '"2d"'
 
 [structs.BindGroupDescriptor]
@@ -1508,7 +1508,7 @@ fields.layout.type = 'GPUBindGroupLayout'
 fields.layout.default = ''
 
 fields.entries.doc = 'A list of structs.BindGroupEntry with the resources to bind. Must match the layout.'
-fields.entries.type = 'Sequence[structs.BindGroupEntryStruct]'
+fields.entries.type = 'Sequence[structs.BindGroupEntry]'
 fields.entries.default = ''
 
 [structs.BindGroupEntry]
@@ -1522,7 +1522,7 @@ fields.binding.type = 'int'
 fields.binding.default = ''
 
 fields.resource.doc = 'The resource to bind: a GPUSampler, GPUTexture (as its default view), GPUTextureView, GPUBuffer (the whole buffer), structs.BufferBinding, or GPUExternalTexture. Must match the type in the corresponding layout entry.'
-fields.resource.type = 'GPUBuffer | GPUSampler | GPUTexture | GPUTextureView | object | structs.BufferBindingStruct'
+fields.resource.type = 'GPUBuffer | GPUSampler | GPUTexture | GPUTextureView | object | structs.BufferBinding'
 fields.resource.default = ''
 
 [structs.BufferBinding]
@@ -1576,7 +1576,7 @@ fields.code.type = 'str'
 fields.code.default = ''
 
 fields.compilation_hints.doc = 'An optional list of structs.ShaderModuleCompilationHint that may help the implementation compile early. Hints only affect performance, are not validated, and only apply to the entry points they name (there is no default entry point).'
-fields.compilation_hints.type = 'Sequence[structs.ShaderModuleCompilationHintStruct]'
+fields.compilation_hints.type = 'Sequence[structs.ShaderModuleCompilationHint]'
 fields.compilation_hints.default = '()'
 
 [structs.ShaderModuleCompilationHint]
@@ -1591,7 +1591,7 @@ fields.entry_point.type = 'str'
 fields.entry_point.default = ''
 
 fields.layout.doc = 'The GPUPipelineLayout that the entry point will be used with, or enums.AutoLayoutMode.auto (the default pipeline layout for that entry point).'
-fields.layout.type = 'GPUPipelineLayout | enums.AutoLayoutModeEnum | None'
+fields.layout.type = 'GPUPipelineLayout | enums.AutoLayoutMode | None'
 fields.layout.default = 'None'
 
 [structs.PipelineErrorInit]
@@ -1601,7 +1601,7 @@ Initialization options for a GPUPipelineError.
 Used as the options argument of the GPUPipelineError constructor.
 '''
 fields.reason.doc = 'The reason for the error, see enums.PipelineErrorReason.'
-fields.reason.type = 'enums.PipelineErrorReasonEnum'
+fields.reason.type = 'enums.PipelineErrorReason'
 fields.reason.default = ''
 
 [structs.ProgrammableStage]
@@ -1634,11 +1634,11 @@ fields.label.type = 'str'
 fields.label.default = '""'
 
 fields.layout.doc = 'The GPUPipelineLayout for the pipeline, or enums.AutoLayoutMode.auto to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.'
-fields.layout.type = 'GPUPipelineLayout | enums.AutoLayoutModeEnum'
+fields.layout.type = 'GPUPipelineLayout | enums.AutoLayoutMode'
 fields.layout.default = ''
 
 fields.compute.doc = 'A structs.ProgrammableStage describing the compute shader.'
-fields.compute.type = 'structs.ProgrammableStageStruct'
+fields.compute.type = 'structs.ProgrammableStage'
 fields.compute.default = ''
 
 [structs.RenderPipelineDescriptor]
@@ -1652,27 +1652,27 @@ fields.label.type = 'str'
 fields.label.default = '""'
 
 fields.layout.doc = 'The GPUPipelineLayout for the pipeline, or enums.AutoLayoutMode.auto to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.'
-fields.layout.type = 'GPUPipelineLayout | enums.AutoLayoutModeEnum'
+fields.layout.type = 'GPUPipelineLayout | enums.AutoLayoutMode'
 fields.layout.default = ''
 
 fields.vertex.doc = 'A structs.VertexState describing the vertex shader and vertex buffers.'
-fields.vertex.type = 'structs.VertexStateStruct'
+fields.vertex.type = 'structs.VertexState'
 fields.vertex.default = ''
 
 fields.primitive.doc = 'A structs.PrimitiveState describing how primitives are assembled and rasterized.'
-fields.primitive.type = 'structs.PrimitiveStateStruct | None'
+fields.primitive.type = 'structs.PrimitiveState | None'
 fields.primitive.default = 'None'
 
 fields.depth_stencil.doc = 'An optional structs.DepthStencilState. If omitted, the pipeline does not use a depth-stencil attachment.'
-fields.depth_stencil.type = 'structs.DepthStencilStateStruct | None'
+fields.depth_stencil.type = 'structs.DepthStencilState | None'
 fields.depth_stencil.default = 'None'
 
 fields.multisample.doc = 'A structs.MultisampleState describing multisampling.'
-fields.multisample.type = 'structs.MultisampleStateStruct | None'
+fields.multisample.type = 'structs.MultisampleState | None'
 fields.multisample.default = 'None'
 
 fields.fragment.doc = 'An optional structs.FragmentState describing the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes).'
-fields.fragment.type = 'structs.FragmentStateStruct | None'
+fields.fragment.type = 'structs.FragmentState | None'
 fields.fragment.default = 'None'
 
 [structs.PrimitiveState]
@@ -1682,19 +1682,19 @@ Describes how a render pipeline assembles and rasterizes primitives.
 Used in the primitive field of structs.RenderPipelineDescriptor.
 '''
 fields.topology.doc = 'How vertices are assembled into primitives, see enums.PrimitiveTopology. Defaults to triangle_list.'
-fields.topology.type = 'enums.PrimitiveTopologyEnum'
+fields.topology.type = 'enums.PrimitiveTopology'
 fields.topology.default = '"triangle-list"'
 
 fields.strip_index_format.doc = 'The enums.IndexFormat of the index buffer, which sets the primitive restart value (0xFFFF for uint16, 0xFFFFFFFF for uint32). Only allowed for strip topologies, where it is required for indexed draws and must match the format given to GPURenderCommandsMixin.set_index_buffer().'
-fields.strip_index_format.type = 'enums.IndexFormatEnum | None'
+fields.strip_index_format.type = 'enums.IndexFormat | None'
 fields.strip_index_format.default = 'None'
 
 fields.front_face.doc = 'Which winding order is front-facing, see enums.FrontFace. Defaults to ccw.'
-fields.front_face.type = 'enums.FrontFaceEnum'
+fields.front_face.type = 'enums.FrontFace'
 fields.front_face.default = '"ccw"'
 
 fields.cull_mode.doc = 'Which faces to cull, see enums.CullMode. Defaults to none.'
-fields.cull_mode.type = 'enums.CullModeEnum'
+fields.cull_mode.type = 'enums.CullMode'
 fields.cull_mode.default = '"none"'
 
 fields.unclipped_depth.doc = 'If true, primitives are not clipped by the near and far planes. Requires enums.FeatureName.depth_clip_control.'
@@ -1738,7 +1738,7 @@ fields.constants.type = 'dict[str, float] | None'
 fields.constants.default = 'None'
 
 fields.targets.doc = 'A list of structs.ColorTargetState (or None for unused slots), one for each color attachment.'
-fields.targets.type = 'Sequence[structs.ColorTargetStateStruct]'
+fields.targets.type = 'Sequence[structs.ColorTargetState]'
 fields.targets.default = ''
 
 [structs.ColorTargetState]
@@ -1748,15 +1748,15 @@ Describes a color render target of a render pipeline.
 Used in the targets field of structs.FragmentState.
 '''
 fields.format.doc = 'The enums.TextureFormat of this color target. The pipeline is only compatible with render passes that use a view of this format in the corresponding color attachment.'
-fields.format.type = 'enums.TextureFormatEnum'
+fields.format.type = 'enums.TextureFormat'
 fields.format.default = ''
 
 fields.blend.doc = 'An optional structs.BlendState. If omitted, blending is disabled and the fragment output replaces the target.'
-fields.blend.type = 'structs.BlendStateStruct | None'
+fields.blend.type = 'structs.BlendState | None'
 fields.blend.default = 'None'
 
 fields.write_mask.doc = 'Which channels are written, a combination of flags.ColorWrite. Defaults to ALL.'
-fields.write_mask.type = 'flags.ColorWriteFlags'
+fields.write_mask.type = 'flags.ColorWrite'
 fields.write_mask.default = '0xF'
 
 [structs.BlendState]
@@ -1766,11 +1766,11 @@ Describes how blending is performed for a color target.
 Used in the blend field of structs.ColorTargetState.
 '''
 fields.color.doc = 'A structs.BlendComponent for the color (RGB) channels.'
-fields.color.type = 'structs.BlendComponentStruct'
+fields.color.type = 'structs.BlendComponent'
 fields.color.default = ''
 
 fields.alpha.doc = 'A structs.BlendComponent for the alpha channel.'
-fields.alpha.type = 'structs.BlendComponentStruct'
+fields.alpha.type = 'structs.BlendComponent'
 fields.alpha.default = ''
 
 [structs.BlendComponent]
@@ -1780,15 +1780,15 @@ Describes how the blending of a single component (color or alpha) is performed.
 The result is: operation(src * src_factor, dst * dst_factor).
 '''
 fields.operation.doc = 'The enums.BlendOperation used to combine the scaled values. Defaults to add.'
-fields.operation.type = 'enums.BlendOperationEnum'
+fields.operation.type = 'enums.BlendOperation'
 fields.operation.default = '"add"'
 
 fields.src_factor.doc = 'The enums.BlendFactor applied to the source (fragment shader output). Defaults to one.'
-fields.src_factor.type = 'enums.BlendFactorEnum'
+fields.src_factor.type = 'enums.BlendFactor'
 fields.src_factor.default = '"one"'
 
 fields.dst_factor.doc = 'The enums.BlendFactor applied to the destination (existing target value). Defaults to zero.'
-fields.dst_factor.type = 'enums.BlendFactorEnum'
+fields.dst_factor.type = 'enums.BlendFactor'
 fields.dst_factor.default = '"zero"'
 
 [structs.DepthStencilState]
@@ -1798,7 +1798,7 @@ Describes the depth and stencil state of a render pipeline.
 Used in the depth_stencil field of structs.RenderPipelineDescriptor.
 '''
 fields.format.doc = 'The enums.TextureFormat of the depth-stencil attachment that this pipeline is compatible with.'
-fields.format.type = 'enums.TextureFormatEnum'
+fields.format.type = 'enums.TextureFormat'
 fields.format.default = ''
 
 fields.depth_write_enabled.doc = 'If true, depth values of fragments that pass the depth test are written to the attachment.'
@@ -1806,15 +1806,15 @@ fields.depth_write_enabled.type = 'bool | None'
 fields.depth_write_enabled.default = 'None'
 
 fields.depth_compare.doc = 'The enums.CompareFunction used for the depth test.'
-fields.depth_compare.type = 'enums.CompareFunctionEnum | None'
+fields.depth_compare.type = 'enums.CompareFunction | None'
 fields.depth_compare.default = 'None'
 
 fields.stencil_front.doc = 'A structs.StencilFaceState for front-facing primitives.'
-fields.stencil_front.type = 'structs.StencilFaceStateStruct | None'
+fields.stencil_front.type = 'structs.StencilFaceState | None'
 fields.stencil_front.default = 'None'
 
 fields.stencil_back.doc = 'A structs.StencilFaceState for back-facing primitives.'
-fields.stencil_back.type = 'structs.StencilFaceStateStruct | None'
+fields.stencil_back.type = 'structs.StencilFaceState | None'
 fields.stencil_back.default = 'None'
 
 fields.stencil_read_mask.doc = 'Bitmask applied to the stencil values before comparison. Defaults to 0xFFFFFFFF.'
@@ -1844,19 +1844,19 @@ Describes the stencil operations for one face (front or back) of primitives.
 Used in the stencil_front and stencil_back fields of structs.DepthStencilState.
 '''
 fields.compare.doc = 'The enums.CompareFunction used to compare the stencil reference with the stencil value. Defaults to always.'
-fields.compare.type = 'enums.CompareFunctionEnum'
+fields.compare.type = 'enums.CompareFunction'
 fields.compare.default = '"always"'
 
 fields.fail_op.doc = 'The enums.StencilOperation performed if the stencil test fails. Defaults to keep.'
-fields.fail_op.type = 'enums.StencilOperationEnum'
+fields.fail_op.type = 'enums.StencilOperation'
 fields.fail_op.default = '"keep"'
 
 fields.depth_fail_op.doc = 'The enums.StencilOperation performed if the stencil test passes but the depth test fails. Defaults to keep.'
-fields.depth_fail_op.type = 'enums.StencilOperationEnum'
+fields.depth_fail_op.type = 'enums.StencilOperation'
 fields.depth_fail_op.default = '"keep"'
 
 fields.pass_op.doc = 'The enums.StencilOperation performed if both the stencil and depth tests pass. Defaults to keep.'
-fields.pass_op.type = 'enums.StencilOperationEnum'
+fields.pass_op.type = 'enums.StencilOperation'
 fields.pass_op.default = '"keep"'
 
 [structs.VertexState]
@@ -1878,7 +1878,7 @@ fields.constants.type = 'dict[str, float] | None'
 fields.constants.default = 'None'
 
 fields.buffers.doc = 'A list of structs.VertexBufferLayout (or None for unused slots) describing the vertex buffers.'
-fields.buffers.type = 'Sequence[structs.VertexBufferLayoutStruct]'
+fields.buffers.type = 'Sequence[structs.VertexBufferLayout]'
 fields.buffers.default = '()'
 
 [structs.VertexBufferLayout]
@@ -1892,11 +1892,11 @@ fields.array_stride.type = 'int'
 fields.array_stride.default = ''
 
 fields.step_mode.doc = 'How often the buffer is advanced, see enums.VertexStepMode. Defaults to vertex.'
-fields.step_mode.type = 'enums.VertexStepModeEnum'
+fields.step_mode.type = 'enums.VertexStepMode'
 fields.step_mode.default = '"vertex"'
 
 fields.attributes.doc = 'A list of structs.VertexAttribute describing the attributes in each element.'
-fields.attributes.type = 'Sequence[structs.VertexAttributeStruct]'
+fields.attributes.type = 'Sequence[structs.VertexAttribute]'
 fields.attributes.default = ''
 
 [structs.VertexAttribute]
@@ -1906,7 +1906,7 @@ Describes a single vertex attribute within a vertex buffer.
 Used in the attributes field of structs.VertexBufferLayout.
 '''
 fields.format.doc = 'The enums.VertexFormat of the attribute.'
-fields.format.type = 'enums.VertexFormatEnum'
+fields.format.type = 'enums.VertexFormat'
 fields.format.default = ''
 
 fields.offset.doc = 'The offset in bytes of the attribute from the start of an element in the buffer.'
@@ -1974,11 +1974,11 @@ fields.mip_level.type = 'int'
 fields.mip_level.default = '0'
 
 fields.origin.doc = 'The origin of the copy in the texture, as a structs.Origin3D or a tuple (x, y, z). Defaults to (0, 0, 0).'
-fields.origin.type = 'tuple[int, int, int] | structs.Origin3DStruct | None'
+fields.origin.type = 'tuple[int, int, int] | structs.Origin3D | None'
 fields.origin.default = 'None'
 
 fields.aspect.doc = 'Which aspect of the texture to copy, see enums.TextureAspect. Defaults to all.'
-fields.aspect.type = 'enums.TextureAspectEnum'
+fields.aspect.type = 'enums.TextureAspect'
 fields.aspect.default = '"all"'
 
 [structs.CommandBufferDescriptor]
@@ -2030,7 +2030,7 @@ fields.label.type = 'str'
 fields.label.default = '""'
 
 fields.timestamp_writes.doc = 'An optional structs.ComputePassTimestampWrites for recording timestamps of the pass.'
-fields.timestamp_writes.type = 'structs.ComputePassTimestampWritesStruct | None'
+fields.timestamp_writes.type = 'structs.ComputePassTimestampWrites | None'
 fields.timestamp_writes.default = 'None'
 
 [structs.RenderPassTimestampWrites]
@@ -2062,11 +2062,11 @@ fields.label.type = 'str'
 fields.label.default = '""'
 
 fields.color_attachments.doc = 'A list of structs.RenderPassColorAttachment (or None for unused slots) that the pass renders to. Attachments may not alias each other or any resource used inside the pass.'
-fields.color_attachments.type = 'Sequence[structs.RenderPassColorAttachmentStruct]'
+fields.color_attachments.type = 'Sequence[structs.RenderPassColorAttachment]'
 fields.color_attachments.default = ''
 
 fields.depth_stencil_attachment.doc = 'An optional structs.RenderPassDepthStencilAttachment for depth and stencil.'
-fields.depth_stencil_attachment.type = 'structs.RenderPassDepthStencilAttachmentStruct | None'
+fields.depth_stencil_attachment.type = 'structs.RenderPassDepthStencilAttachment | None'
 fields.depth_stencil_attachment.default = 'None'
 
 fields.occlusion_query_set.doc = 'An optional GPUQuerySet of type enums.QueryType.occlusion, to store occlusion query results in.'
@@ -2074,7 +2074,7 @@ fields.occlusion_query_set.type = 'GPUQuerySet | None'
 fields.occlusion_query_set.default = 'None'
 
 fields.timestamp_writes.doc = 'An optional structs.RenderPassTimestampWrites for recording timestamps of the pass.'
-fields.timestamp_writes.type = 'structs.RenderPassTimestampWritesStruct | None'
+fields.timestamp_writes.type = 'structs.RenderPassTimestampWrites | None'
 fields.timestamp_writes.default = 'None'
 
 fields.max_draw_count.doc = 'A hint for the maximum number of draw calls in the pass, used by some implementations to size internal work. The default is fine unless more draws are expected. Defaults to 50000000.'
@@ -2100,15 +2100,15 @@ fields.resolve_target.type = 'GPUTexture | GPUTextureView | None'
 fields.resolve_target.default = 'None'
 
 fields.clear_value.doc = 'The color to clear the attachment to if load_op is clear, as a structs.Color or a tuple (r, g, b, a). Defaults to transparent black.'
-fields.clear_value.type = 'tuple[float, float, float, float] | structs.ColorStruct | None'
+fields.clear_value.type = 'tuple[float, float, float, float] | structs.Color | None'
 fields.clear_value.default = 'None'
 
 fields.load_op.doc = 'What to do with the existing contents at the start of the pass, see enums.LoadOp.'
-fields.load_op.type = 'enums.LoadOpEnum'
+fields.load_op.type = 'enums.LoadOp'
 fields.load_op.default = ''
 
 fields.store_op.doc = 'What to do with the results at the end of the pass, see enums.StoreOp.'
-fields.store_op.type = 'enums.StoreOpEnum'
+fields.store_op.type = 'enums.StoreOp'
 fields.store_op.default = ''
 
 [structs.RenderPassDepthStencilAttachment]
@@ -2126,11 +2126,11 @@ fields.depth_clear_value.type = 'float | None'
 fields.depth_clear_value.default = 'None'
 
 fields.depth_load_op.doc = 'What to do with the existing depth values at the start of the pass, see enums.LoadOp. Required unless depth_read_only is true.'
-fields.depth_load_op.type = 'enums.LoadOpEnum | None'
+fields.depth_load_op.type = 'enums.LoadOp | None'
 fields.depth_load_op.default = 'None'
 
 fields.depth_store_op.doc = 'What to do with the depth values at the end of the pass, see enums.StoreOp. Required unless depth_read_only is true.'
-fields.depth_store_op.type = 'enums.StoreOpEnum | None'
+fields.depth_store_op.type = 'enums.StoreOp | None'
 fields.depth_store_op.default = 'None'
 
 fields.depth_read_only.doc = 'If true, the depth aspect is read-only in the pass (it is not written to). Defaults to false.'
@@ -2142,11 +2142,11 @@ fields.stencil_clear_value.type = 'int'
 fields.stencil_clear_value.default = '0'
 
 fields.stencil_load_op.doc = 'What to do with the existing stencil values at the start of the pass, see enums.LoadOp. Required unless stencil_read_only is true.'
-fields.stencil_load_op.type = 'enums.LoadOpEnum | None'
+fields.stencil_load_op.type = 'enums.LoadOp | None'
 fields.stencil_load_op.default = 'None'
 
 fields.stencil_store_op.doc = 'What to do with the stencil values at the end of the pass, see enums.StoreOp. Required unless stencil_read_only is true.'
-fields.stencil_store_op.type = 'enums.StoreOpEnum | None'
+fields.stencil_store_op.type = 'enums.StoreOp | None'
 fields.stencil_store_op.default = 'None'
 
 fields.stencil_read_only.doc = 'If true, the stencil aspect is read-only in the pass (it is not written to). Defaults to false.'
@@ -2165,11 +2165,11 @@ fields.label.type = 'str'
 fields.label.default = '""'
 
 fields.color_formats.doc = 'A list of enums.TextureFormat (or None for unused slots) of the color attachments.'
-fields.color_formats.type = 'Sequence[enums.TextureFormatEnum]'
+fields.color_formats.type = 'Sequence[enums.TextureFormat]'
 fields.color_formats.default = ''
 
 fields.depth_stencil_format.doc = 'The enums.TextureFormat of the depth-stencil attachment, if any.'
-fields.depth_stencil_format.type = 'enums.TextureFormatEnum | None'
+fields.depth_stencil_format.type = 'enums.TextureFormat | None'
 fields.depth_stencil_format.default = 'None'
 
 fields.sample_count.doc = 'The number of samples per pixel of the attachments. Defaults to 1.'
@@ -2198,11 +2198,11 @@ fields.label.type = 'str'
 fields.label.default = '""'
 
 fields.color_formats.doc = 'A list of enums.TextureFormat (or None for unused slots) of the color attachments the bundle will be used with.'
-fields.color_formats.type = 'Sequence[enums.TextureFormatEnum]'
+fields.color_formats.type = 'Sequence[enums.TextureFormat]'
 fields.color_formats.default = ''
 
 fields.depth_stencil_format.doc = 'The enums.TextureFormat of the depth-stencil attachment the bundle will be used with, if any.'
-fields.depth_stencil_format.type = 'enums.TextureFormatEnum | None'
+fields.depth_stencil_format.type = 'enums.TextureFormat | None'
 fields.depth_stencil_format.default = 'None'
 
 fields.sample_count.doc = 'The number of samples per pixel of the attachments the bundle will be used with. Defaults to 1.'
@@ -2238,7 +2238,7 @@ fields.label.type = 'str'
 fields.label.default = '""'
 
 fields.type.doc = 'The type of queries in the set, see enums.QueryType.'
-fields.type.type = 'enums.QueryTypeEnum'
+fields.type.type = 'enums.QueryType'
 fields.type.default = ''
 
 fields.count.doc = 'The number of queries in the set.'
@@ -2252,7 +2252,7 @@ Describes the tone mapping of a canvas.
 Used in the tone_mapping field of structs.CanvasConfiguration.
 '''
 fields.mode.doc = 'The tone mapping mode, see enums.CanvasToneMappingMode. Defaults to standard.'
-fields.mode.type = 'enums.CanvasToneMappingModeEnum'
+fields.mode.type = 'enums.CanvasToneMappingMode'
 fields.mode.default = '"standard"'
 
 [structs.CanvasConfiguration]
@@ -2266,15 +2266,15 @@ fields.device.type = 'GPUDevice'
 fields.device.default = ''
 
 fields.format.doc = 'The enums.TextureFormat of the canvas textures; must be one of the supported canvas formats. Use GPU.get_preferred_canvas_format() for the best choice.'
-fields.format.type = 'enums.TextureFormatEnum'
+fields.format.type = 'enums.TextureFormat'
 fields.format.default = ''
 
 fields.usage.doc = 'The usages of the canvas textures, a combination of flags.TextureUsage. Defaults to RENDER_ATTACHMENT, but that is not added automatically when usage is set explicitly, so include it to render to the canvas texture.'
-fields.usage.type = 'flags.TextureUsageFlags'
+fields.usage.type = 'flags.TextureUsage'
 fields.usage.default = '0x10'
 
 fields.view_formats.doc = 'Additional enums.TextureFormat values that views of the canvas texture may use.'
-fields.view_formats.type = 'Sequence[enums.TextureFormatEnum]'
+fields.view_formats.type = 'Sequence[enums.TextureFormat]'
 fields.view_formats.default = '()'
 
 fields.color_space.doc = "The color space of the canvas, e.g. 'srgb' or 'display-p3'. Defaults to 'srgb'."
@@ -2282,11 +2282,11 @@ fields.color_space.type = 'str'
 fields.color_space.default = '"srgb"'
 
 fields.tone_mapping.doc = 'A structs.CanvasToneMapping that describes how the canvas content is tone mapped. May not be supported everywhere; detect support with GPUCanvasContext.get_configuration().'
-fields.tone_mapping.type = 'structs.CanvasToneMappingStruct | None'
+fields.tone_mapping.type = 'structs.CanvasToneMapping | None'
 fields.tone_mapping.default = 'None'
 
 fields.alpha_mode.doc = 'How the alpha channel of the canvas is interpreted, see enums.CanvasAlphaMode. Defaults to opaque.'
-fields.alpha_mode.type = 'enums.CanvasAlphaModeEnum'
+fields.alpha_mode.type = 'enums.CanvasAlphaMode'
 fields.alpha_mode.default = '"opaque"'
 
 [structs.UncapturedErrorEventInit]
@@ -2460,14 +2460,14 @@ and to request a GPUDevice. If no suitable adapter is available, None is returne
 Returns a GPUAdapter, or None if no suitable adapter was found.'''
 return_type = 'GPUPromise[GPUAdapter]'
 args.options.doc = 'A structs.RequestAdapterOptions with options for selecting the adapter.'
-args.options.type = 'structs.RequestAdapterOptionsStruct | None'
+args.options.type = 'structs.RequestAdapterOptions | None'
 args.options.default = 'None'
 
 [classes.GPU.methods.request_adapter_sync]
 doc = 'The synchronous variant of request_adapter_async().'
 return_type = 'GPUAdapter'
 args.options.doc = 'A structs.RequestAdapterOptions with options for selecting the adapter.'
-args.options.type = 'structs.RequestAdapterOptionsStruct | None'
+args.options.type = 'structs.RequestAdapterOptions | None'
 args.options.default = 'None'
 
 [classes.GPU.methods.get_preferred_canvas_format]
@@ -2477,7 +2477,7 @@ Get the preferred texture format for presenting to a canvas.
 Using this format for the format field of structs.CanvasConfiguration avoids a conversion when presenting.
 
 Returns an enums.TextureFormat, either rgba8unorm or bgra8unorm.'''
-return_type = 'enums.TextureFormatEnum'
+return_type = 'enums.TextureFormat'
 args = {}
 
 [classes.GPU.methods.enumerate_adapters_async]
@@ -2540,14 +2540,14 @@ are not supported, the request fails.
 Returns a GPUDevice.'''
 return_type = 'GPUPromise[GPUDevice]'
 args.descriptor.doc = 'A structs.DeviceDescriptor with the required features and limits.'
-args.descriptor.type = 'structs.DeviceDescriptorStruct | None'
+args.descriptor.type = 'structs.DeviceDescriptor | None'
 args.descriptor.default = 'None'
 
 [classes.GPUAdapter.methods.request_device_sync]
 doc = 'The synchronous variant of request_device_async().'
 return_type = 'GPUDevice'
 args.descriptor.doc = 'A structs.DeviceDescriptor with the required features and limits.'
-args.descriptor.type = 'structs.DeviceDescriptorStruct | None'
+args.descriptor.type = 'structs.DeviceDescriptor | None'
 args.descriptor.default = 'None'
 
 # ---- GPUDevice -----------------------------------------------------------------------------------
@@ -2601,7 +2601,7 @@ Data can be written to the buffer using GPUQueue.write_buffer(), copy commands, 
 Returns a GPUBuffer.'''
 return_type = 'GPUBuffer'
 args.descriptor.doc = 'A structs.BufferDescriptor describing the buffer.'
-args.descriptor.type = 'structs.BufferDescriptorStruct'
+args.descriptor.type = 'structs.BufferDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_texture]
@@ -2613,7 +2613,7 @@ Textures are not accessed directly by shaders; use GPUTexture.create_view() to o
 Returns a GPUTexture.'''
 return_type = 'GPUTexture'
 args.descriptor.doc = 'A structs.TextureDescriptor describing the texture.'
-args.descriptor.type = 'structs.TextureDescriptorStruct'
+args.descriptor.type = 'structs.TextureDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_sampler]
@@ -2623,7 +2623,7 @@ Create a GPUSampler, which defines how a texture is sampled (filtering and addre
 Returns a GPUSampler.'''
 return_type = 'GPUSampler'
 args.descriptor.doc = 'A structs.SamplerDescriptor describing the sampler. If omitted, the defaults are used.'
-args.descriptor.type = 'structs.SamplerDescriptorStruct | None'
+args.descriptor.type = 'structs.SamplerDescriptor | None'
 args.descriptor.default = 'None'
 
 [classes.GPUDevice.methods.create_bind_group_layout]
@@ -2635,7 +2635,7 @@ A bind group layout is used in create_bind_group() and create_pipeline_layout().
 Returns a GPUBindGroupLayout.'''
 return_type = 'GPUBindGroupLayout'
 args.descriptor.doc = 'A structs.BindGroupLayoutDescriptor describing the entries of the layout.'
-args.descriptor.type = 'structs.BindGroupLayoutDescriptorStruct'
+args.descriptor.type = 'structs.BindGroupLayoutDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_pipeline_layout]
@@ -2645,7 +2645,7 @@ Create a GPUPipelineLayout, which describes all bind groups (and immediate data)
 Returns a GPUPipelineLayout.'''
 return_type = 'GPUPipelineLayout'
 args.descriptor.doc = 'A structs.PipelineLayoutDescriptor describing the bind group layouts.'
-args.descriptor.type = 'structs.PipelineLayoutDescriptorStruct'
+args.descriptor.type = 'structs.PipelineLayoutDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_bind_group]
@@ -2657,7 +2657,7 @@ Bind groups are set on a pass encoder with GPUBindingCommandsMixin.set_bind_grou
 Returns a GPUBindGroup.'''
 return_type = 'GPUBindGroup'
 args.descriptor.doc = 'A structs.BindGroupDescriptor with the layout and the resources to bind.'
-args.descriptor.type = 'structs.BindGroupDescriptorStruct'
+args.descriptor.type = 'structs.BindGroupDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_shader_module]
@@ -2670,7 +2670,7 @@ or use error scopes (see push_error_scope()).
 Returns a GPUShaderModule.'''
 return_type = 'GPUShaderModule'
 args.descriptor.doc = 'A structs.ShaderModuleDescriptor containing the shader code.'
-args.descriptor.type = 'structs.ShaderModuleDescriptorStruct'
+args.descriptor.type = 'structs.ShaderModuleDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_compute_pipeline]
@@ -2682,7 +2682,7 @@ The pipeline is created immediately, which may block while the shader is compile
 Returns a GPUComputePipeline.'''
 return_type = 'GPUComputePipeline'
 args.descriptor.doc = 'A structs.ComputePipelineDescriptor describing the pipeline.'
-args.descriptor.type = 'structs.ComputePipelineDescriptorStruct'
+args.descriptor.type = 'structs.ComputePipelineDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_render_pipeline]
@@ -2694,7 +2694,7 @@ The pipeline is created immediately, which may block while the shaders are compi
 Returns a GPURenderPipeline.'''
 return_type = 'GPURenderPipeline'
 args.descriptor.doc = 'A structs.RenderPipelineDescriptor describing the pipeline.'
-args.descriptor.type = 'structs.RenderPipelineDescriptorStruct'
+args.descriptor.type = 'structs.RenderPipelineDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_compute_pipeline_async]
@@ -2707,7 +2707,7 @@ Using this method is preferred whenever possible, as it avoids blocking queue wo
 Returns a GPUComputePipeline (awaitable).'''
 return_type = 'GPUPromise[GPUComputePipeline]'
 args.descriptor.doc = 'A structs.ComputePipelineDescriptor describing the pipeline.'
-args.descriptor.type = 'structs.ComputePipelineDescriptorStruct'
+args.descriptor.type = 'structs.ComputePipelineDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_render_pipeline_async]
@@ -2720,7 +2720,7 @@ Using this method is preferred whenever possible, as it avoids blocking queue wo
 Returns a GPURenderPipeline (awaitable).'''
 return_type = 'GPUPromise[GPURenderPipeline]'
 args.descriptor.doc = 'A structs.RenderPipelineDescriptor describing the pipeline.'
-args.descriptor.type = 'structs.RenderPipelineDescriptorStruct'
+args.descriptor.type = 'structs.RenderPipelineDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_command_encoder]
@@ -2732,7 +2732,7 @@ Finish the encoder with GPUCommandEncoder.finish() and submit the result with GP
 Returns a GPUCommandEncoder.'''
 return_type = 'GPUCommandEncoder'
 args.descriptor.doc = 'A structs.CommandEncoderDescriptor. Optional.'
-args.descriptor.type = 'structs.CommandEncoderDescriptorStruct | None'
+args.descriptor.type = 'structs.CommandEncoderDescriptor | None'
 args.descriptor.default = 'None'
 
 [classes.GPUDevice.methods.create_render_bundle_encoder]
@@ -2744,7 +2744,7 @@ The attachment formats given in the descriptor determine in which render passes 
 Returns a GPURenderBundleEncoder.'''
 return_type = 'GPURenderBundleEncoder'
 args.descriptor.doc = 'A structs.RenderBundleEncoderDescriptor describing the attachment formats.'
-args.descriptor.type = 'structs.RenderBundleEncoderDescriptorStruct'
+args.descriptor.type = 'structs.RenderBundleEncoderDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_query_set]
@@ -2756,7 +2756,7 @@ Results are written during passes and can be retrieved with GPUCommandEncoder.re
 Returns a GPUQuerySet.'''
 return_type = 'GPUQuerySet'
 args.descriptor.doc = 'A structs.QuerySetDescriptor describing the type and count of queries.'
-args.descriptor.type = 'structs.QuerySetDescriptorStruct'
+args.descriptor.type = 'structs.QuerySetDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUDevice.methods.create_buffer_with_data]
@@ -2767,7 +2767,7 @@ args.label.default = '""'
 args.data.type = 'ArrayLike'
 args.data.default = ''
 
-args.usage.type = 'flags.BufferUsageFlags'
+args.usage.type = 'flags.BufferUsage'
 args.usage.default = ''
 
 # ---- GPUBuffer -----------------------------------------------------------------------------------
@@ -2792,7 +2792,7 @@ type = 'int'
 
 [classes.GPUBuffer.properties.map_state]
 doc = 'The current mapping state of the buffer, see enums.BufferMapState.'
-type = 'enums.BufferMapStateEnum'
+type = 'enums.BufferMapState'
 
 [classes.GPUBuffer.methods.map_async]
 doc = '''
@@ -2806,7 +2806,7 @@ resolves, earlier map_async() calls on buffers last used exclusively on that que
 Returns an awaitable; resolves when the buffer is mapped.'''
 return_type = 'GPUPromise[None]'
 args.mode.doc = 'Whether to map for reading or writing, see flags.MapMode.'
-args.mode.type = 'flags.MapModeFlags'
+args.mode.type = 'flags.MapMode'
 args.mode.default = ''
 
 args.offset.doc = 'The offset in bytes of the range to map. Must be a multiple of 8. Defaults to 0.'
@@ -2821,7 +2821,7 @@ args.size.default = 'None'
 doc = 'The synchronous variant of map_async().'
 return_type = 'None'
 args.mode.doc = 'Whether to map for reading or writing, see flags.MapMode.'
-args.mode.type = 'flags.MapModeFlags'
+args.mode.type = 'flags.MapMode'
 args.mode.default = ''
 
 args.offset.doc = 'The offset in bytes of the range to map. Must be a multiple of 8. Defaults to 0.'
@@ -2947,11 +2947,11 @@ type = 'int'
 
 [classes.GPUTexture.properties.dimension]
 doc = 'The dimensionality of the texture, see enums.TextureDimension.'
-type = 'enums.TextureDimensionEnum'
+type = 'enums.TextureDimension'
 
 [classes.GPUTexture.properties.format]
 doc = 'The pixel format of the texture, see enums.TextureFormat.'
-type = 'enums.TextureFormatEnum'
+type = 'enums.TextureFormat'
 
 [classes.GPUTexture.properties.usage]
 doc = 'The allowed usages of the texture, a combination of flags.TextureUsage.'
@@ -2959,7 +2959,7 @@ type = 'int'
 
 [classes.GPUTexture.properties.texture_binding_view_dimension]
 doc = 'Compatibility mode only: on devices without enums.FeatureName.core_features_and_limits, views of this texture must have this enums.TextureViewDimension. None on core devices.'
-type = 'enums.TextureViewDimensionEnum | None'
+type = 'enums.TextureViewDimension | None'
 
 [classes.GPUTexture.properties.size]
 doc = 'The size of the texture in mipmap level 0, as a 3-tuple of ints'
@@ -2974,7 +2974,7 @@ The view is what gets bound to shaders or used as a render attachment.
 Returns a GPUTextureView.'''
 return_type = 'GPUTextureView'
 args.descriptor.doc = 'A structs.TextureViewDescriptor. If omitted, a view of the whole texture is created.'
-args.descriptor.type = 'structs.TextureViewDescriptorStruct | None'
+args.descriptor.type = 'structs.TextureViewDescriptor | None'
 args.descriptor.default = 'None'
 
 [classes.GPUTexture.methods.destroy]
@@ -3098,7 +3098,7 @@ type = 'str'
 
 [classes.GPUCompilationMessage.properties.type]
 doc = 'The severity of the message, see enums.CompilationMessageType.'
-type = 'enums.CompilationMessageTypeEnum'
+type = 'enums.CompilationMessageType'
 
 [classes.GPUCompilationMessage.properties.line_num]
 doc = 'The 1-based line number in the shader code that the message refers to, or 0 if it does not apply to a line.'
@@ -3143,7 +3143,7 @@ bases = ['Exception']
 
 [classes.GPUPipelineError.properties.reason]
 doc = 'The reason for the failure, see enums.PipelineErrorReason.'
-type = 'enums.PipelineErrorReasonEnum'
+type = 'enums.PipelineErrorReason'
 
 [classes.GPUPipelineError.methods.__init__]
 doc = '''
@@ -3158,7 +3158,7 @@ args.message.type = 'str'
 args.message.default = '""'
 
 args.options.doc = 'A structs.PipelineErrorInit with the reason of the error.'
-args.options.type = 'structs.PipelineErrorInitStruct'
+args.options.type = 'structs.PipelineErrorInit'
 args.options.default = ''
 
 # ---- GPUPipelineBase -----------------------------------------------------------------------------
@@ -3253,7 +3253,7 @@ The pass must be ended with GPURenderPassEncoder.end() before the encoder can be
 Returns a GPURenderPassEncoder.'''
 return_type = 'GPURenderPassEncoder'
 args.descriptor.doc = 'A structs.RenderPassDescriptor describing the attachments of the pass.'
-args.descriptor.type = 'structs.RenderPassDescriptorStruct'
+args.descriptor.type = 'structs.RenderPassDescriptor'
 args.descriptor.default = ''
 
 [classes.GPUCommandEncoder.methods.begin_compute_pass]
@@ -3265,7 +3265,7 @@ The pass must be ended with GPUComputePassEncoder.end() before the encoder can b
 Returns a GPUComputePassEncoder.'''
 return_type = 'GPUComputePassEncoder'
 args.descriptor.doc = 'A structs.ComputePassDescriptor. Optional.'
-args.descriptor.type = 'structs.ComputePassDescriptorStruct | None'
+args.descriptor.type = 'structs.ComputePassDescriptor | None'
 args.descriptor.default = 'None'
 
 [classes.GPUCommandEncoder.methods.copy_buffer_to_buffer]
@@ -3304,15 +3304,15 @@ The source buffer needs flags.BufferUsage.COPY_SRC and the texture flags.Texture
 '''
 return_type = 'None'
 args.source.doc = 'A structs.TexelCopyBufferInfo describing the buffer and the layout of the data in it.'
-args.source.type = 'structs.TexelCopyBufferInfoStruct'
+args.source.type = 'structs.TexelCopyBufferInfo'
 args.source.default = ''
 
 args.destination.doc = 'A structs.TexelCopyTextureInfo describing the part of the texture to copy to.'
-args.destination.type = 'structs.TexelCopyTextureInfoStruct'
+args.destination.type = 'structs.TexelCopyTextureInfo'
 args.destination.default = ''
 
 args.copy_size.doc = 'A structs.Extent3D (or tuple) with the size of the region to copy, in texels.'
-args.copy_size.type = 'tuple[int, int, int] | structs.Extent3DStruct'
+args.copy_size.type = 'tuple[int, int, int] | structs.Extent3D'
 args.copy_size.default = ''
 
 [classes.GPUCommandEncoder.methods.copy_texture_to_buffer]
@@ -3323,15 +3323,15 @@ The texture needs flags.TextureUsage.COPY_SRC and the destination buffer flags.B
 '''
 return_type = 'None'
 args.source.doc = 'A structs.TexelCopyTextureInfo describing the part of the texture to copy from.'
-args.source.type = 'structs.TexelCopyTextureInfoStruct'
+args.source.type = 'structs.TexelCopyTextureInfo'
 args.source.default = ''
 
 args.destination.doc = 'A structs.TexelCopyBufferInfo describing the buffer and the layout of the data in it.'
-args.destination.type = 'structs.TexelCopyBufferInfoStruct'
+args.destination.type = 'structs.TexelCopyBufferInfo'
 args.destination.default = ''
 
 args.copy_size.doc = 'A structs.Extent3D (or tuple) with the size of the region to copy, in texels.'
-args.copy_size.type = 'tuple[int, int, int] | structs.Extent3DStruct'
+args.copy_size.type = 'tuple[int, int, int] | structs.Extent3D'
 args.copy_size.default = ''
 
 [classes.GPUCommandEncoder.methods.copy_texture_to_texture]
@@ -3343,15 +3343,15 @@ The formats must be compatible, and the sample counts equal.
 '''
 return_type = 'None'
 args.source.doc = 'A structs.TexelCopyTextureInfo describing the part of the texture to copy from.'
-args.source.type = 'structs.TexelCopyTextureInfoStruct'
+args.source.type = 'structs.TexelCopyTextureInfo'
 args.source.default = ''
 
 args.destination.doc = 'A structs.TexelCopyTextureInfo describing the part of the texture to copy to.'
-args.destination.type = 'structs.TexelCopyTextureInfoStruct'
+args.destination.type = 'structs.TexelCopyTextureInfo'
 args.destination.default = ''
 
 args.copy_size.doc = 'A structs.Extent3D (or tuple) with the size of the region to copy, in texels.'
-args.copy_size.type = 'tuple[int, int, int] | structs.Extent3DStruct'
+args.copy_size.type = 'tuple[int, int, int] | structs.Extent3D'
 args.copy_size.default = ''
 
 [classes.GPUCommandEncoder.methods.clear_buffer]
@@ -3409,7 +3409,7 @@ The command buffer can be submitted with GPUQueue.submit(). The encoder cannot b
 Returns a GPUCommandBuffer.'''
 return_type = 'GPUCommandBuffer'
 args.descriptor.doc = 'A structs.CommandBufferDescriptor. Optional.'
-args.descriptor.type = 'structs.CommandBufferDescriptorStruct | None'
+args.descriptor.type = 'structs.CommandBufferDescriptor | None'
 args.descriptor.default = 'None'
 
 # ---- GPUBindingCommandsMixin ---------------------------------------------------------------------
@@ -3647,7 +3647,7 @@ Defaults to transparent black (0, 0, 0, 0).
 '''
 return_type = 'None'
 args.color.doc = 'The color, as a structs.Color or a tuple (r, g, b, a).'
-args.color.type = 'tuple[float, float, float, float] | structs.ColorStruct'
+args.color.type = 'tuple[float, float, float, float] | structs.Color'
 args.color.default = ''
 
 [classes.GPURenderPassEncoder.methods.set_stencil_reference]
@@ -3731,7 +3731,7 @@ args.buffer.type = 'GPUBuffer'
 args.buffer.default = ''
 
 args.index_format.doc = 'The data type of the indices, see enums.IndexFormat.'
-args.index_format.type = 'enums.IndexFormatEnum'
+args.index_format.type = 'enums.IndexFormat'
 args.index_format.default = ''
 
 args.offset.doc = 'The offset in bytes in the buffer where the indices start. Defaults to 0.'
@@ -3878,7 +3878,7 @@ The encoder cannot be used after this call.
 Returns a GPURenderBundle.'''
 return_type = 'GPURenderBundle'
 args.descriptor.doc = 'A structs.RenderBundleDescriptor. Optional.'
-args.descriptor.type = 'structs.RenderBundleDescriptorStruct | None'
+args.descriptor.type = 'structs.RenderBundleDescriptor | None'
 args.descriptor.default = 'None'
 
 # ---- GPUQueue ------------------------------------------------------------------------------------
@@ -3955,7 +3955,7 @@ This is a convenient way to upload texture data. The texture needs flags.Texture
 '''
 return_type = 'None'
 args.destination.doc = 'A structs.TexelCopyTextureInfo describing the part of the texture to write to.'
-args.destination.type = 'structs.TexelCopyTextureInfoStruct'
+args.destination.type = 'structs.TexelCopyTextureInfo'
 args.destination.default = ''
 
 args.data.doc = 'The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array).'
@@ -3963,11 +3963,11 @@ args.data.type = 'ArrayLike'
 args.data.default = ''
 
 args.data_layout.doc = 'A structs.TexelCopyBufferLayout describing the layout of the texel data in data.'
-args.data_layout.type = 'structs.TexelCopyBufferLayoutStruct'
+args.data_layout.type = 'structs.TexelCopyBufferLayout'
 args.data_layout.default = ''
 
 args.size.doc = 'A structs.Extent3D (or tuple) with the size of the region to write, in texels.'
-args.size.type = 'tuple[int, int, int] | structs.Extent3DStruct'
+args.size.type = 'tuple[int, int, int] | structs.Extent3D'
 args.size.default = ''
 
 [classes.GPUQueue.methods.read_buffer]
@@ -4029,7 +4029,7 @@ bases = ['GPUObjectBase']
 
 [classes.GPUQuerySet.properties.type]
 doc = 'The type of queries in the set, see enums.QueryType.'
-type = 'enums.QueryTypeEnum'
+type = 'enums.QueryType'
 
 [classes.GPUQuerySet.properties.count]
 doc = 'The number of queries in the set.'
@@ -4068,7 +4068,7 @@ Use get_configuration() to detect support for optional configuration members.
 '''
 return_type = 'None'
 args.configuration.doc = 'A structs.CanvasConfiguration with the device, format and other settings.'
-args.configuration.type = 'structs.CanvasConfigurationStruct'
+args.configuration.type = 'structs.CanvasConfiguration'
 args.configuration.default = ''
 
 [classes.GPUCanvasContext.methods.unconfigure]
@@ -4087,7 +4087,7 @@ Get the current configuration of the context, or None if it is not configured.
 This is mainly useful for feature detection of optional members of structs.CanvasConfiguration; for supported members it returns the originally supplied values.
 
 Returns the structs.CanvasConfiguration that was last passed to configure(), or None if the context is not configured.'''
-return_type = 'structs.CanvasConfigurationStruct'
+return_type = 'structs.CanvasConfiguration'
 args = {}
 
 [classes.GPUCanvasContext.methods.get_current_texture]
@@ -4136,7 +4136,7 @@ methods = {}
 
 [classes.GPUDeviceLostInfo.properties.reason]
 doc = 'The reason the device was lost, see enums.DeviceLostReason.'
-type = 'enums.DeviceLostReasonEnum'
+type = 'enums.DeviceLostReason'
 
 [classes.GPUDeviceLostInfo.properties.message]
 doc = 'A human-readable message with details about why the device was lost.'

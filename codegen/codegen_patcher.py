@@ -4,7 +4,7 @@ import tempfile
 from collections import defaultdict
 from functools import cache
 
-from codegen_utils import FormatError, format_code, print
+from codegen_utils import FormatError, format_code, print, to_runtime_type
 
 
 def detect_implemented_properties_and_methods(code) -> set[str]:
@@ -351,7 +351,7 @@ class ApiPatcher(Patcher):
 
     def get_property_def(self, class_name, prop_name) -> str:
         prop_dict = self.api_dict["classes"][class_name]["properties"][prop_name]
-        return f"    @property\n    def {prop_name}(self) -> {prop_dict['type']}:"
+        return f"    @property\n    def {prop_name}(self) -> {to_runtime_type(prop_dict['type'])}:"
 
     def get_method_def(self, class_name, method_name) -> str:
         method_dict = self.api_dict["classes"][class_name]["methods"][method_name]
@@ -366,8 +366,6 @@ class ApiPatcher(Patcher):
             if arg_type_name.startswith("structs."):
                 if arg_type_name.endswith(" | None"):
                     arg_type_name = arg_type_name[:-7]
-                if arg_type_name.endswith("Struct"):
-                    arg_type_name = arg_type_name[:-6]
                 args.append("*")
                 args_dict = self.api_dict["structs"][arg_type_name[8:]]["fields"]
         # Maybe make the args non-positional
@@ -383,7 +381,7 @@ class ApiPatcher(Patcher):
                 args.append("*")
         # Build signature
         for arg_name, arg_dict in args_dict.items():
-            typ = arg_dict["type"]
+            typ = to_runtime_type(arg_dict["type"])
             arg = f"{arg_name}: {typ}"
             if arg_dict["default"]:
                 arg += f" = {arg_dict['default']}"
@@ -392,7 +390,8 @@ class ApiPatcher(Patcher):
         if method_name == "__init__":
             return f"    def {method_name}({sig}):"
         else:
-            return f"    def {method_name}({sig}) -> {method_dict['return_type']}:"
+            return_type = to_runtime_type(method_dict["return_type"])
+            return f"    def {method_name}({sig}) -> {return_type}:"
 
     def class_is_known(self, class_name):
         return class_name in self.api_dict["classes"]
@@ -451,9 +450,10 @@ class StructValidationChecker(Patcher):
                 # Collect incoming structs from signature
                 method_structs = set()
                 for word in sig_words.split():
-                    if word.startswith("structs."):
+                    if word.startswith(("structs.", "types.")):
                         struct_name = word.partition(".")[2]
-                        method_structs.update(self._get_sub_structs(struct_name))
+                        if struct_name in self.api_dict["structs"]:
+                            method_structs.update(self._get_sub_structs(struct_name))
                 all_structs.update(method_structs)
                 # Collect structs being checked
                 try:

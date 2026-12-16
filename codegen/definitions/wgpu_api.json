@@ -984,7 +984,7 @@
           "doc": "A human-readable label for the device, used in debugging and error messages."
         },
         "required_features": {
-          "type": "Sequence[enums.FeatureNameEnum]",
+          "type": "Sequence[enums.FeatureName]",
           "default": "()",
           "doc": "A list of enums.FeatureName that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device."
         },
@@ -994,7 +994,7 @@
           "doc": "A mapping of limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter."
         },
         "default_queue": {
-          "type": "structs.QueueDescriptorStruct | None",
+          "type": "structs.QueueDescriptor | None",
           "default": "None",
           "doc": "A structs.QueueDescriptor with options for the default queue of the device."
         }
@@ -1010,7 +1010,7 @@
         },
         "size": { "type": "int", "default": "", "doc": "The size of the buffer in bytes." },
         "usage": {
-          "type": "flags.BufferUsageFlags",
+          "type": "flags.BufferUsage",
           "default": "",
           "doc": "The allowed usages of the buffer, a combination of flags.BufferUsage."
         },
@@ -1030,7 +1030,7 @@
           "doc": "A human-readable label for the texture, used in debugging and error messages."
         },
         "size": {
-          "type": "tuple[int, int, int] | structs.Extent3DStruct",
+          "type": "tuple[int, int, int] | structs.Extent3D",
           "default": "",
           "doc": "The size of the texture as a structs.Extent3D, or a tuple of (width, height, depth_or_array_layers). Height and depth default to 1."
         },
@@ -1041,27 +1041,27 @@
           "doc": "The number of samples per pixel, for multisampled textures. Must be 1 or 4. Defaults to 1."
         },
         "dimension": {
-          "type": "enums.TextureDimensionEnum",
+          "type": "enums.TextureDimension",
           "default": "\"2d\"",
           "doc": "The dimensionality of the texture, see enums.TextureDimension. Defaults to d2."
         },
         "format": {
-          "type": "enums.TextureFormatEnum",
+          "type": "enums.TextureFormat",
           "default": "",
           "doc": "The pixel format of the texture, see enums.TextureFormat."
         },
         "usage": {
-          "type": "flags.TextureUsageFlags",
+          "type": "flags.TextureUsage",
           "default": "",
           "doc": "The allowed usages of the texture, a combination of flags.TextureUsage."
         },
         "view_formats": {
-          "type": "Sequence[enums.TextureFormatEnum]",
+          "type": "Sequence[enums.TextureFormat]",
           "default": "()",
           "doc": "Additional enums.TextureFormat values that views of this texture may use in GPUTexture.create_view(). They must be view-compatible with the texture format: equal, or (on devices with enums.FeatureName.core_features_and_limits) differing only in sRGB-ness. Adding formats can hurt performance on some systems, so only add what is needed."
         },
         "texture_binding_view_dimension": {
-          "type": "enums.TextureViewDimensionEnum | None",
+          "type": "enums.TextureViewDimension | None",
           "default": "None",
           "doc": "Compatibility mode only: on devices without enums.FeatureName.core_features_and_limits, views of this texture must have this enums.TextureViewDimension. A default is chosen if omitted. Ignored on core devices."
         }
@@ -1076,22 +1076,22 @@
           "doc": "A human-readable label for the texture view, used in debugging and error messages."
         },
         "format": {
-          "type": "enums.TextureFormatEnum | None",
+          "type": "enums.TextureFormat | None",
           "default": "None",
           "doc": "The format of the view, see enums.TextureFormat. Must be the texture format or one of its view_formats. Defaults to the texture format."
         },
         "dimension": {
-          "type": "enums.TextureViewDimensionEnum | None",
+          "type": "enums.TextureViewDimension | None",
           "default": "None",
           "doc": "The dimensionality of the view, see enums.TextureViewDimension. Defaults to a dimension matching the texture."
         },
         "usage": {
-          "type": "flags.TextureUsageFlags",
+          "type": "flags.TextureUsage",
           "default": "0",
           "doc": "The usages the view will be used for, a subset of the usage of the texture (see flags.TextureUsage). If 0 or omitted, defaults to all usages of the texture; this fails if the view format does not support all of them, in which case set it explicitly."
         },
         "aspect": {
-          "type": "enums.TextureAspectEnum",
+          "type": "enums.TextureAspect",
           "default": "\"all\"",
           "doc": "Which aspect of the texture the view refers to, see enums.TextureAspect. Defaults to all."
         },
@@ -1147,32 +1147,32 @@
           "doc": "A human-readable label for the sampler, used in debugging and error messages."
         },
         "address_mode_u": {
-          "type": "enums.AddressModeEnum",
+          "type": "enums.AddressMode",
           "default": "\"clamp-to-edge\"",
           "doc": "How to handle texture coordinates outside 0..1 along the u (x) axis, see enums.AddressMode. Defaults to clamp_to_edge."
         },
         "address_mode_v": {
-          "type": "enums.AddressModeEnum",
+          "type": "enums.AddressMode",
           "default": "\"clamp-to-edge\"",
           "doc": "How to handle texture coordinates outside 0..1 along the v (y) axis, see enums.AddressMode. Defaults to clamp_to_edge."
         },
         "address_mode_w": {
-          "type": "enums.AddressModeEnum",
+          "type": "enums.AddressMode",
           "default": "\"clamp-to-edge\"",
           "doc": "How to handle texture coordinates outside 0..1 along the w (z) axis, see enums.AddressMode. Defaults to clamp_to_edge."
         },
         "mag_filter": {
-          "type": "enums.FilterModeEnum",
+          "type": "enums.FilterMode",
           "default": "\"nearest\"",
           "doc": "The filter used when the sampled area is smaller than or equal to one texel (magnification), see enums.FilterMode. Defaults to nearest."
         },
         "min_filter": {
-          "type": "enums.FilterModeEnum",
+          "type": "enums.FilterMode",
           "default": "\"nearest\"",
           "doc": "The filter used when the sampled area is larger than one texel (minification), see enums.FilterMode. Defaults to nearest."
         },
         "mipmap_filter": {
-          "type": "enums.MipmapFilterModeEnum",
+          "type": "enums.MipmapFilterMode",
           "default": "\"nearest\"",
           "doc": "How to filter between mip levels, see enums.MipmapFilterMode. Defaults to nearest."
         },
@@ -1187,7 +1187,7 @@
           "doc": "The maximum level of detail used when sampling. Defaults to 32."
         },
         "compare": {
-          "type": "enums.CompareFunctionEnum | None",
+          "type": "enums.CompareFunction | None",
           "default": "None",
           "doc": "If set, makes this a comparison sampler using this enums.CompareFunction. Used for sampling depth textures. Filtering results of comparison samplers are implementation-dependent."
         },
@@ -1207,7 +1207,7 @@
           "doc": "A human-readable label for the bind group layout, used in debugging and error messages."
         },
         "entries": {
-          "type": "Sequence[structs.BindGroupLayoutEntryStruct]",
+          "type": "Sequence[structs.BindGroupLayoutEntry]",
           "default": "",
           "doc": "A list of structs.BindGroupLayoutEntry describing the resources in the bind group."
         }
@@ -1222,27 +1222,27 @@
           "doc": "The binding number, matching the @binding attribute in the shader."
         },
         "visibility": {
-          "type": "flags.ShaderStageFlags",
+          "type": "flags.ShaderStage",
           "default": "",
           "doc": "The shader stages in which the resource is visible, a combination of flags.ShaderStage."
         },
         "buffer": {
-          "type": "structs.BufferBindingLayoutStruct | None",
+          "type": "structs.BufferBindingLayout | None",
           "default": "None",
           "doc": "If set, a structs.BufferBindingLayout: the entry is a buffer binding."
         },
         "sampler": {
-          "type": "structs.SamplerBindingLayoutStruct | None",
+          "type": "structs.SamplerBindingLayout | None",
           "default": "None",
           "doc": "If set, a structs.SamplerBindingLayout: the entry is a sampler binding."
         },
         "texture": {
-          "type": "structs.TextureBindingLayoutStruct | None",
+          "type": "structs.TextureBindingLayout | None",
           "default": "None",
           "doc": "If set, a structs.TextureBindingLayout: the entry is a sampled texture binding."
         },
         "storage_texture": {
-          "type": "structs.StorageTextureBindingLayoutStruct | None",
+          "type": "structs.StorageTextureBindingLayout | None",
           "default": "None",
           "doc": "If set, a structs.StorageTextureBindingLayout: the entry is a storage texture binding."
         }
@@ -1252,7 +1252,7 @@
     "BufferBindingLayout": {
       "fields": {
         "type": {
-          "type": "enums.BufferBindingTypeEnum",
+          "type": "enums.BufferBindingType",
           "default": "\"uniform\"",
           "doc": "The type of buffer binding, see enums.BufferBindingType. Defaults to uniform."
         },
@@ -1272,7 +1272,7 @@
     "SamplerBindingLayout": {
       "fields": {
         "type": {
-          "type": "enums.SamplerBindingTypeEnum",
+          "type": "enums.SamplerBindingType",
           "default": "\"filtering\"",
           "doc": "The type of sampler binding, see enums.SamplerBindingType. Defaults to filtering."
         }
@@ -1282,12 +1282,12 @@
     "TextureBindingLayout": {
       "fields": {
         "sample_type": {
-          "type": "enums.TextureSampleTypeEnum",
+          "type": "enums.TextureSampleType",
           "default": "\"float\"",
           "doc": "The type of values returned when sampling, see enums.TextureSampleType. Defaults to float."
         },
         "view_dimension": {
-          "type": "enums.TextureViewDimensionEnum",
+          "type": "enums.TextureViewDimension",
           "default": "\"2d\"",
           "doc": "The dimension of texture views that can be bound, see enums.TextureViewDimension. Defaults to d2."
         },
@@ -1302,17 +1302,17 @@
     "StorageTextureBindingLayout": {
       "fields": {
         "access": {
-          "type": "enums.StorageTextureAccessEnum",
+          "type": "enums.StorageTextureAccess",
           "default": "\"write-only\"",
           "doc": "How the shader can access the texture, see enums.StorageTextureAccess. Defaults to write_only."
         },
         "format": {
-          "type": "enums.TextureFormatEnum",
+          "type": "enums.TextureFormat",
           "default": "",
           "doc": "The enums.TextureFormat that the bound texture view must have."
         },
         "view_dimension": {
-          "type": "enums.TextureViewDimensionEnum",
+          "type": "enums.TextureViewDimension",
           "default": "\"2d\"",
           "doc": "The dimension of texture views that can be bound, see enums.TextureViewDimension. Defaults to d2."
         }
@@ -1332,7 +1332,7 @@
           "doc": "The GPUBindGroupLayout that this bind group conforms to."
         },
         "entries": {
-          "type": "Sequence[structs.BindGroupEntryStruct]",
+          "type": "Sequence[structs.BindGroupEntry]",
           "default": "",
           "doc": "A list of structs.BindGroupEntry with the resources to bind. Must match the layout."
         }
@@ -1347,7 +1347,7 @@
           "doc": "The binding number, matching the binding field of the corresponding structs.BindGroupLayoutEntry."
         },
         "resource": {
-          "type": "GPUBuffer | GPUSampler | GPUTexture | GPUTextureView | object | structs.BufferBindingStruct",
+          "type": "GPUBuffer | GPUSampler | GPUTexture | GPUTextureView | object | structs.BufferBinding",
           "default": "",
           "doc": "The resource to bind: a GPUSampler, GPUTexture (as its default view), GPUTextureView, GPUBuffer (the whole buffer), structs.BufferBinding, or GPUExternalTexture. Must match the type in the corresponding layout entry."
         }
@@ -1399,7 +1399,7 @@
         },
         "code": { "type": "str", "default": "", "doc": "The shader source code, in WGSL." },
         "compilation_hints": {
-          "type": "Sequence[structs.ShaderModuleCompilationHintStruct]",
+          "type": "Sequence[structs.ShaderModuleCompilationHint]",
           "default": "()",
           "doc": "An optional list of structs.ShaderModuleCompilationHint that may help the implementation compile early. Hints only affect performance, are not validated, and only apply to the entry points they name (there is no default entry point)."
         }
@@ -1410,7 +1410,7 @@
       "fields": {
         "entry_point": { "type": "str", "default": "", "doc": "The name of the shader entry point that the hint applies to." },
         "layout": {
-          "type": "GPUPipelineLayout | enums.AutoLayoutModeEnum | None",
+          "type": "GPUPipelineLayout | enums.AutoLayoutMode | None",
           "default": "None",
           "doc": "The GPUPipelineLayout that the entry point will be used with, or enums.AutoLayoutMode.auto (the default pipeline layout for that entry point)."
         }
@@ -1420,7 +1420,7 @@
     "PipelineErrorInit": {
       "fields": {
         "reason": {
-          "type": "enums.PipelineErrorReasonEnum",
+          "type": "enums.PipelineErrorReason",
           "default": "",
           "doc": "The reason for the error, see enums.PipelineErrorReason."
         }
@@ -1451,12 +1451,12 @@
           "doc": "A human-readable label for the pipeline, used in debugging and error messages."
         },
         "layout": {
-          "type": "GPUPipelineLayout | enums.AutoLayoutModeEnum",
+          "type": "GPUPipelineLayout | enums.AutoLayoutMode",
           "default": "",
           "doc": "The GPUPipelineLayout for the pipeline, or enums.AutoLayoutMode.auto to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines."
         },
         "compute": {
-          "type": "structs.ProgrammableStageStruct",
+          "type": "structs.ProgrammableStage",
           "default": "",
           "doc": "A structs.ProgrammableStage describing the compute shader."
         }
@@ -1471,32 +1471,32 @@
           "doc": "A human-readable label for the pipeline, used in debugging and error messages."
         },
         "layout": {
-          "type": "GPUPipelineLayout | enums.AutoLayoutModeEnum",
+          "type": "GPUPipelineLayout | enums.AutoLayoutMode",
           "default": "",
           "doc": "The GPUPipelineLayout for the pipeline, or enums.AutoLayoutMode.auto to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines."
         },
         "vertex": {
-          "type": "structs.VertexStateStruct",
+          "type": "structs.VertexState",
           "default": "",
           "doc": "A structs.VertexState describing the vertex shader and vertex buffers."
         },
         "primitive": {
-          "type": "structs.PrimitiveStateStruct | None",
+          "type": "structs.PrimitiveState | None",
           "default": "None",
           "doc": "A structs.PrimitiveState describing how primitives are assembled and rasterized."
         },
         "depth_stencil": {
-          "type": "structs.DepthStencilStateStruct | None",
+          "type": "structs.DepthStencilState | None",
           "default": "None",
           "doc": "An optional structs.DepthStencilState. If omitted, the pipeline does not use a depth-stencil attachment."
         },
         "multisample": {
-          "type": "structs.MultisampleStateStruct | None",
+          "type": "structs.MultisampleState | None",
           "default": "None",
           "doc": "A structs.MultisampleState describing multisampling."
         },
         "fragment": {
-          "type": "structs.FragmentStateStruct | None",
+          "type": "structs.FragmentState | None",
           "default": "None",
           "doc": "An optional structs.FragmentState describing the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes)."
         }
@@ -1506,22 +1506,22 @@
     "PrimitiveState": {
       "fields": {
         "topology": {
-          "type": "enums.PrimitiveTopologyEnum",
+          "type": "enums.PrimitiveTopology",
           "default": "\"triangle-list\"",
           "doc": "How vertices are assembled into primitives, see enums.PrimitiveTopology. Defaults to triangle_list."
         },
         "strip_index_format": {
-          "type": "enums.IndexFormatEnum | None",
+          "type": "enums.IndexFormat | None",
           "default": "None",
           "doc": "The enums.IndexFormat of the index buffer, which sets the primitive restart value (0xFFFF for uint16, 0xFFFFFFFF for uint32). Only allowed for strip topologies, where it is required for indexed draws and must match the format given to GPURenderCommandsMixin.set_index_buffer()."
         },
         "front_face": {
-          "type": "enums.FrontFaceEnum",
+          "type": "enums.FrontFace",
           "default": "\"ccw\"",
           "doc": "Which winding order is front-facing, see enums.FrontFace. Defaults to ccw."
         },
         "cull_mode": {
-          "type": "enums.CullModeEnum",
+          "type": "enums.CullMode",
           "default": "\"none\"",
           "doc": "Which faces to cull, see enums.CullMode. Defaults to none."
         },
@@ -1571,7 +1571,7 @@
           "doc": "A mapping of the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error."
         },
         "targets": {
-          "type": "Sequence[structs.ColorTargetStateStruct]",
+          "type": "Sequence[structs.ColorTargetState]",
           "default": "",
           "doc": "A list of structs.ColorTargetState (or None for unused slots), one for each color attachment."
         }
@@ -1581,17 +1581,17 @@
     "ColorTargetState": {
       "fields": {
         "format": {
-          "type": "enums.TextureFormatEnum",
+          "type": "enums.TextureFormat",
           "default": "",
           "doc": "The enums.TextureFormat of this color target. The pipeline is only compatible with render passes that use a view of this format in the corresponding color attachment."
         },
         "blend": {
-          "type": "structs.BlendStateStruct | None",
+          "type": "structs.BlendState | None",
           "default": "None",
           "doc": "An optional structs.BlendState. If omitted, blending is disabled and the fragment output replaces the target."
         },
         "write_mask": {
-          "type": "flags.ColorWriteFlags",
+          "type": "flags.ColorWrite",
           "default": "0xF",
           "doc": "Which channels are written, a combination of flags.ColorWrite. Defaults to ALL."
         }
@@ -1601,12 +1601,12 @@
     "BlendState": {
       "fields": {
         "color": {
-          "type": "structs.BlendComponentStruct",
+          "type": "structs.BlendComponent",
           "default": "",
           "doc": "A structs.BlendComponent for the color (RGB) channels."
         },
         "alpha": {
-          "type": "structs.BlendComponentStruct",
+          "type": "structs.BlendComponent",
           "default": "",
           "doc": "A structs.BlendComponent for the alpha channel."
         }
@@ -1616,17 +1616,17 @@
     "BlendComponent": {
       "fields": {
         "operation": {
-          "type": "enums.BlendOperationEnum",
+          "type": "enums.BlendOperation",
           "default": "\"add\"",
           "doc": "The enums.BlendOperation used to combine the scaled values. Defaults to add."
         },
         "src_factor": {
-          "type": "enums.BlendFactorEnum",
+          "type": "enums.BlendFactor",
           "default": "\"one\"",
           "doc": "The enums.BlendFactor applied to the source (fragment shader output). Defaults to one."
         },
         "dst_factor": {
-          "type": "enums.BlendFactorEnum",
+          "type": "enums.BlendFactor",
           "default": "\"zero\"",
           "doc": "The enums.BlendFactor applied to the destination (existing target value). Defaults to zero."
         }
@@ -1636,7 +1636,7 @@
     "DepthStencilState": {
       "fields": {
         "format": {
-          "type": "enums.TextureFormatEnum",
+          "type": "enums.TextureFormat",
           "default": "",
           "doc": "The enums.TextureFormat of the depth-stencil attachment that this pipeline is compatible with."
         },
@@ -1646,17 +1646,17 @@
           "doc": "If true, depth values of fragments that pass the depth test are written to the attachment."
         },
         "depth_compare": {
-          "type": "enums.CompareFunctionEnum | None",
+          "type": "enums.CompareFunction | None",
           "default": "None",
           "doc": "The enums.CompareFunction used for the depth test."
         },
         "stencil_front": {
-          "type": "structs.StencilFaceStateStruct | None",
+          "type": "structs.StencilFaceState | None",
           "default": "None",
           "doc": "A structs.StencilFaceState for front-facing primitives."
         },
         "stencil_back": {
-          "type": "structs.StencilFaceStateStruct | None",
+          "type": "structs.StencilFaceState | None",
           "default": "None",
           "doc": "A structs.StencilFaceState for back-facing primitives."
         },
@@ -1691,22 +1691,22 @@
     "StencilFaceState": {
       "fields": {
         "compare": {
-          "type": "enums.CompareFunctionEnum",
+          "type": "enums.CompareFunction",
           "default": "\"always\"",
           "doc": "The enums.CompareFunction used to compare the stencil reference with the stencil value. Defaults to always."
         },
         "fail_op": {
-          "type": "enums.StencilOperationEnum",
+          "type": "enums.StencilOperation",
           "default": "\"keep\"",
           "doc": "The enums.StencilOperation performed if the stencil test fails. Defaults to keep."
         },
         "depth_fail_op": {
-          "type": "enums.StencilOperationEnum",
+          "type": "enums.StencilOperation",
           "default": "\"keep\"",
           "doc": "The enums.StencilOperation performed if the stencil test passes but the depth test fails. Defaults to keep."
         },
         "pass_op": {
-          "type": "enums.StencilOperationEnum",
+          "type": "enums.StencilOperation",
           "default": "\"keep\"",
           "doc": "The enums.StencilOperation performed if both the stencil and depth tests pass. Defaults to keep."
         }
@@ -1731,7 +1731,7 @@
           "doc": "A mapping of the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error."
         },
         "buffers": {
-          "type": "Sequence[structs.VertexBufferLayoutStruct]",
+          "type": "Sequence[structs.VertexBufferLayout]",
           "default": "()",
           "doc": "A list of structs.VertexBufferLayout (or None for unused slots) describing the vertex buffers."
         }
@@ -1746,12 +1746,12 @@
           "doc": "The stride in bytes between consecutive elements in the buffer."
         },
         "step_mode": {
-          "type": "enums.VertexStepModeEnum",
+          "type": "enums.VertexStepMode",
           "default": "\"vertex\"",
           "doc": "How often the buffer is advanced, see enums.VertexStepMode. Defaults to vertex."
         },
         "attributes": {
-          "type": "Sequence[structs.VertexAttributeStruct]",
+          "type": "Sequence[structs.VertexAttribute]",
           "default": "",
           "doc": "A list of structs.VertexAttribute describing the attributes in each element."
         }
@@ -1760,7 +1760,7 @@
     },
     "VertexAttribute": {
       "fields": {
-        "format": { "type": "enums.VertexFormatEnum", "default": "", "doc": "The enums.VertexFormat of the attribute." },
+        "format": { "type": "enums.VertexFormat", "default": "", "doc": "The enums.VertexFormat of the attribute." },
         "offset": {
           "type": "int",
           "default": "",
@@ -1824,12 +1824,12 @@
         "texture": { "type": "GPUTexture", "default": "", "doc": "The GPUTexture to copy to or from." },
         "mip_level": { "type": "int", "default": "0", "doc": "The mip level to copy to or from. Defaults to 0." },
         "origin": {
-          "type": "tuple[int, int, int] | structs.Origin3DStruct | None",
+          "type": "tuple[int, int, int] | structs.Origin3D | None",
           "default": "None",
           "doc": "The origin of the copy in the texture, as a structs.Origin3D or a tuple (x, y, z). Defaults to (0, 0, 0)."
         },
         "aspect": {
-          "type": "enums.TextureAspectEnum",
+          "type": "enums.TextureAspect",
           "default": "\"all\"",
           "doc": "Which aspect of the texture to copy, see enums.TextureAspect. Defaults to all."
         }
@@ -1884,7 +1884,7 @@
           "doc": "A human-readable label for the compute pass, used in debugging and error messages."
         },
         "timestamp_writes": {
-          "type": "structs.ComputePassTimestampWritesStruct | None",
+          "type": "structs.ComputePassTimestampWrites | None",
           "default": "None",
           "doc": "An optional structs.ComputePassTimestampWrites for recording timestamps of the pass."
         }
@@ -1919,12 +1919,12 @@
           "doc": "A human-readable label for the render pass, used in debugging and error messages."
         },
         "color_attachments": {
-          "type": "Sequence[structs.RenderPassColorAttachmentStruct]",
+          "type": "Sequence[structs.RenderPassColorAttachment]",
           "default": "",
           "doc": "A list of structs.RenderPassColorAttachment (or None for unused slots) that the pass renders to. Attachments may not alias each other or any resource used inside the pass."
         },
         "depth_stencil_attachment": {
-          "type": "structs.RenderPassDepthStencilAttachmentStruct | None",
+          "type": "structs.RenderPassDepthStencilAttachment | None",
           "default": "None",
           "doc": "An optional structs.RenderPassDepthStencilAttachment for depth and stencil."
         },
@@ -1934,7 +1934,7 @@
           "doc": "An optional GPUQuerySet of type enums.QueryType.occlusion, to store occlusion query results in."
         },
         "timestamp_writes": {
-          "type": "structs.RenderPassTimestampWritesStruct | None",
+          "type": "structs.RenderPassTimestampWrites | None",
           "default": "None",
           "doc": "An optional structs.RenderPassTimestampWrites for recording timestamps of the pass."
         },
@@ -1964,17 +1964,17 @@
           "doc": "An optional GPUTextureView to resolve the (multisampled) view into at the end of the pass."
         },
         "clear_value": {
-          "type": "tuple[float, float, float, float] | structs.ColorStruct | None",
+          "type": "tuple[float, float, float, float] | structs.Color | None",
           "default": "None",
           "doc": "The color to clear the attachment to if load_op is clear, as a structs.Color or a tuple (r, g, b, a). Defaults to transparent black."
         },
         "load_op": {
-          "type": "enums.LoadOpEnum",
+          "type": "enums.LoadOp",
           "default": "",
           "doc": "What to do with the existing contents at the start of the pass, see enums.LoadOp."
         },
         "store_op": {
-          "type": "enums.StoreOpEnum",
+          "type": "enums.StoreOp",
           "default": "",
           "doc": "What to do with the results at the end of the pass, see enums.StoreOp."
         }
@@ -1994,12 +1994,12 @@
           "doc": "The value to clear the depth aspect to if depth_load_op is clear. Must be between 0 and 1."
         },
         "depth_load_op": {
-          "type": "enums.LoadOpEnum | None",
+          "type": "enums.LoadOp | None",
           "default": "None",
           "doc": "What to do with the existing depth values at the start of the pass, see enums.LoadOp. Required unless depth_read_only is true."
         },
         "depth_store_op": {
-          "type": "enums.StoreOpEnum | None",
+          "type": "enums.StoreOp | None",
           "default": "None",
           "doc": "What to do with the depth values at the end of the pass, see enums.StoreOp. Required unless depth_read_only is true."
         },
@@ -2014,12 +2014,12 @@
           "doc": "The value to clear the stencil aspect to if stencil_load_op is clear. Truncated to the bit size of the stencil aspect (the least significant bits are kept). Defaults to 0."
         },
         "stencil_load_op": {
-          "type": "enums.LoadOpEnum | None",
+          "type": "enums.LoadOp | None",
           "default": "None",
           "doc": "What to do with the existing stencil values at the start of the pass, see enums.LoadOp. Required unless stencil_read_only is true."
         },
         "stencil_store_op": {
-          "type": "enums.StoreOpEnum | None",
+          "type": "enums.StoreOp | None",
           "default": "None",
           "doc": "What to do with the stencil values at the end of the pass, see enums.StoreOp. Required unless stencil_read_only is true."
         },
@@ -2039,12 +2039,12 @@
           "doc": "A human-readable label, used in debugging and error messages."
         },
         "color_formats": {
-          "type": "Sequence[enums.TextureFormatEnum]",
+          "type": "Sequence[enums.TextureFormat]",
           "default": "",
           "doc": "A list of enums.TextureFormat (or None for unused slots) of the color attachments."
         },
         "depth_stencil_format": {
-          "type": "enums.TextureFormatEnum | None",
+          "type": "enums.TextureFormat | None",
           "default": "None",
           "doc": "The enums.TextureFormat of the depth-stencil attachment, if any."
         },
@@ -2074,12 +2074,12 @@
           "doc": "A human-readable label for the render bundle encoder, used in debugging and error messages."
         },
         "color_formats": {
-          "type": "Sequence[enums.TextureFormatEnum]",
+          "type": "Sequence[enums.TextureFormat]",
           "default": "",
           "doc": "A list of enums.TextureFormat (or None for unused slots) of the color attachments the bundle will be used with."
         },
         "depth_stencil_format": {
-          "type": "enums.TextureFormatEnum | None",
+          "type": "enums.TextureFormat | None",
           "default": "None",
           "doc": "The enums.TextureFormat of the depth-stencil attachment the bundle will be used with, if any."
         },
@@ -2119,7 +2119,7 @@
           "doc": "A human-readable label for the query set, used in debugging and error messages."
         },
         "type": {
-          "type": "enums.QueryTypeEnum",
+          "type": "enums.QueryType",
           "default": "",
           "doc": "The type of queries in the set, see enums.QueryType."
         },
@@ -2130,7 +2130,7 @@
     "CanvasToneMapping": {
       "fields": {
         "mode": {
-          "type": "enums.CanvasToneMappingModeEnum",
+          "type": "enums.CanvasToneMappingMode",
           "default": "\"standard\"",
           "doc": "The tone mapping mode, see enums.CanvasToneMappingMode. Defaults to standard."
         }
@@ -2145,17 +2145,17 @@
           "doc": "The GPUDevice that the canvas textures will be used with."
         },
         "format": {
-          "type": "enums.TextureFormatEnum",
+          "type": "enums.TextureFormat",
           "default": "",
           "doc": "The enums.TextureFormat of the canvas textures; must be one of the supported canvas formats. Use GPU.get_preferred_canvas_format() for the best choice."
         },
         "usage": {
-          "type": "flags.TextureUsageFlags",
+          "type": "flags.TextureUsage",
           "default": "0x10",
           "doc": "The usages of the canvas textures, a combination of flags.TextureUsage. Defaults to RENDER_ATTACHMENT, but that is not added automatically when usage is set explicitly, so include it to render to the canvas texture."
         },
         "view_formats": {
-          "type": "Sequence[enums.TextureFormatEnum]",
+          "type": "Sequence[enums.TextureFormat]",
           "default": "()",
           "doc": "Additional enums.TextureFormat values that views of the canvas texture may use."
         },
@@ -2165,12 +2165,12 @@
           "doc": "The color space of the canvas, e.g. 'srgb' or 'display-p3'. Defaults to 'srgb'."
         },
         "tone_mapping": {
-          "type": "structs.CanvasToneMappingStruct | None",
+          "type": "structs.CanvasToneMapping | None",
           "default": "None",
           "doc": "A structs.CanvasToneMapping that describes how the canvas content is tone mapped. May not be supported everywhere; detect support with GPUCanvasContext.get_configuration()."
         },
         "alpha_mode": {
-          "type": "enums.CanvasAlphaModeEnum",
+          "type": "enums.CanvasAlphaMode",
           "default": "\"opaque\"",
           "doc": "How the alpha channel of the canvas is interpreted, see enums.CanvasAlphaMode. Defaults to opaque."
         }
@@ -2276,7 +2276,7 @@
           "return_type": "GPUPromise[GPUAdapter]",
           "args": {
             "options": {
-              "type": "structs.RequestAdapterOptionsStruct | None",
+              "type": "structs.RequestAdapterOptions | None",
               "default": "None",
               "doc": "A structs.RequestAdapterOptions with options for selecting the adapter."
             }
@@ -2287,7 +2287,7 @@
           "return_type": "GPUAdapter",
           "args": {
             "options": {
-              "type": "structs.RequestAdapterOptionsStruct | None",
+              "type": "structs.RequestAdapterOptions | None",
               "default": "None",
               "doc": "A structs.RequestAdapterOptions with options for selecting the adapter."
             }
@@ -2295,7 +2295,7 @@
           "doc": "The synchronous variant of request_adapter_async()."
         },
         "get_preferred_canvas_format": {
-          "return_type": "enums.TextureFormatEnum",
+          "return_type": "enums.TextureFormat",
           "args": {  },
           "doc": "Get the preferred texture format for presenting to a canvas.\n\nUsing this format for the format field of structs.CanvasConfiguration avoids a conversion when presenting.\n\nReturns an enums.TextureFormat, either rgba8unorm or bgra8unorm."
         },
@@ -2338,7 +2338,7 @@
           "return_type": "GPUPromise[GPUDevice]",
           "args": {
             "descriptor": {
-              "type": "structs.DeviceDescriptorStruct | None",
+              "type": "structs.DeviceDescriptor | None",
               "default": "None",
               "doc": "A structs.DeviceDescriptor with the required features and limits."
             }
@@ -2349,7 +2349,7 @@
           "return_type": "GPUDevice",
           "args": {
             "descriptor": {
-              "type": "structs.DeviceDescriptorStruct | None",
+              "type": "structs.DeviceDescriptor | None",
               "default": "None",
               "doc": "A structs.DeviceDescriptor with the required features and limits."
             }
@@ -2387,7 +2387,7 @@
           "return_type": "GPUBuffer",
           "args": {
             "descriptor": {
-              "type": "structs.BufferDescriptorStruct",
+              "type": "structs.BufferDescriptor",
               "default": "",
               "doc": "A structs.BufferDescriptor describing the buffer."
             }
@@ -2398,7 +2398,7 @@
           "return_type": "GPUTexture",
           "args": {
             "descriptor": {
-              "type": "structs.TextureDescriptorStruct",
+              "type": "structs.TextureDescriptor",
               "default": "",
               "doc": "A structs.TextureDescriptor describing the texture."
             }
@@ -2409,7 +2409,7 @@
           "return_type": "GPUSampler",
           "args": {
             "descriptor": {
-              "type": "structs.SamplerDescriptorStruct | None",
+              "type": "structs.SamplerDescriptor | None",
               "default": "None",
               "doc": "A structs.SamplerDescriptor describing the sampler. If omitted, the defaults are used."
             }
@@ -2420,7 +2420,7 @@
           "return_type": "GPUBindGroupLayout",
           "args": {
             "descriptor": {
-              "type": "structs.BindGroupLayoutDescriptorStruct",
+              "type": "structs.BindGroupLayoutDescriptor",
               "default": "",
               "doc": "A structs.BindGroupLayoutDescriptor describing the entries of the layout."
             }
@@ -2431,7 +2431,7 @@
           "return_type": "GPUPipelineLayout",
           "args": {
             "descriptor": {
-              "type": "structs.PipelineLayoutDescriptorStruct",
+              "type": "structs.PipelineLayoutDescriptor",
               "default": "",
               "doc": "A structs.PipelineLayoutDescriptor describing the bind group layouts."
             }
@@ -2442,7 +2442,7 @@
           "return_type": "GPUBindGroup",
           "args": {
             "descriptor": {
-              "type": "structs.BindGroupDescriptorStruct",
+              "type": "structs.BindGroupDescriptor",
               "default": "",
               "doc": "A structs.BindGroupDescriptor with the layout and the resources to bind."
             }
@@ -2453,7 +2453,7 @@
           "return_type": "GPUShaderModule",
           "args": {
             "descriptor": {
-              "type": "structs.ShaderModuleDescriptorStruct",
+              "type": "structs.ShaderModuleDescriptor",
               "default": "",
               "doc": "A structs.ShaderModuleDescriptor containing the shader code."
             }
@@ -2464,7 +2464,7 @@
           "return_type": "GPUComputePipeline",
           "args": {
             "descriptor": {
-              "type": "structs.ComputePipelineDescriptorStruct",
+              "type": "structs.ComputePipelineDescriptor",
               "default": "",
               "doc": "A structs.ComputePipelineDescriptor describing the pipeline."
             }
@@ -2475,7 +2475,7 @@
           "return_type": "GPURenderPipeline",
           "args": {
             "descriptor": {
-              "type": "structs.RenderPipelineDescriptorStruct",
+              "type": "structs.RenderPipelineDescriptor",
               "default": "",
               "doc": "A structs.RenderPipelineDescriptor describing the pipeline."
             }
@@ -2486,7 +2486,7 @@
           "return_type": "GPUPromise[GPUComputePipeline]",
           "args": {
             "descriptor": {
-              "type": "structs.ComputePipelineDescriptorStruct",
+              "type": "structs.ComputePipelineDescriptor",
               "default": "",
               "doc": "A structs.ComputePipelineDescriptor describing the pipeline."
             }
@@ -2497,7 +2497,7 @@
           "return_type": "GPUPromise[GPURenderPipeline]",
           "args": {
             "descriptor": {
-              "type": "structs.RenderPipelineDescriptorStruct",
+              "type": "structs.RenderPipelineDescriptor",
               "default": "",
               "doc": "A structs.RenderPipelineDescriptor describing the pipeline."
             }
@@ -2508,7 +2508,7 @@
           "return_type": "GPUCommandEncoder",
           "args": {
             "descriptor": {
-              "type": "structs.CommandEncoderDescriptorStruct | None",
+              "type": "structs.CommandEncoderDescriptor | None",
               "default": "None",
               "doc": "A structs.CommandEncoderDescriptor. Optional."
             }
@@ -2519,7 +2519,7 @@
           "return_type": "GPURenderBundleEncoder",
           "args": {
             "descriptor": {
-              "type": "structs.RenderBundleEncoderDescriptorStruct",
+              "type": "structs.RenderBundleEncoderDescriptor",
               "default": "",
               "doc": "A structs.RenderBundleEncoderDescriptor describing the attachment formats."
             }
@@ -2530,7 +2530,7 @@
           "return_type": "GPUQuerySet",
           "args": {
             "descriptor": {
-              "type": "structs.QuerySetDescriptorStruct",
+              "type": "structs.QuerySetDescriptor",
               "default": "",
               "doc": "A structs.QuerySetDescriptor describing the type and count of queries."
             }
@@ -2542,7 +2542,7 @@
           "args": {
             "label": { "type": "str", "default": "\"\"" },
             "data": { "type": "ArrayLike", "default": "" },
-            "usage": { "type": "flags.BufferUsageFlags", "default": "" }
+            "usage": { "type": "flags.BufferUsage", "default": "" }
           }
         }
       },
@@ -2554,7 +2554,7 @@
         "size": { "type": "int", "doc": "The size of the buffer in bytes." },
         "usage": { "type": "int", "doc": "The usage of the buffer, a combination of flags.BufferUsage." },
         "map_state": {
-          "type": "enums.BufferMapStateEnum",
+          "type": "enums.BufferMapState",
           "doc": "The current mapping state of the buffer, see enums.BufferMapState."
         }
       },
@@ -2563,7 +2563,7 @@
           "return_type": "GPUPromise[None]",
           "args": {
             "mode": {
-              "type": "flags.MapModeFlags",
+              "type": "flags.MapMode",
               "default": "",
               "doc": "Whether to map for reading or writing, see flags.MapMode."
             },
@@ -2584,7 +2584,7 @@
           "return_type": "None",
           "args": {
             "mode": {
-              "type": "flags.MapModeFlags",
+              "type": "flags.MapMode",
               "default": "",
               "doc": "Whether to map for reading or writing, see flags.MapMode."
             },
@@ -2660,16 +2660,13 @@
         "mip_level_count": { "type": "int", "doc": "The number of mip levels of the texture." },
         "sample_count": { "type": "int", "doc": "The number of samples per pixel of the texture (1 unless multisampled)." },
         "dimension": {
-          "type": "enums.TextureDimensionEnum",
+          "type": "enums.TextureDimension",
           "doc": "The dimensionality of the texture, see enums.TextureDimension."
         },
-        "format": {
-          "type": "enums.TextureFormatEnum",
-          "doc": "The pixel format of the texture, see enums.TextureFormat."
-        },
+        "format": { "type": "enums.TextureFormat", "doc": "The pixel format of the texture, see enums.TextureFormat." },
         "usage": { "type": "int", "doc": "The allowed usages of the texture, a combination of flags.TextureUsage." },
         "texture_binding_view_dimension": {
-          "type": "enums.TextureViewDimensionEnum | None",
+          "type": "enums.TextureViewDimension | None",
           "doc": "Compatibility mode only: on devices without enums.FeatureName.core_features_and_limits, views of this texture must have this enums.TextureViewDimension. None on core devices."
         },
         "size": {
@@ -2682,7 +2679,7 @@
           "return_type": "GPUTextureView",
           "args": {
             "descriptor": {
-              "type": "structs.TextureViewDescriptorStruct | None",
+              "type": "structs.TextureViewDescriptor | None",
               "default": "None",
               "doc": "A structs.TextureViewDescriptor. If omitted, a view of the whole texture is created."
             }
@@ -2753,7 +2750,7 @@
       "properties": {
         "message": { "type": "str", "doc": "The human-readable text of the message." },
         "type": {
-          "type": "enums.CompilationMessageTypeEnum",
+          "type": "enums.CompilationMessageType",
           "doc": "The severity of the message, see enums.CompilationMessageType."
         },
         "line_num": {
@@ -2787,7 +2784,7 @@
       "bases": [ "Exception" ],
       "properties": {
         "reason": {
-          "type": "enums.PipelineErrorReasonEnum",
+          "type": "enums.PipelineErrorReason",
           "doc": "The reason for the failure, see enums.PipelineErrorReason."
         }
       },
@@ -2797,7 +2794,7 @@
           "args": {
             "message": { "type": "str", "default": "\"\"", "doc": "The human-readable error message." },
             "options": {
-              "type": "structs.PipelineErrorInitStruct",
+              "type": "structs.PipelineErrorInit",
               "default": "",
               "doc": "A structs.PipelineErrorInit with the reason of the error."
             }
@@ -2857,7 +2854,7 @@
           "return_type": "GPURenderPassEncoder",
           "args": {
             "descriptor": {
-              "type": "structs.RenderPassDescriptorStruct",
+              "type": "structs.RenderPassDescriptor",
               "default": "",
               "doc": "A structs.RenderPassDescriptor describing the attachments of the pass."
             }
@@ -2868,7 +2865,7 @@
           "return_type": "GPUComputePassEncoder",
           "args": {
             "descriptor": {
-              "type": "structs.ComputePassDescriptorStruct | None",
+              "type": "structs.ComputePassDescriptor | None",
               "default": "None",
               "doc": "A structs.ComputePassDescriptor. Optional."
             }
@@ -2902,17 +2899,17 @@
           "return_type": "None",
           "args": {
             "source": {
-              "type": "structs.TexelCopyBufferInfoStruct",
+              "type": "structs.TexelCopyBufferInfo",
               "default": "",
               "doc": "A structs.TexelCopyBufferInfo describing the buffer and the layout of the data in it."
             },
             "destination": {
-              "type": "structs.TexelCopyTextureInfoStruct",
+              "type": "structs.TexelCopyTextureInfo",
               "default": "",
               "doc": "A structs.TexelCopyTextureInfo describing the part of the texture to copy to."
             },
             "copy_size": {
-              "type": "tuple[int, int, int] | structs.Extent3DStruct",
+              "type": "tuple[int, int, int] | structs.Extent3D",
               "default": "",
               "doc": "A structs.Extent3D (or tuple) with the size of the region to copy, in texels."
             }
@@ -2923,17 +2920,17 @@
           "return_type": "None",
           "args": {
             "source": {
-              "type": "structs.TexelCopyTextureInfoStruct",
+              "type": "structs.TexelCopyTextureInfo",
               "default": "",
               "doc": "A structs.TexelCopyTextureInfo describing the part of the texture to copy from."
             },
             "destination": {
-              "type": "structs.TexelCopyBufferInfoStruct",
+              "type": "structs.TexelCopyBufferInfo",
               "default": "",
               "doc": "A structs.TexelCopyBufferInfo describing the buffer and the layout of the data in it."
             },
             "copy_size": {
-              "type": "tuple[int, int, int] | structs.Extent3DStruct",
+              "type": "tuple[int, int, int] | structs.Extent3D",
               "default": "",
               "doc": "A structs.Extent3D (or tuple) with the size of the region to copy, in texels."
             }
@@ -2944,17 +2941,17 @@
           "return_type": "None",
           "args": {
             "source": {
-              "type": "structs.TexelCopyTextureInfoStruct",
+              "type": "structs.TexelCopyTextureInfo",
               "default": "",
               "doc": "A structs.TexelCopyTextureInfo describing the part of the texture to copy from."
             },
             "destination": {
-              "type": "structs.TexelCopyTextureInfoStruct",
+              "type": "structs.TexelCopyTextureInfo",
               "default": "",
               "doc": "A structs.TexelCopyTextureInfo describing the part of the texture to copy to."
             },
             "copy_size": {
-              "type": "tuple[int, int, int] | structs.Extent3DStruct",
+              "type": "tuple[int, int, int] | structs.Extent3D",
               "default": "",
               "doc": "A structs.Extent3D (or tuple) with the size of the region to copy, in texels."
             }
@@ -2997,7 +2994,7 @@
           "return_type": "GPUCommandBuffer",
           "args": {
             "descriptor": {
-              "type": "structs.CommandBufferDescriptorStruct | None",
+              "type": "structs.CommandBufferDescriptor | None",
               "default": "None",
               "doc": "A structs.CommandBufferDescriptor. Optional."
             }
@@ -3185,7 +3182,7 @@
           "return_type": "None",
           "args": {
             "color": {
-              "type": "tuple[float, float, float, float] | structs.ColorStruct",
+              "type": "tuple[float, float, float, float] | structs.Color",
               "default": "",
               "doc": "The color, as a structs.Color or a tuple (r, g, b, a)."
             }
@@ -3246,7 +3243,7 @@
           "args": {
             "buffer": { "type": "GPUBuffer", "default": "", "doc": "The GPUBuffer that contains the indices." },
             "index_format": {
-              "type": "enums.IndexFormatEnum",
+              "type": "enums.IndexFormat",
               "default": "",
               "doc": "The data type of the indices, see enums.IndexFormat."
             },
@@ -3377,7 +3374,7 @@
           "return_type": "GPURenderBundle",
           "args": {
             "descriptor": {
-              "type": "structs.RenderBundleDescriptorStruct | None",
+              "type": "structs.RenderBundleDescriptor | None",
               "default": "None",
               "doc": "A structs.RenderBundleDescriptor. Optional."
             }
@@ -3439,7 +3436,7 @@
           "return_type": "None",
           "args": {
             "destination": {
-              "type": "structs.TexelCopyTextureInfoStruct",
+              "type": "structs.TexelCopyTextureInfo",
               "default": "",
               "doc": "A structs.TexelCopyTextureInfo describing the part of the texture to write to."
             },
@@ -3449,12 +3446,12 @@
               "doc": "The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array)."
             },
             "data_layout": {
-              "type": "structs.TexelCopyBufferLayoutStruct",
+              "type": "structs.TexelCopyBufferLayout",
               "default": "",
               "doc": "A structs.TexelCopyBufferLayout describing the layout of the texel data in data."
             },
             "size": {
-              "type": "tuple[int, int, int] | structs.Extent3DStruct",
+              "type": "tuple[int, int, int] | structs.Extent3D",
               "default": "",
               "doc": "A structs.Extent3D (or tuple) with the size of the region to write, in texels."
             }
@@ -3501,7 +3498,7 @@
     "GPUQuerySet": {
       "bases": [ "GPUObjectBase" ],
       "properties": {
-        "type": { "type": "enums.QueryTypeEnum", "doc": "The type of queries in the set, see enums.QueryType." },
+        "type": { "type": "enums.QueryType", "doc": "The type of queries in the set, see enums.QueryType." },
         "count": { "type": "int", "doc": "The number of queries in the set." }
       },
       "methods": {
@@ -3523,7 +3520,7 @@
           "return_type": "None",
           "args": {
             "configuration": {
-              "type": "structs.CanvasConfigurationStruct",
+              "type": "structs.CanvasConfiguration",
               "default": "",
               "doc": "A structs.CanvasConfiguration with the device, format and other settings."
             }
@@ -3536,7 +3533,7 @@
           "doc": "Remove the configuration and destroy any textures produced while configured.\n\nAfter this, get_current_texture() cannot be used until the context is configured again.\n"
         },
         "get_configuration": {
-          "return_type": "structs.CanvasConfigurationStruct",
+          "return_type": "structs.CanvasConfiguration",
           "args": {  },
           "doc": "Get the current configuration of the context, or None if it is not configured.\n\nThis is mainly useful for feature detection of optional members of structs.CanvasConfiguration; for supported members it returns the originally supplied values.\n\nReturns the structs.CanvasConfiguration that was last passed to configure(), or None if the context is not configured."
         },
@@ -3573,7 +3570,7 @@
       "methods": {  },
       "properties": {
         "reason": {
-          "type": "enums.DeviceLostReasonEnum",
+          "type": "enums.DeviceLostReason",
           "doc": "The reason the device was lost, see enums.DeviceLostReason."
         },
         "message": { "type": "str", "doc": "A human-readable message with details about why the device was lost." }

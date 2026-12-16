@@ -2,8 +2,8 @@ import logging
 from typing import Literal
 
 import wgpu
-from wgpu import enums
-from wgpu._coreutils import CanvasLike
+from wgpu import enums, types
+from wgpu.types import CanvasLike
 from wgpu import GPUAdapter, GPUDevice
 
 
@@ -38,16 +38,16 @@ class DefaultDeviceHelper:
         *,
         # Adapter arguments
         feature_level: Literal["core", "compatibility", None] = None,
-        power_preference: enums.PowerPreferenceEnum | None = None,
+        power_preference: types.PowerPreference | None = None,
         force_fallback_adapter: bool | None = None,
         canvas: CanvasLike | None = None,
         adapter: GPUAdapter | None = None,
         # Device arguments
         label: str | None = None,
         preferred_features: set[str] | None = None,
-        required_features: set[enums.FeatureNameEnum] | None = None,
+        required_features: set[types.FeatureName] | None = None,
         required_limits: dict[str, int | None] | None = None,
-        # default_queue: structs.QueueDescriptorStruct | None = None,
+        # default_queue: types.QueueDescriptor | None = None,
     ) -> None:
         """Configure the default ``GPUDevice`` before it is created.
 
