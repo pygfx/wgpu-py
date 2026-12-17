@@ -47,7 +47,7 @@ args = {}
 
 [classes.GPU.methods.get_canvas_context]
 doc = '''
-Get the GPUCanvasContext object for the appropriate backend.
+Get the `GPUCanvasContext` object for the appropriate backend.
 
 Note that the recommended way to get a context is to instead use the ``rendercanvas`` library.
 
