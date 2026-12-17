@@ -1,5 +1,3 @@
-import re
-
 from codegen_utils import (
     print,
     dict_deep_merge,
@@ -26,26 +24,6 @@ def write_api():
     write_enums(api["enums"])
     write_types(api["enums"], api["flags"], api["structs"])
     write_structs(api["structs"])
-
-
-ref_pattern = re.compile(
-    r"\W((GPU|classes\.|flags\.|enums\.|structs\.)\w+?)\W", re.MULTILINE
-)
-
-
-def resolve_crossrefs(text):
-    text += " "
-    i2 = 0
-    while True:
-        m = ref_pattern.search(text, i2)
-        if not m:
-            break
-        i1, i2 = m.start(1), m.end(1)
-        ref = m.group(1)
-        ref = "." + ref.strip("`").lstrip(".")  # Leading dot means fuzzy search
-        text = text[:i1] + "`" + ref + "`" + text[i2:]
-        i2 += len(ref)
-    return text.rstrip()
 
 
 def write_flags(flags_dict):
