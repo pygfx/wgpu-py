@@ -1000,7 +1000,7 @@ Used as the descriptor argument of the GPUDevice.create_bind_group_layout() meth
 '''
 fields.label.doc = 'A human-readable label for the bind group layout, used in debugging and error messages.'
 
-fields.entries.doc = 'A list of structs.BindGroupLayoutEntry describing the resources in the bind group.'
+fields.entries.doc = 'A list of `structs.BindGroupLayoutEntry` describing the resources in the bind group.'
 
 [structs.BindGroupLayoutEntry]
 doc = '''

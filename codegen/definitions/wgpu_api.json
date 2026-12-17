@@ -1209,7 +1209,7 @@
         "entries": {
           "type": "Sequence[structs.BindGroupLayoutEntry]",
           "default": "",
-          "doc": "A list of structs.BindGroupLayoutEntry describing the resources in the bind group."
+          "doc": "A list of `structs.BindGroupLayoutEntry` describing the resources in the bind group."
         }
       },
       "doc": "Descriptor for creating a GPUBindGroupLayout.\n\nUsed as the descriptor argument of the GPUDevice.create_bind_group_layout() method.\n"
@@ -3442,12 +3442,12 @@
           "args": {
             "source": {
               "doc": "A dict with fields: 'texture' (a texture object), 'origin' (a 3-tuple), 'mip_level' (an int, default 0).",
-              "type": "structs.TexelCopyTextureInfoStruct",
+              "type": "structs.TexelCopyTextureInfo",
               "default": ""
             },
             "data_layout": {
               "doc": "A dict with fields: 'offset' (an int, default 0), 'bytes_per_row' (an int), 'rows_per_image' (an int, default 0).",
-              "type": "structs.TexelCopyBufferLayoutStruct",
+              "type": "structs.TexelCopyBufferLayout",
               "default": ""
             },
             "size": {

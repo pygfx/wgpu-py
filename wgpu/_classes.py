@@ -325,7 +325,7 @@ class GPUCanvasContext:
                 into textures returned by ``get_current_texture()`` should be displayed with.
                 Default "srgb". Not yet supported.
             tone_mapping (enums.CanvasToneMappingMode): Not yet supported.
-            alpha_mode (structs.CanvasAlphaMode): Determines the effect that alpha values
+            alpha_mode (enums.CanvasAlphaMode): Determines the effect that alpha values
                 will have on the content of textures returned by ``get_current_texture()``
                 when read, displayed, or used as an image source. Default "opaque".
         """
@@ -651,6 +651,7 @@ class GPUDevice(GPUObjectBase):
 
     Create a device using `GPUAdapter.request_device_sync()` or
     `GPUAdapter.request_device_async()`.
+
     """
 
     def __init__(self, label, internal, adapter, features, limits, queue):
@@ -843,7 +844,7 @@ class GPUDevice(GPUObjectBase):
 
         Arguments:
             label (str): A human-readable label. Optional.
-            entries (list): A list of `structs.BindGroupLayoutEntry`s.
+            entries (list): A list of `structs.BindGroupLayoutEntry` dicts.
                 Each contains either a `structs.BufferBindingLayout`,
                 `structs.SamplerBindingLayout`, `structs.TextureBindingLayout`,
                 or `structs.StorageTextureBindingLayout`.
@@ -882,7 +883,7 @@ class GPUDevice(GPUObjectBase):
             label (str): A human-readable label. Optional.
             layout (GPUBindGroupLayout): The layout (abstract representation)
                 for this bind group.
-            entries (list): A list of `structs.BindGroupEntry`s. The ``resource`` field
+            entries (list): A list of `structs.BindGroupEntry` dicts. The ``resource`` field
                 is either `GPUBuffer`, `GPUSampler`, `GPUTexture`, `GPUTextureView` or `structs.BufferBinding`.
 
         Example entry dicts:
@@ -1325,7 +1326,7 @@ class GPUBuffer(GPUObjectBase):
         Alignment: the buffer offset must be a multiple of 8.
 
 
-        Also see `GPUBuffer.read_mapped, `GPUQueue.read_buffer()` and `GPUQueue.write_buffer()`.
+        Also see `GPUBuffer.read_mapped()`, `GPUQueue.read_buffer()` and `GPUQueue.write_buffer()`.
         """
         raise NotImplementedError()
 
@@ -1451,7 +1452,7 @@ class GPUTexture(GPUObjectBase):
             label (str): A human-readable label. Optional.
             format (enums.TextureFormat): What channels it stores and how.
             dimension (enums.TextureViewDimension): The dimensionality of the texture view.
-            usage (enums.TextureUsage): The allowed usage(s) for the texture view.
+            usage (flags.TextureUsage): The allowed usage(s) for the texture view.
                 Must be a subset of the usage flags of the texture.
                 If 0, defaults to the full set of usage flags of the texture.
             aspect (enums.TextureAspect): Whether this view is used for depth, stencil, or all.
@@ -2185,8 +2186,8 @@ class GPUQueue(GPUObjectBase):
 
     def read_texture(
         self,
-        source: types.TexelCopyTextureInfoStruct,
-        data_layout: types.TexelCopyBufferLayoutStruct,
+        source: types.TexelCopyTextureInfo,
+        data_layout: types.TexelCopyBufferLayout,
         size: tuple[int, int, int],
     ) -> GPUTexture:
         """Reads the contents of the texture and return them as a memoryview.
