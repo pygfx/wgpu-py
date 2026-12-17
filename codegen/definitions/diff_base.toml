@@ -47,7 +47,7 @@ args = {}
 
 [classes.GPU.methods.get_canvas_context]
 doc = '''
-Get the GPUCanvasContext object for the appropriate backend.
+Get the `GPUCanvasContext` object for the appropriate backend.
 
 Note that the recommended way to get a context is to instead use the ``rendercanvas`` library.
 
@@ -148,11 +148,11 @@ no alignment requirement on `bytes_per_row`.
 '''
 return_type = 'GPUTexture'
 args.source.doc = "A dict with fields: 'texture' (a texture object), 'origin' (a 3-tuple), 'mip_level' (an int, default 0)."
-args.source.type = 'structs.TexelCopyTextureInfoStruct'
+args.source.type = 'structs.TexelCopyTextureInfo'
 args.source.default = ''
 
 args.data_layout.doc = "A dict with fields: 'offset' (an int, default 0), 'bytes_per_row' (an int), 'rows_per_image' (an int, default 0)."
-args.data_layout.type = 'structs.TexelCopyBufferLayoutStruct'
+args.data_layout.type = 'structs.TexelCopyBufferLayout'
 args.data_layout.default = ''
 
 args.size.doc = 'A 3-tuple of ints specifying the size to write.'

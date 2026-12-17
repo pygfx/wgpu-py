@@ -11,7 +11,6 @@
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 
 import os
-import re
 import shutil
 import sys
 import inspect
@@ -26,102 +25,6 @@ os.environ["RENDERCANVAS_FORCE_OFFSCREEN"] = "true"
 import wgpu  # noqa: E402
 import wgpu.utils.compute  # noqa: E402
 import wgpu.utils.glfw_present_info  # noqa: E402
-
-# -- Tests -------------------------------------------------------------------
-
-# Ensure that all classes are referenced in the alphabetic list,
-# and referenced at least one other time as part of the explanatory text.
-with open(os.path.join(ROOT_DIR, "docs", "wgpu.rst"), "rb") as f:
-    wgpu_text = f.read().decode()
-    wgpu_lines = [line.strip() for line in wgpu_text.splitlines()]
-for cls_name in wgpu.classes.__all__:
-    assert f"~{cls_name}" in wgpu_lines, (
-        f"Class '{cls_name}' not listed in class list in wgpu.rst"
-    )
-    assert f":class:`{cls_name}`" in wgpu_text, (
-        f"Class '{cls_name}' not referenced in the text in wgpu.rst"
-    )
-
-
-# -- Hacks to tweak docstrings -----------------------------------------------
-
-# Make structs appear better in docs
-wgpu.structs._use_sphinx_repr = True
-
-# Build regular expressions to resolve crossrefs
-func_ref_pattern = re.compile(r"\ (`\w+?\(\)`)", re.MULTILINE)
-ob_ref_pattern = re.compile(
-    r"\ (`(GPU|gui\.Wgpu|flags\.|enums\.|structs\.)\w+?`)", re.MULTILINE
-)
-argtype_ref_pattern = re.compile(
-    r"\(((GPU|gui\.Wgpu|flags\.|enums\.|structs\.)\w+?)\)", re.MULTILINE
-)
-
-
-# Set the default role, so that any crossref in a docstring that looks like "`.enums.SomeEnum`" becomes a link.
-default_role = "py:obj"
-
-
-def resolve_crossrefs(text):
-    text = (text or "").lstrip()
-
-    # Turn references to functions into a crossref.
-    # E.g. `Foo.bar()`
-    i2 = 0
-    while True:
-        m = func_ref_pattern.search(text, i2)
-        if not m:
-            break
-        i1, i2 = m.start(1), m.end(1)
-        ref_indicator = ":func:"
-        text = text[:i1] + ref_indicator + text[i1:]
-
-    # Turn references to objects (classes, flags, enums, and structs) into a crossref.
-    # E.g. `GPUDevice` or `flags.BufferUsage`
-    i2 = 0
-    while True:
-        m = ob_ref_pattern.search(text, i2)
-        if not m:
-            break
-        i1, i2 = m.start(1), m.end(1)
-        prefix = m.group(2)  # e.g. GPU or flags.
-        ref_indicator = ":obj:" if prefix.lower() == prefix else ":class:"
-        text = text[:i1] + ref_indicator + text[i1:]
-
-    # Turn function arg types into a crossref.
-    # E.g. (GPUDevice) or (flags.BufferUsage)
-    i2 = 0
-    while True:
-        m = argtype_ref_pattern.search(text)
-        if not m:
-            break
-        i1, i2 = m.start(1), m.end(1)
-        ref_indicator = ":obj:"
-        text = text[:i1] + ref_indicator + "`" + text[i1:i2] + "`" + text[i2:]
-
-    return text
-
-
-# Tweak docstrings of classes and their methods
-for module, hide_class_signature in [(wgpu.classes, True)]:
-    for cls_name in module.__all__:
-        cls = getattr(module, cls_name)
-        # Class docstring
-        docs = resolve_crossrefs(inspect.cleandoc(cls.__doc__ or ""))
-        if hide_class_signature:
-            docs = cls.__name__ + "()\n\n" + docs
-        cls.__doc__ = docs or None
-        # Docstring of methods
-        for method in cls.__dict__.values():
-            if callable(method) and hasattr(method, "__code__"):
-                docs = resolve_crossrefs(inspect.cleandoc(method.__doc__ or ""))
-                if (
-                    method.__code__.co_argcount == 1
-                    and method.__code__.co_kwonlyargcount > 0
-                ):
-                    sig = method.__name__ + "(**parameters)"
-                    docs = sig + "\n\n" + docs
-                method.__doc__ = docs or None
 
 
 # -- Project information -----------------------------------------------------
@@ -168,3 +71,125 @@ html_theme = "sphinx_rtd_theme"
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ["_static"]
+
+
+# -- Hacks to tweak docstrings -----------------------------------------------
+
+# Tweak docstrings of classes and their methods
+for module, hide_class_signature in [(wgpu.classes, True)]:
+    for cls_name in module.__all__:
+        cls = getattr(module, cls_name)
+        # Class docstring
+        docs = inspect.cleandoc(cls.__doc__ or "")
+        if hide_class_signature:
+            docs = cls.__name__ + "()\n\n" + docs
+        cls.__doc__ = docs or None
+        # Docstring of methods
+        for method in cls.__dict__.values():
+            if callable(method) and hasattr(method, "__code__"):
+                docs = inspect.cleandoc(method.__doc__ or "")
+                if (
+                    method.__code__.co_argcount == 1
+                    and method.__code__.co_kwonlyargcount > 0
+                ):
+                    sig = method.__name__ + "(**parameters)"
+                    docs = sig + "\n\n" + docs
+                method.__doc__ = docs or None
+
+
+# -- Crossref handling --------------------------------------------------------------------
+
+# Set the default role, so that things in between backticks that start with a dot are resolved by Sphinx
+default_role = "py:obj"
+
+# We turn refs into crossrefs for anything in between backticks that starts with "GPU", "classes.", "flags.", "enums.", or "structs".
+# See these as an example; they are also used for a quick in-line unit tests.
+test_text = """
+* `GPUDevice` and `GPUDevice.create_buffer()`
+* `classes.GPUDevice` and `classes.GPUDevice.create_buffer`
+* `enums.PowerPreference` and `enums.PowerPreference.low_power`
+* `flags.BufferUsage` `flags.BufferUsage.MAP_READ`
+* `structs.DeviceDescriptor` `structs.DeviceDescriptor.required_features`
+"""
+
+ref_text = """
+* `.GPUDevice` and `.GPUDevice.create_buffer()`
+* `classes.GPUDevice <.GPUDevice>` and `classes.GPUDevice.create_buffer <.GPUDevice.create_buffer>`
+* `.enums.PowerPreference` and `enums.PowerPreference.low_power <.enums.PowerPreference>`
+* `.flags.BufferUsage` `flags.BufferUsage.MAP_READ <.flags.BufferUsage>`
+* `.structs.DeviceDescriptor` `structs.DeviceDescriptor.required_features <.structs.DeviceDescriptor>`
+"""
+
+
+def setup(app):
+    app.connect("autodoc-process-docstring", process_docstring)
+
+
+PREFIXES_TO_BOUNDS = {
+    "GPU": (0, 2),  # The xref is to class, prop or method.
+    "classes.GPU": (1, 3),  # For "classes.GPU" we remove the "classes." prefix.
+    "flags.": (0, 2),  # The xref is to the flag itself (not the field).
+    "enums.": (0, 2),  # The xref is to the enum itself (not the field).
+    "structs.": (0, 2),  # The xref is to the structs; struct objects are factory funcs.
+}
+PREFIXES = tuple(PREFIXES_TO_BOUNDS)
+
+
+def process_docstring(app, what, name, obj, options, lines):
+    for i, line in enumerate(lines):
+        start = 0
+        while True:
+            # Detect a piece in between two backticks
+            i1 = line.find("`", start)
+            if i1 < 0:
+                break
+            i2 = line.find("`", i1 + 1)
+            if i2 < 0:
+                break
+            start = i2 + 1
+            if i2 == i1 + 1:  # double-backtick
+                continue
+            # If the enclosed text matches a prefix, turn it into a crossref
+            full_name = line[i1 + 1 : i2]
+            if full_name.startswith(PREFIXES):
+                prefix = next(p for p in PREFIXES if full_name.startswith(p))
+                b1, b2 = PREFIXES_TO_BOUNDS[prefix]
+                name_parts = full_name.split(".")
+                xref = ".".join(name_parts[b1:b2])
+                if xref == full_name:
+                    new = line[:i1] + f"`.{full_name}`"
+                else:
+                    new = line[:i1] + f"`{full_name} <.{xref}>`"
+                start = len(new)
+                line = new + line[i2 + 1 :]
+        lines[i] = line
+
+
+# -- Tests -------------------------------------------------------------------
+
+
+def test_process_docstring():
+    # A quick inline unit test for our cross-ref converter
+    lines = test_text.split("\n")
+    process_docstring(None, None, None, None, None, lines)
+    converted_text = "\n".join(lines)
+    assert converted_text == ref_text
+
+
+def test_all_classes_referenced():
+    # Ensure that all classes are referenced in the alphabetic list,
+    # and referenced at least one other time as part of the explanatory text.
+    with open(os.path.join(ROOT_DIR, "docs", "wgpu.rst"), "rb") as f:
+        wgpu_text = f.read().decode()
+        wgpu_lines = [line.strip() for line in wgpu_text.splitlines()]
+    for cls_name in wgpu.classes.__all__:
+        assert f"~{cls_name}" in wgpu_lines, (
+            f"Class '{cls_name}' not listed in class list in wgpu.rst"
+        )
+        assert f":class:`{cls_name}`" in wgpu_text, (
+            f"Class '{cls_name}' not referenced in the text in wgpu.rst"
+        )
+
+
+test_process_docstring()
+test_all_classes_referenced()

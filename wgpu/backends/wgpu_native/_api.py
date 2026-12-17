@@ -3994,8 +3994,8 @@ class GPUQueue(classes.GPUQueue, GPUObjectBase):
 
     def read_texture(
         self,
-        source: types.TexelCopyTextureInfoStruct,
-        data_layout: types.TexelCopyBufferLayoutStruct,
+        source: types.TexelCopyTextureInfo,
+        data_layout: types.TexelCopyBufferLayout,
         size: tuple[int, int, int],
     ) -> GPUTexture:
         # Note that the bytes_per_row restriction does not apply for

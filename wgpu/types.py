@@ -483,9 +483,9 @@ class DeviceDescriptor(TypedDict, total=False):
 
 
 class BufferDescriptor(TypedDict, total=False):
-    """Descriptor for creating a GPUBuffer.
+    """Descriptor for creating a `GPUBuffer`.
 
-    Used as the descriptor argument of the GPUDevice.create_buffer() method.
+    Used as the descriptor argument of the `GPUDevice.create_buffer()` method.
     """
 
     label: str
@@ -495,9 +495,9 @@ class BufferDescriptor(TypedDict, total=False):
 
 
 class TextureDescriptor(TypedDict, total=False):
-    """Descriptor for creating a GPUTexture.
+    """Descriptor for creating a `GPUTexture`.
 
-    Used as the descriptor argument of the GPUDevice.create_texture() method.
+    Used as the descriptor argument of the `GPUDevice.create_texture()` method.
     """
 
     label: str
@@ -512,9 +512,9 @@ class TextureDescriptor(TypedDict, total=False):
 
 
 class TextureViewDescriptor(TypedDict, total=False):
-    """Descriptor for creating a GPUTextureView.
+    """Descriptor for creating a `GPUTextureView`.
 
-    Used as the descriptor argument of the GPUTexture.create_view() method. Unspecified fields
+    Used as the descriptor argument of the `GPUTexture.create_view()` method. Unspecified fields
     get a default derived from the texture, so by default the view covers the whole texture.
     """
 
@@ -542,9 +542,9 @@ class ExternalTextureDescriptor(TypedDict, total=False):
 
 
 class SamplerDescriptor(TypedDict, total=False):
-    """Descriptor for creating a GPUSampler.
+    """Descriptor for creating a `GPUSampler`.
 
-    Used as the descriptor argument of the GPUDevice.create_sampler() method.
+    Used as the descriptor argument of the `GPUDevice.create_sampler()` method.
     """
 
     label: str
@@ -561,9 +561,9 @@ class SamplerDescriptor(TypedDict, total=False):
 
 
 class BindGroupLayoutDescriptor(TypedDict, total=False):
-    """Descriptor for creating a GPUBindGroupLayout.
+    """Descriptor for creating a `GPUBindGroupLayout`.
 
-    Used as the descriptor argument of the GPUDevice.create_bind_group_layout() method.
+    Used as the descriptor argument of the `GPUDevice.create_bind_group_layout()` method.
     """
 
     label: str
@@ -588,7 +588,7 @@ class BindGroupLayoutEntry(TypedDict, total=False):
 class BufferBindingLayout(TypedDict, total=False):
     """Describes the layout of a buffer binding.
 
-    Used in the buffer field of structs.BindGroupLayoutEntry.
+    Used in the buffer field of `structs.BindGroupLayoutEntry`.
     """
 
     type: BufferBindingType
@@ -599,7 +599,7 @@ class BufferBindingLayout(TypedDict, total=False):
 class SamplerBindingLayout(TypedDict, total=False):
     """Describes the layout of a sampler binding.
 
-    Used in the sampler field of structs.BindGroupLayoutEntry.
+    Used in the sampler field of `structs.BindGroupLayoutEntry`.
     """
 
     type: SamplerBindingType
@@ -608,7 +608,7 @@ class SamplerBindingLayout(TypedDict, total=False):
 class TextureBindingLayout(TypedDict, total=False):
     """Describes the layout of a sampled texture binding.
 
-    Used in the texture field of structs.BindGroupLayoutEntry.
+    Used in the texture field of `structs.BindGroupLayoutEntry`.
     """
 
     sample_type: TextureSampleType
@@ -619,7 +619,7 @@ class TextureBindingLayout(TypedDict, total=False):
 class StorageTextureBindingLayout(TypedDict, total=False):
     """Describes the layout of a storage texture binding.
 
-    Used in the storage_texture field of structs.BindGroupLayoutEntry.
+    Used in the storage_texture field of `structs.BindGroupLayoutEntry`.
     """
 
     access: StorageTextureAccess
@@ -628,9 +628,9 @@ class StorageTextureBindingLayout(TypedDict, total=False):
 
 
 class BindGroupDescriptor(TypedDict, total=False):
-    """Descriptor for creating a GPUBindGroup.
+    """Descriptor for creating a `GPUBindGroup`.
 
-    Used as the descriptor argument of the GPUDevice.create_bind_group() method.
+    Used as the descriptor argument of the `GPUDevice.create_bind_group()` method.
     """
 
     label: str
@@ -641,7 +641,7 @@ class BindGroupDescriptor(TypedDict, total=False):
 class BindGroupEntry(TypedDict, total=False):
     """A single resource binding in a bind group.
 
-    Used in the entries field of structs.BindGroupDescriptor.
+    Used in the entries field of `structs.BindGroupDescriptor`.
     """
 
     binding: int
@@ -656,9 +656,9 @@ class BindGroupEntry(TypedDict, total=False):
 
 
 class BufferBinding(TypedDict, total=False):
-    """Describes a range of a GPUBuffer to bind.
+    """Describes a range of a `GPUBuffer` to bind.
 
-    Can be used as the resource field of structs.BindGroupEntry.
+    Can be used as the resource field of `structs.BindGroupEntry`.
     """
 
     buffer: classes.GPUBuffer
@@ -667,9 +667,9 @@ class BufferBinding(TypedDict, total=False):
 
 
 class PipelineLayoutDescriptor(TypedDict, total=False):
-    """Descriptor for creating a GPUPipelineLayout.
+    """Descriptor for creating a `GPUPipelineLayout`.
 
-    Used as the descriptor argument of the GPUDevice.create_pipeline_layout() method.
+    Used as the descriptor argument of the `GPUDevice.create_pipeline_layout()` method.
     """
 
     label: str
@@ -678,9 +678,9 @@ class PipelineLayoutDescriptor(TypedDict, total=False):
 
 
 class ShaderModuleDescriptor(TypedDict, total=False):
-    """Descriptor for creating a GPUShaderModule.
+    """Descriptor for creating a `GPUShaderModule`.
 
-    Used as the descriptor argument of the GPUDevice.create_shader_module() method.
+    Used as the descriptor argument of the `GPUDevice.create_shader_module()` method.
     """
 
     label: str
@@ -691,7 +691,7 @@ class ShaderModuleDescriptor(TypedDict, total=False):
 class ShaderModuleCompilationHint(TypedDict, total=False):
     """A hint for the compilation of a shader module.
 
-    Used in the compilation_hints field of structs.ShaderModuleDescriptor. These are optional and only
+    Used in the compilation_hints field of `structs.ShaderModuleDescriptor`. These are optional and only
     affect performance, not behavior.
     """
 
@@ -700,9 +700,9 @@ class ShaderModuleCompilationHint(TypedDict, total=False):
 
 
 class PipelineErrorInit(TypedDict, total=False):
-    """Initialization options for a GPUPipelineError.
+    """Initialization options for a `GPUPipelineError`.
 
-    Used as the options argument of the GPUPipelineError constructor.
+    Used as the options argument of the `GPUPipelineError` constructor.
     """
 
     reason: PipelineErrorReason
@@ -711,8 +711,8 @@ class PipelineErrorInit(TypedDict, total=False):
 class ProgrammableStage(TypedDict, total=False):
     """Describes a programmable (shader) stage of a pipeline.
 
-    This is the base for structs.VertexState, structs.FragmentState and the compute field of
-    structs.ComputePipelineDescriptor.
+    This is the base for `structs.VertexState`, `structs.FragmentState` and the compute field of
+    `structs.ComputePipelineDescriptor`.
     """
 
     module: classes.GPUShaderModule
@@ -721,9 +721,9 @@ class ProgrammableStage(TypedDict, total=False):
 
 
 class ComputePipelineDescriptor(TypedDict, total=False):
-    """Descriptor for creating a GPUComputePipeline.
+    """Descriptor for creating a `GPUComputePipeline`.
 
-    Used as the descriptor argument of the GPUDevice.create_compute_pipeline() method.
+    Used as the descriptor argument of the `GPUDevice.create_compute_pipeline()` method.
     """
 
     label: str
@@ -732,9 +732,9 @@ class ComputePipelineDescriptor(TypedDict, total=False):
 
 
 class RenderPipelineDescriptor(TypedDict, total=False):
-    """Descriptor for creating a GPURenderPipeline.
+    """Descriptor for creating a `GPURenderPipeline`.
 
-    Used as the descriptor argument of the GPUDevice.create_render_pipeline() method.
+    Used as the descriptor argument of the `GPUDevice.create_render_pipeline()` method.
     """
 
     label: str
@@ -749,7 +749,7 @@ class RenderPipelineDescriptor(TypedDict, total=False):
 class PrimitiveState(TypedDict, total=False):
     """Describes how a render pipeline assembles and rasterizes primitives.
 
-    Used in the primitive field of structs.RenderPipelineDescriptor.
+    Used in the primitive field of `structs.RenderPipelineDescriptor`.
     """
 
     topology: PrimitiveTopology
@@ -762,7 +762,7 @@ class PrimitiveState(TypedDict, total=False):
 class MultisampleState(TypedDict, total=False):
     """Describes the multisampling of a render pipeline.
 
-    Used in the multisample field of structs.RenderPipelineDescriptor.
+    Used in the multisample field of `structs.RenderPipelineDescriptor`.
     """
 
     count: int
@@ -773,7 +773,7 @@ class MultisampleState(TypedDict, total=False):
 class FragmentState(TypedDict, total=False):
     """Describes the fragment shader stage and render targets of a render pipeline.
 
-    Used in the fragment field of structs.RenderPipelineDescriptor. Extends structs.ProgrammableStage.
+    Used in the fragment field of `structs.RenderPipelineDescriptor`. Extends `structs.ProgrammableStage`.
     """
 
     module: classes.GPUShaderModule
@@ -785,7 +785,7 @@ class FragmentState(TypedDict, total=False):
 class ColorTargetState(TypedDict, total=False):
     """Describes a color render target of a render pipeline.
 
-    Used in the targets field of structs.FragmentState.
+    Used in the targets field of `structs.FragmentState`.
     """
 
     format: TextureFormat
@@ -796,7 +796,7 @@ class ColorTargetState(TypedDict, total=False):
 class BlendState(TypedDict, total=False):
     """Describes how blending is performed for a color target.
 
-    Used in the blend field of structs.ColorTargetState.
+    Used in the blend field of `structs.ColorTargetState`.
     """
 
     color: BlendComponent
@@ -817,7 +817,7 @@ class BlendComponent(TypedDict, total=False):
 class DepthStencilState(TypedDict, total=False):
     """Describes the depth and stencil state of a render pipeline.
 
-    Used in the depth_stencil field of structs.RenderPipelineDescriptor.
+    Used in the depth_stencil field of `structs.RenderPipelineDescriptor`.
     """
 
     format: TextureFormat
@@ -835,7 +835,7 @@ class DepthStencilState(TypedDict, total=False):
 class StencilFaceState(TypedDict, total=False):
     """Describes the stencil operations for one face (front or back) of primitives.
 
-    Used in the stencil_front and stencil_back fields of structs.DepthStencilState.
+    Used in the stencil_front and stencil_back fields of `structs.DepthStencilState`.
     """
 
     compare: CompareFunction
@@ -847,7 +847,7 @@ class StencilFaceState(TypedDict, total=False):
 class VertexState(TypedDict, total=False):
     """Describes the vertex shader stage and vertex buffers of a render pipeline.
 
-    Used in the vertex field of structs.RenderPipelineDescriptor. Extends structs.ProgrammableStage.
+    Used in the vertex field of `structs.RenderPipelineDescriptor`. Extends `structs.ProgrammableStage`.
     """
 
     module: classes.GPUShaderModule
@@ -859,7 +859,7 @@ class VertexState(TypedDict, total=False):
 class VertexBufferLayout(TypedDict, total=False):
     """Describes the layout of a vertex buffer.
 
-    Used in the buffers field of structs.VertexState.
+    Used in the buffers field of `structs.VertexState`.
     """
 
     array_stride: int
@@ -870,7 +870,7 @@ class VertexBufferLayout(TypedDict, total=False):
 class VertexAttribute(TypedDict, total=False):
     """Describes a single vertex attribute within a vertex buffer.
 
-    Used in the attributes field of structs.VertexBufferLayout.
+    Used in the attributes field of `structs.VertexBufferLayout`.
     """
 
     format: VertexFormat
@@ -881,7 +881,7 @@ class VertexAttribute(TypedDict, total=False):
 class TexelCopyBufferLayout(TypedDict, total=False):
     """Describes the layout of texel data in a buffer or in a block of memory.
 
-    Used as the data_layout argument of the GPUQueue.write_texture() method. Also see structs.TexelCopyBufferInfo.
+    Used as the data_layout argument of the `GPUQueue.write_texture()` method. Also see `structs.TexelCopyBufferInfo`.
     """
 
     offset: int
@@ -892,8 +892,8 @@ class TexelCopyBufferLayout(TypedDict, total=False):
 class TexelCopyBufferInfo(TypedDict, total=False):
     """Describes a buffer and the layout of texel data in it.
 
-    Used as source or destination in GPUCommandEncoder.copy_buffer_to_texture() and GPUCommandEncoder.copy_texture_to_buffer().
-    Extends structs.TexelCopyBufferLayout.
+    Used as source or destination in `GPUCommandEncoder.copy_buffer_to_texture()` and `GPUCommandEncoder.copy_texture_to_buffer()`.
+    Extends `structs.TexelCopyBufferLayout`.
     """
 
     offset: int
@@ -905,8 +905,8 @@ class TexelCopyBufferInfo(TypedDict, total=False):
 class TexelCopyTextureInfo(TypedDict, total=False):
     """Describes a texture and the part of it that is the source or destination of a copy.
 
-    Used in GPUCommandEncoder.copy_buffer_to_texture(), GPUCommandEncoder.copy_texture_to_buffer(),
-    GPUCommandEncoder.copy_texture_to_texture() and GPUQueue.write_texture().
+    Used in `GPUCommandEncoder.copy_buffer_to_texture()`, `GPUCommandEncoder.copy_texture_to_buffer()`,
+    `GPUCommandEncoder.copy_texture_to_texture()` and `GPUQueue.write_texture()`.
     """
 
     texture: classes.GPUTexture
@@ -916,18 +916,18 @@ class TexelCopyTextureInfo(TypedDict, total=False):
 
 
 class CommandBufferDescriptor(TypedDict, total=False):
-    """Descriptor for a GPUCommandBuffer.
+    """Descriptor for a `GPUCommandBuffer`.
 
-    Used as the descriptor argument of the GPUCommandEncoder.finish() method.
+    Used as the descriptor argument of the `GPUCommandEncoder.finish()` method.
     """
 
     label: str
 
 
 class CommandEncoderDescriptor(TypedDict, total=False):
-    """Descriptor for creating a GPUCommandEncoder.
+    """Descriptor for creating a `GPUCommandEncoder`.
 
-    Used as the descriptor argument of the GPUDevice.create_command_encoder() method.
+    Used as the descriptor argument of the `GPUDevice.create_command_encoder()` method.
     """
 
     label: str
@@ -936,7 +936,7 @@ class CommandEncoderDescriptor(TypedDict, total=False):
 class ComputePassTimestampWrites(TypedDict, total=False):
     """Describes where to write timestamps for a compute pass.
 
-    Used in the timestamp_writes field of structs.ComputePassDescriptor. Requires enums.FeatureName.timestamp_query.
+    Used in the timestamp_writes field of `structs.ComputePassDescriptor`. Requires `enums.FeatureName.timestamp_query`.
     """
 
     query_set: classes.GPUQuerySet
@@ -947,7 +947,7 @@ class ComputePassTimestampWrites(TypedDict, total=False):
 class ComputePassDescriptor(TypedDict, total=False):
     """Descriptor for beginning a compute pass.
 
-    Used as the descriptor argument of the GPUCommandEncoder.begin_compute_pass() method.
+    Used as the descriptor argument of the `GPUCommandEncoder.begin_compute_pass()` method.
     """
 
     label: str
@@ -957,7 +957,7 @@ class ComputePassDescriptor(TypedDict, total=False):
 class RenderPassTimestampWrites(TypedDict, total=False):
     """Describes where to write timestamps for a render pass.
 
-    Used in the timestamp_writes field of structs.RenderPassDescriptor. Requires enums.FeatureName.timestamp_query.
+    Used in the timestamp_writes field of `structs.RenderPassDescriptor`. Requires `enums.FeatureName.timestamp_query`.
     """
 
     query_set: classes.GPUQuerySet
@@ -968,7 +968,7 @@ class RenderPassTimestampWrites(TypedDict, total=False):
 class RenderPassDescriptor(TypedDict, total=False):
     """Descriptor for beginning a render pass.
 
-    Used as the descriptor argument of the GPUCommandEncoder.begin_render_pass() method.
+    Used as the descriptor argument of the `GPUCommandEncoder.begin_render_pass()` method.
     """
 
     label: str
@@ -982,7 +982,7 @@ class RenderPassDescriptor(TypedDict, total=False):
 class RenderPassColorAttachment(TypedDict, total=False):
     """Describes a color attachment of a render pass.
 
-    Used in the color_attachments field of structs.RenderPassDescriptor.
+    Used in the color_attachments field of `structs.RenderPassDescriptor`.
     """
 
     view: classes.GPUTexture | classes.GPUTextureView
@@ -996,7 +996,7 @@ class RenderPassColorAttachment(TypedDict, total=False):
 class RenderPassDepthStencilAttachment(TypedDict, total=False):
     """Describes the depth-stencil attachment of a render pass.
 
-    Used in the depth_stencil_attachment field of structs.RenderPassDescriptor.
+    Used in the depth_stencil_attachment field of `structs.RenderPassDescriptor`.
     """
 
     view: classes.GPUTexture | classes.GPUTextureView
@@ -1013,7 +1013,7 @@ class RenderPassDepthStencilAttachment(TypedDict, total=False):
 class RenderPassLayout(TypedDict, total=False):
     """Describes the attachment formats of a render pass or render bundle.
 
-    This is the base of structs.RenderBundleEncoderDescriptor. A render pipeline can only be used with
+    This is the base of `structs.RenderBundleEncoderDescriptor`. A render pipeline can only be used with
     passes (or bundles) whose layout is compatible with the pipeline.
     """
 
@@ -1024,19 +1024,19 @@ class RenderPassLayout(TypedDict, total=False):
 
 
 class RenderBundleDescriptor(TypedDict, total=False):
-    """Descriptor for a GPURenderBundle.
+    """Descriptor for a `GPURenderBundle`.
 
-    Used as the descriptor argument of the GPURenderBundleEncoder.finish() method.
+    Used as the descriptor argument of the `GPURenderBundleEncoder.finish()` method.
     """
 
     label: str
 
 
 class RenderBundleEncoderDescriptor(TypedDict, total=False):
-    """Descriptor for creating a GPURenderBundleEncoder.
+    """Descriptor for creating a `GPURenderBundleEncoder`.
 
-    Used as the descriptor argument of the GPUDevice.create_render_bundle_encoder() method.
-    Extends structs.RenderPassLayout.
+    Used as the descriptor argument of the `GPUDevice.create_render_bundle_encoder()` method.
+    Extends `structs.RenderPassLayout`.
     """
 
     label: str
@@ -1048,18 +1048,18 @@ class RenderBundleEncoderDescriptor(TypedDict, total=False):
 
 
 class QueueDescriptor(TypedDict, total=False):
-    """Descriptor for a GPUQueue.
+    """Descriptor for a `GPUQueue`.
 
-    Used in the default_queue field of structs.DeviceDescriptor.
+    Used in the default_queue field of `structs.DeviceDescriptor`.
     """
 
     label: str
 
 
 class QuerySetDescriptor(TypedDict, total=False):
-    """Descriptor for creating a GPUQuerySet.
+    """Descriptor for creating a `GPUQuerySet`.
 
-    Used as the descriptor argument of the GPUDevice.create_query_set() method.
+    Used as the descriptor argument of the `GPUDevice.create_query_set()` method.
     """
 
     label: str
@@ -1070,16 +1070,16 @@ class QuerySetDescriptor(TypedDict, total=False):
 class CanvasToneMapping(TypedDict, total=False):
     """Describes the tone mapping of a canvas.
 
-    Used in the tone_mapping field of structs.CanvasConfiguration.
+    Used in the tone_mapping field of `structs.CanvasConfiguration`.
     """
 
     mode: CanvasToneMappingMode
 
 
 class CanvasConfiguration(TypedDict, total=False):
-    """Configuration for a GPUCanvasContext.
+    """Configuration for a `GPUCanvasContext`.
 
-    Used as the configuration argument of the GPUCanvasContext.configure() method.
+    Used as the configuration argument of the `GPUCanvasContext.configure()` method.
     """
 
     device: classes.GPUDevice
@@ -1094,7 +1094,7 @@ class CanvasConfiguration(TypedDict, total=False):
 class UncapturedErrorEventInit(TypedDict, total=False):
     """Initialization data for an uncaptured error event.
 
-    The event is passed to the callback set via the onuncapturederror property of GPUDevice.
+    The event is passed to the callback set via the onuncapturederror property of `GPUDevice`.
     """
 
     error: classes.GPUError
