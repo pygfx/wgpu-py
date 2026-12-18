@@ -2,3 +2,11 @@
 filename = 'diff_backend_wgpu_native.toml'
 description = 'Defines how the native/desktop API differs from the base API.'
 notes = ''
+
+# ==== classes =====================================================================================
+# ==================================================================================================
+
+# ---- GPUCanvasContext ----------------------------------------------------------------------------
+
+[classes.GPUCanvasContext]
+doc = 'The GPUCanvasContext for the wgpu-native backend.'
