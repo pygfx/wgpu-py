@@ -111,7 +111,7 @@ def test_get_signature_and_docstring_from_arg_dict_defaults():
         "a": {"type": "list[int]", "default": "[]"},
         "b": {"type": "dict[str, int]", "default": "{}"},
     }
-    sig, doc = get_signature_and_docstring_from_arg_dict(
+    sig, _doc = get_signature_and_docstring_from_arg_dict(
         "struct", "foo", "types.Foo", "", args, True
     )
     # list/dict defaults become immutable

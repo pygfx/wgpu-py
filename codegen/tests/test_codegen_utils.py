@@ -220,21 +220,21 @@ def test_patcher():
 
     # Check iter_properties
     names = []
-    for classname, i1, i2 in p.iter_classes():
+    for classname, i1, i2, i3 in p.iter_classes():
         for funcname, j1, j2, j3 in p.iter_properties(i1 + 1):
             names.append(classname + "." + funcname)
     assert names == ["Foo1.bar3", "Foo2.bar2"]
 
     # Check iter_methods
     names = []
-    for classname, i1, i2 in p.iter_classes():
+    for classname, i1, i2, i3 in p.iter_classes():
         for funcname, j1, j2, j3 in p.iter_methods(i1 + 1):
             names.append(classname + "." + funcname)
     assert names == ["Foo1.bar1", "Foo1.bar2", "Foo2.bar1", "Foo2.bar3"]
 
     # Check insert_line (can insert into same line multiple times
     p = Patcher(code)
-    for classname, i1, i2 in p.iter_classes():
+    for classname, i1, i2, i3 in p.iter_classes():
         p.insert_line(i1, "# a class")
         p.insert_line(i1, "# a class")
     code2 = p.dumps()
@@ -276,7 +276,7 @@ def test_patcher2():
     p = Patcher(dedent(code))
 
     # Check property line indices
-    for classname, i1, i2 in p.iter_classes():
+    for classname, i1, i2, i3 in p.iter_classes():
         for funcname, j1, j2, j3 in p.iter_properties(i1 + 1):
             line = p.lines[j1].lstrip()
             assert line.startswith("def")
@@ -284,7 +284,7 @@ def test_patcher2():
             assert "pass" in p.lines[j2]
 
     # Check method line indices
-    for classname, i1, i2 in p.iter_classes():
+    for classname, i1, i2, i3 in p.iter_classes():
         for funcname, j1, j2, j3 in p.iter_methods(i1 + 1):
             line = p.lines[j1].lstrip()
             assert line.startswith("def")
