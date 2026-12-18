@@ -1,16 +1,188 @@
 """Test the patchers in codegen_patcher.py."""
 
+import pytest
+
 from codegen_patcher import (
     ApiPatcher,
     CommentRemover,
+    Patcher,
     StructValidationChecker,
     detect_implemented_properties_and_methods,
+    get_signature_and_docstring_from_arg_dict,
 )
 from codegen_utils import format_code
 
 
+def test_get_signature_and_docstring_from_arg_dict_method():
+    args = {
+        "label": {"type": "str", "default": '""', "doc": "A label."},
+        "format": {"type": "enums.TextureFormat", "default": ""},
+        "size": {"type": "int | None", "default": "None", "kwonly": True},
+    }
+    sig, doc = get_signature_and_docstring_from_arg_dict(
+        "method", "create_texture", "GPUTexture", "Create a texture.", args, False
+    )
+
+    # self comes first, kwonly args after a star, no default means no "=",
+    # and None-defaults make the type Optional
+    assert sig == (
+        '    def create_texture(self, label: str = "", '
+        "format: types.TextureFormat, *, size: int | None = None) -> GPUTexture:"
+    )
+
+    # The docstring has an Arguments section, missing docs become a dash,
+    # and the default value is auto-mentioned unless the doc already does.
+    # Blank lines carry the indent (format_code strips it later).
+    assert doc == (
+        '        """Create a texture.\n'
+        "        \n"
+        "        Arguments:\n"
+        '            label (str): A label. Default "".\n'
+        "            format (enums.TextureFormat): -\n"
+        "            size (int | None): - Default None.\n"
+        '        """'
+    )
+
+
+def test_get_signature_and_docstring_from_arg_dict_method_all_kwonly():
+    # With all_kwonly, the star comes right after self
+    args = {"a": {"type": "int", "default": "1"}}
+    sig, doc = get_signature_and_docstring_from_arg_dict(
+        "method", "foo", "None", "", args, True
+    )
+    assert sig == "    def foo(self, *, a: int = 1) -> None:"
+
+    # __init__ gets no return annotation
+    sig, doc = get_signature_and_docstring_from_arg_dict(
+        "method", "__init__", "None", "", args, True
+    )
+    assert sig == "    def __init__(self, *, a: int = 1):"
+
+    # A doc with multiple lines is indented line-by-line
+    sig, doc = get_signature_and_docstring_from_arg_dict(
+        "method", "foo", "None", "Line 1.\n\nLine 2.", {}, True
+    )
+    assert doc == '        """Line 1.\n        \n        Line 2.\n        """'
+
+
+def test_get_signature_and_docstring_from_arg_dict_struct():
+    args = {
+        "view": {
+            "type": "GPUTextureView",
+            "default": "None",
+            "doc": "The view to copy.",
+        },
+        "size": {"type": "tuple[int, int, int]", "default": "()"},
+        "aspects": {"type": "flags.TextureAspect", "default": "{}"},
+    }
+    sig, doc = get_signature_and_docstring_from_arg_dict(
+        "struct",
+        "ImageCopyTexture",
+        "types.ImageCopyTexture",
+        "Make a dict.",
+        args,
+        True,
+    )
+
+    # No self, class types get the classes. prefix, mutable defaults are
+    # rewritten ({} -> None), and the empty trailing piece allows a
+    # trailing comma when joining
+    assert sig == (
+        "def ImageCopyTexture(*, view: classes.GPUTextureView | None = None, "
+        "size: tuple[int, int, int] = (), aspects: types.TextureAspect | None = None, )"
+        " -> types.ImageCopyTexture:"
+    )
+
+    # Docstring is indented at module level. Note that the auto-mentioned
+    # default is the raw value from the arg dict, not the rewritten one.
+    assert doc == (
+        '    """Make a dict.\n'
+        "    \n"
+        "    Arguments:\n"
+        "        view (GPUTextureView): The view to copy. Default None.\n"
+        "        size (tuple[int, int, int]): - Default ().\n"
+        "        aspects (flags.TextureAspect): - Default {}.\n"
+        '    """'
+    )
+
+
+def test_get_signature_and_docstring_from_arg_dict_defaults():
+    args = {
+        "a": {"type": "list[int]", "default": "[]"},
+        "b": {"type": "dict[str, int]", "default": "{}"},
+    }
+    sig, _doc = get_signature_and_docstring_from_arg_dict(
+        "struct", "foo", "types.Foo", "", args, True
+    )
+    # list/dict defaults become immutable
+    assert sig == (
+        "def foo(*, a: list[int] = (), b: dict[str, int] | None = None, ) -> types.Foo:"
+    )
+
+
+def test_get_signature_and_docstring_from_arg_dict_rejects_list_args():
+    # Methods must use Sequence[..] for args that accept sequences
+    args = {"x": {"type": "list[int]", "default": ""}}
+    with pytest.raises(AssertionError):
+        get_signature_and_docstring_from_arg_dict(
+            "method", "foo", "None", "", args, False
+        )
+
+
 def dedent(code):
     return code.replace("\n    ", "\n")
+
+
+def test_iter_methods_includes_multiline_docstring():
+    code = dedent(
+        """
+    class Foo:
+        def bar(self):
+            \"\"\"A docstring.
+
+            With multiple lines.
+            \"\"\"
+            x = 1
+
+        def qux(self):
+            \"\"\"Only a docstring,
+            nothing else.
+            \"\"\"
+
+        def evil(self):
+            \"\"\"This docstring contains a fake method:
+
+        def fake_method(self):
+            pass
+            \"\"\"
+            return 1
+    """
+    )
+
+    p = Patcher(code)
+    ranges = {name: (j1, j2, j3) for name, j1, j2, j3 in p.iter_methods(1)}
+
+    # Normal case: the docstring is included in the range, and the code
+    # starts right after it
+    assert ranges["bar"][0] == 1
+    assert ranges["bar"][1] == 6  # first line of code (after the docstring)
+    assert ranges["bar"][2] == 6  # last line of code
+    assert '"""' in p.lines[ranges["bar"][0] + 1]
+    assert p.lines[ranges["bar"][1]].strip() == "x = 1"
+
+    # A method that only has a docstring: the code range is empty and
+    # points at the line after the closing quotes
+    assert p.lines[ranges["qux"][0] + 3].strip() == '"""'
+    assert ranges["qux"][1] == ranges["qux"][2] == ranges["qux"][0] + 4
+    assert p.lines[ranges["qux"][1]].strip() == ""
+
+    # A docstring with content that looks like code does not break the
+    # iteration, and the fake method is not detected as a method
+    assert "fake_method" not in ranges
+    j1, j2, j3 = ranges["evil"]
+    assert p.lines[j2].strip() == "return 1"
+    assert p.lines[j3].strip() == "return 1"
+    assert "def fake_method" in "\n".join(p.lines[j1:j2])
 
 
 def test_comment_remover():

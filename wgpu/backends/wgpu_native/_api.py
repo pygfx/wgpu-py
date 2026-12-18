@@ -464,18 +464,6 @@ class GPU(classes.GPU):
         force_fallback_adapter: bool = False,
         canvas: CanvasLike | None = None,
     ) -> GPUPromise[GPUAdapter]:
-        """Create a `GPUAdapter`, the object that represents an abstract wgpu
-        implementation, from which one can request a `GPUDevice`.
-
-        This is the implementation based on wgpu-native.
-
-        Arguments:
-            power_preference (PowerPreference): "high-performance" or "low-power".
-            force_fallback_adapter (bool): whether to use a (probably CPU-based)
-                fallback adapter.
-            canvas : The canvas or context that the adapter should be able to render to. This can typically
-                be left to None. If given, it must be a ``GPUCanvasContext`` or ``RenderCanvas``.
-        """
 
         # Similar to https://github.com/gfx-rs/wgpu?tab=readme-ov-file#environment-variables
         # It seems that the environment variables are only respected in their
@@ -585,9 +573,6 @@ class GPU(classes.GPU):
         return promise
 
     def enumerate_adapters_async(self) -> GPUPromise[list[GPUAdapter]]:
-        """Get a list of adapter objects available on the current system.
-        This is the implementation based on wgpu-native.
-        """
         result = self._enumerate_adapters()
         # We already have the result, so we return a resolved promise.
         # The reason this is async is to allow this to work on backends where we cannot actually enumerate adapters.
@@ -671,21 +656,6 @@ class GPU(classes.GPU):
         return GPUAdapter(adapter_id, features, limits, adapter_info)
 
     def get_canvas_context(self, present_info: dict) -> GPUCanvasContext:
-        """Get the GPUCanvasContext object for the appropriate backend.
-
-        Note that the recommended way to get a context is to instead use the ``rendercanvas`` library.
-
-        The ``present_info`` dict should have a ``window`` field containing the
-        window id. On Linux there should also be ``platform`` field to
-        distinguish between "wayland" and "x11", and a ``display`` field for the
-        display id. On Windows, ``platform`` can be "swapchainpanel" to render
-        into a WinUI ``SwapChainPanel``, with ``window`` a pointer to its
-        ``ISwapChainPanelNative`` COM interface. Only D3D12 adapters can present
-        to a panel; pass the context as ``canvas`` to ``request_adapter_sync()``
-        to get one. For the Pyodide backend, the ``window`` is the ``<canvas>``
-        object.
-        This dict is an interface between ``rendercanvas`` and ``wgpu-py``.
-        """
         return GPUCanvasContext(present_info)
 
 
@@ -701,6 +671,8 @@ class GPUPromise(classes.GPUPromise[AwaitedType]):
 
 
 class GPUCanvasContext(classes.GPUCanvasContext):
+    """The GPUCanvasContext for the wgpu-native backend."""
+
     # The way this works, is that the context must first be configured.
     # Then a texture can be obtained, which can be written to, and then it
     # can be presented. The lifetime of the texture is between

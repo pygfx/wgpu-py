@@ -9,6 +9,7 @@ from codegen_utils import (
     write_file,
 )
 from codegen_defs import read_definition_file
+from codegen_patcher import get_signature_and_docstring_from_arg_dict
 
 
 def write_api():
@@ -199,7 +200,7 @@ def write_structs(structs_dict):
             pylines += ["", ""]
             break
 
-    # List'm
+    # List 'm
     n = len(structs_dict)
     pylines.append(f"# There are {n} structs\n")
     pylines.append("__all__ = [")
@@ -211,51 +212,17 @@ def write_structs(structs_dict):
     for name, struct_dict in structs_dict.items():
         fields = struct_dict.get("fields", {})
 
-        # The function signature
-        arglines = ["*"]
-        for field_name, field_dict in fields.items():
-            code_type = to_runtime_type(field_dict["type"]).replace(
-                "GPU", "classes.GPU"
-            )
-            default = field_dict["default"]
-            if default == "[]":
-                default = "()"
-            elif default == "{}":
-                default = "None"  # no mutable defaults
-            if default == "None" and "None" not in code_type:
-                code_type += " | None"
-            if default:
-                arglines.append(f"{field_name}: {code_type} = {default}")
-            else:  # no default means the field is required
-                arglines.append(f"{field_name}: {code_type}")
-        sig = ",\n    ".join(arglines)
-        pylines.append(f"def {name}(\n    {sig},\n) -> types.{name}:")
+        # Produce the start of the function
+        doc = (
+            f"Factory function to produce a {name} dict.\n\n"
+            + struct_dict.get("doc", "").strip()
+        )
+        sig_line, doc_line = get_signature_and_docstring_from_arg_dict(
+            "struct", name, f"types.{name}", doc, fields, True
+        )
+        pylines += [sig_line, doc_line]
 
-        # The docstring
-        doc = struct_dict.get("doc", "").strip()
-        doclines = [f'    """Factory function to produce a {name} dict.']
-        if doc:
-            doclines += [
-                "",
-                *[f"    {line}" if line.strip() else "" for line in doc.splitlines()],
-            ]
-        doclines += ["", "    Arguments:"]
-        for field_name, field_dict in fields.items():
-            field_type = field_dict["type"]
-            field_doc = field_dict.get("doc", "").strip() or "-"
-            field_default = field_dict.get("default", "")
-            # Auto-mention the default value, so the field doc does not have to.
-            if field_default and "default" not in field_doc.lower():
-                field_doc += f" Default {field_default}."
-            doclines.append(f"        {field_name} ({field_type}): {field_doc}")
-
-        doclines += ['    """']
-        for i in range(len(doclines) - 1, 0, -1):  # avoid double blank lines
-            if doclines[i].strip() == doclines[i - 1].strip() == "":
-                doclines.pop(i)
-        pylines += doclines
-
-        # The function body
+        # Produce the function body
         pylines.append(f'    d = cast(types.{name}, StructDict("{name}"))')
         for field_name in fields.keys():
             pylines.append(f"    if {field_name} is not None:")
