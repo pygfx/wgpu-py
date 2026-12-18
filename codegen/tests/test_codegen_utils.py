@@ -221,14 +221,14 @@ def test_patcher():
     # Check iter_properties
     names = []
     for classname, i1, i2 in p.iter_classes():
-        for funcname, j1, j2 in p.iter_properties(i1 + 1):
+        for funcname, j1, j2, j3 in p.iter_properties(i1 + 1):
             names.append(classname + "." + funcname)
     assert names == ["Foo1.bar3", "Foo2.bar2"]
 
     # Check iter_methods
     names = []
     for classname, i1, i2 in p.iter_classes():
-        for funcname, j1, j2 in p.iter_methods(i1 + 1):
+        for funcname, j1, j2, j3 in p.iter_methods(i1 + 1):
             names.append(classname + "." + funcname)
     assert names == ["Foo1.bar1", "Foo1.bar2", "Foo2.bar1", "Foo2.bar3"]
 
@@ -277,7 +277,7 @@ def test_patcher2():
 
     # Check property line indices
     for classname, i1, i2 in p.iter_classes():
-        for funcname, j1, j2 in p.iter_properties(i1 + 1):
+        for funcname, j1, j2, j3 in p.iter_properties(i1 + 1):
             line = p.lines[j1].lstrip()
             assert line.startswith("def")
             assert funcname in line
@@ -285,11 +285,11 @@ def test_patcher2():
 
     # Check method line indices
     for classname, i1, i2 in p.iter_classes():
-        for funcname, j1, j2 in p.iter_methods(i1 + 1):
+        for funcname, j1, j2, j3 in p.iter_methods(i1 + 1):
             line = p.lines[j1].lstrip()
             assert line.startswith("def")
             assert funcname in line
-            assert "pass" in p.lines[j2]
+            assert "pass" in p.lines[j3]
 
 
 def test_dict_deep_merge():

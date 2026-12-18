@@ -7,18 +7,84 @@ from functools import cache
 from codegen_utils import FormatError, format_code, print, to_runtime_type
 
 
+def get_signature_and_docstring_from_arg_dict(
+    kind: str, name: str, return_type: str, doc: str, args_dict: dict, all_kwonly: bool
+) -> tuple[str, str]:
+    """Get a function signature plus matching docstrinhg from an arg_dict.
+    Uses to generate class methods and structs factory functions.
+    """
+    assert kind in ("struct", "method")
+
+    base_indent = "" if kind == "struct" else "    "
+
+    # Get list of args for signature
+    arg_pieces = []
+    if kind == "method":
+        arg_pieces.append("self")
+    if all_kwonly:
+        arg_pieces.append("*")
+    for arg_name, arg_dict in args_dict.items():
+        if "*" not in arg_pieces and arg_dict.get("kwonly"):
+            arg_pieces.append("*")
+        code_type = to_runtime_type(arg_dict["type"])
+        if kind == "struct":  # in structs.py we import classes
+            code_type = code_type.replace("GPU", "classes.GPU")
+        if kind == "method":
+            assert "list[" not in code_type, (
+                "For method param types, we should use Sequence[..], not list[..]"
+            )
+        default = arg_dict["default"]
+        if default == "[]":
+            default = "()"
+        elif default == "{}":
+            default = "None"  # no mutable defaults
+        if default == "None" and "None" not in code_type:
+            code_type += " | None"
+        arg = f"{arg_name}: {code_type}"
+        if default:
+            arg += f" = {default}"
+        arg_pieces.append(arg)
+
+    # Build signature
+    if kind == "struct":
+        arg_pieces.append("")
+    sig_line = f"{base_indent}def {name}({', '.join(arg_pieces)})"
+    if name != "__init__":
+        sig_line += f" -> {return_type}"
+    sig_line += ":"
+
+    # Build the docstring
+    indent = base_indent + "    "
+    doc_line = f'{indent}"""'
+    for line in doc.strip().splitlines():
+        doc_line += line.rstrip() + f"\n{indent}"
+    if args_dict:
+        doc_line += f"\n{indent}Arguments:\n{indent}"
+    for arg_name, arg_dict in args_dict.items():
+        arg_type = arg_dict["type"]
+        arg_doc = arg_dict.get("doc", "").strip() or "-"
+        arg_default = arg_dict.get("default", "")
+        # Auto-mention the default value, so the field doc does not have to.
+        if arg_default and "default" not in arg_doc.lower():
+            arg_doc += f" Default {arg_default}."
+        doc_line += f"    {arg_name} ({arg_type}): {arg_doc}\n{indent}"
+    doc_line += '"""'
+
+    return sig_line, doc_line
+
+
 def detect_implemented_properties_and_methods(code) -> set[str]:
     """Get what properties and method are implemented, so that deriving API's (i.e. backends) don't need to."""
     p = ApiPatcher({}, False)
     p._init(code)
     implemented = set()
-    for class_name, i1, i2 in p.iter_classes():
-        for prop_name, j1, j2 in p.iter_properties(i1 + 1):
-            body = "\n".join(p.lines[j1 + 1 : j2 + 1])
+    for class_name, i1, i2, i3 in p.iter_classes():
+        for prop_name, j1, j2, j3 in p.iter_properties(i1 + 1):
+            body = "\n".join(p.lines[j2 : j3 + 1])
             if "NotImplemented" not in body:
                 implemented.add(f"{class_name}.{prop_name}")
-        for method_name, j1, j2 in p.iter_methods(i1 + 1):
-            body = "\n".join(p.lines[j1 + 1 : j2 + 1])
+        for method_name, j1, j2, j3 in p.iter_methods(i1 + 1):
+            body = "\n".join(p.lines[j2 : j3 + 1])
             if "NotImplemented" not in body:
                 implemented.add(f"{class_name}.{method_name}")
     return implemented
@@ -116,33 +182,49 @@ class Patcher:
         where linenr_end is the last line of code.
         """
         current_class = None
+        docstring_state = 0  # 0: wait, 1: ready, 2: inside
         for i in range(start_line, len(self.lines)):
             line = self.lines[i]
             sline = line.rstrip()
+            if docstring_state == 1:
+                if sline.lstrip().startswith('"""'):
+                    docstring_state = 2
+                    sline = sline.partition('"""')[2]
+                elif sline:
+                    docstring_state = 0  # no docstring
+            if docstring_state == 2:
+                if current_class:
+                    current_class[2] = current_class[3] = i + 1
+                if '"""' in sline:
+                    docstring_state = 0
+                continue
             if current_class and sline:
                 if sline.startswith("    "):
-                    current_class[2] = i
+                    current_class[3] = i
                 else:  # code has less indentation -> something new
                     yield current_class
                     current_class = None
             if line.startswith("class "):
                 name = line.split(":")[0].split("(")[0].split()[-1]
-                current_class = [name, i, i]
+                current_class = [name, i, i + 1, i + 1]
+                docstring_state = 1
         if current_class:
             yield current_class
 
     def iter_properties(self, start_line=0):
         """Generator to iterate over the properties.
-        Each iteration yields (class_name, linenr_first, linenr_last),
+        Each iteration yields (class_name, linenr_first, linenr_code, linenr_last),
         where linenr_first is the line that startswith `def`,
+        linenr_code is the first line of code (after the signature and docstring),
         and linenr_last is the last line of code.
         """
         return self._iter_props_and_methods(start_line, True)
 
     def iter_methods(self, start_line=0):
         """Generator to iterate over the methods.
-        Each iteration yields (class_name, linenr_first, linenr_last)
+        Each iteration yields (class_name, linenr_first, linenr_code, linenr_last)
         where linenr_first is the line that startswith `def`,
+        linenr_code is the first line of code (after the signature and docstring),
         and linenr_last is the last line of code.
         """
         return self._iter_props_and_methods(start_line, False)
@@ -150,12 +232,25 @@ class Patcher:
     def _iter_props_and_methods(self, start_line, find_props):
         prop_mark = None
         current_def = None
+        docstring_state = 0  # 0: wait, 1: ready, 2: inside
         for i in range(start_line, len(self.lines)):
             line = self.lines[i]
             sline = line.rstrip()
+            if docstring_state == 1:
+                if sline.lstrip().startswith('"""'):
+                    docstring_state = 2
+                    sline = sline.partition('"""')[2]
+                elif sline:
+                    docstring_state = 0  # no docstring
+            if docstring_state == 2:
+                if current_def:
+                    current_def[2] = current_def[3] = i + 1
+                if '"""' in sline:
+                    docstring_state = 0
+                continue
             if current_def and sline:
                 if sline.startswith("        "):
-                    current_def[2] = i
+                    current_def[3] = i
                 else:
                     yield current_def
                     current_def = None
@@ -164,9 +259,10 @@ class Patcher:
             if line.startswith(("    def ", "    async def ")):
                 name = line.split("(")[0].split()[-1]
                 if prop_mark and find_props:
-                    current_def = [name, i, i]
+                    current_def = [name, i, i + 1, i + 1]
                 elif not prop_mark and not find_props:
-                    current_def = [name, i, i]
+                    current_def = [name, i, i + 1, i + 1]
+                docstring_state = 1
             if line.startswith("    @property"):
                 prop_mark = i
             elif sline and not sline.lstrip().startswith("#"):
@@ -217,7 +313,9 @@ class ApiPatcher(Patcher):
         api_dict,
         explode_single_args_that_are_descriptors: bool,
         implemented_on_base_class=None,
-        inherit_from="",
+        *,
+        include_docs=True,
+        base_dict=None,
     ):
         super().__init__()
         self.api_dict = api_dict
@@ -225,6 +323,8 @@ class ApiPatcher(Patcher):
             explode_single_args_that_are_descriptors
         )
         self.implemented_on_base_class = implemented_on_base_class or set()
+        self.include_docs = include_docs
+        self.base_dict = base_dict
 
     def apply(self, code):
         self._init(code)
@@ -238,18 +338,22 @@ class ApiPatcher(Patcher):
         i2 = 0
 
         # Update existing classes in the Python code
-        for class_name, i1, i2 in self.iter_classes():
+        for class_name, i1, i2, i3 in self.iter_classes():
             seen_classes.add(class_name)
             if class_name in self.known_external_classes:
                 pass
             elif self.class_is_known(class_name):
                 old_line = self.lines[i1]
-                new_line = self.get_class_def(class_name)
-                if old_line != new_line:
+                sig_line, doc_line = self.get_class_def(class_name)
+                if old_line != sig_line:
                     fixme_line = "# FIXME: was " + old_line.split("class ", 1)[-1]
-                    self.replace_line(i1, f"{fixme_line}\n{new_line}")
-                self.patch_properties(class_name, i1 + 1, i2)
-                self.patch_methods(class_name, i1 + 1, i2)
+                    self.replace_line(i1, f"{fixme_line}\n{sig_line}")
+                for i in range(i1 + 1, i2):
+                    self.remove_line(i)
+                if doc_line:
+                    self.insert_line(i2, doc_line)
+                self.patch_properties(class_name, i2, i3)
+                self.patch_methods(class_name, i2, i3)
             else:
                 msg = f"unknown api: class {class_name}"
                 self.insert_line(i1, "# FIXME: " + msg)
@@ -259,8 +363,11 @@ class ApiPatcher(Patcher):
         lines = []
         for class_name in self.get_class_names():
             if class_name not in seen_classes:
+                sig_line, doc_line = self.get_class_def(class_name)
                 lines.append("# FIXME: new class to implement")
-                lines.append(self.get_class_def(class_name))
+                lines.append(sig_line)
+                if doc_line:
+                    lines.append(doc_line)
                 more_lines = []
                 more_lines += self.get_missing_properties(class_name, set())
                 more_lines += self.get_missing_methods(class_name, set())
@@ -275,15 +382,19 @@ class ApiPatcher(Patcher):
         i2 = 0
 
         # Update existing properties in Python code
-        for prop_name, j1, j2 in self.iter_properties(i1):
+        for prop_name, j1, j2, j3 in self.iter_properties(i1):
             seen_props.add(prop_name)
             if self.prop_is_known(class_name, prop_name):
                 old_line = self.lines[j1]
-                new_line = self.get_property_def(class_name, prop_name)
-                if old_line != new_line.split("@property\n")[1]:
+                sig_line, doc_line = self.get_property_def(class_name, prop_name)
+                if old_line != sig_line.split("@property\n")[1]:
                     fixme_line = "    # FIXME: was " + old_line.split("def ", 1)[-1]
-                    lines = [fixme_line, new_line]
+                    lines = [fixme_line, sig_line]
                     self.replace_line(j1, "\n".join(lines))
+                for j in range(j1 + 1, j2):
+                    self.remove_line(j)
+                if doc_line:
+                    self.insert_line(j2, doc_line)
             else:
                 msg = f"unknown api: prop {class_name}.{prop_name}"
                 self.insert_line(j1, "    # FIXME: " + msg)
@@ -300,15 +411,19 @@ class ApiPatcher(Patcher):
         seen_funcs = set()
 
         # Update existing methods in Python code
-        for method_name, j1, j2 in self.iter_methods(i1):
+        for method_name, j1, j2, j3 in self.iter_methods(i1):
             seen_funcs.add(method_name)
             if self.method_is_known(class_name, method_name):
                 old_line = self.lines[j1]
-                new_line = self.get_method_def(class_name, method_name)
-                if old_line != new_line:
+                sig_line, doc_line = self.get_method_def(class_name, method_name)
+                if old_line != sig_line:
                     fixme_line = "    # FIXME: was " + old_line.split("def ", 1)[-1]
-                    lines = [fixme_line, new_line]
+                    lines = [fixme_line, sig_line]
                     self.replace_line(j1, "\n".join(lines))
+                for j in range(j1 + 1, j2):
+                    self.remove_line(j)
+                if doc_line:
+                    self.insert_line(j2, doc_line)
             elif method_name.startswith("_"):
                 pass
             else:
@@ -329,8 +444,11 @@ class ApiPatcher(Patcher):
             if f"{class_name}.{prop_name}" in self.implemented_on_base_class:
                 pass
             elif prop_name not in seen_props:
+                sig_line, doc_line = self.get_property_def(class_name, prop_name)
                 lines.append("    # FIXME: new prop to implement")
-                lines.append(self.get_property_def(class_name, prop_name))
+                lines.append(sig_line)
+                if doc_line:
+                    lines.append(doc_line)
                 lines.append("        raise NotImplementedError()")
                 lines.append("")
         return lines
@@ -341,13 +459,30 @@ class ApiPatcher(Patcher):
             if f"{class_name}.{method_name}" in self.implemented_on_base_class:
                 pass
             elif method_name not in seen_funcs:
+                sig_line, doc_line = self.get_method_def(class_name, method_name)
                 lines.append("    # FIXME: new method to implement")
-                lines.append(self.get_method_def(class_name, method_name))
+                lines.append(sig_line)
+                if doc_line:
+                    lines.append(doc_line)
                 lines.append("        raise NotImplementedError()\n")
         return lines
 
-    def get_class_def(self, class_name):
+    def get_class_def(self, class_name) -> tuple[str, str]:
         class_dict = self.api_dict["classes"][class_name]
+
+        sig_line, doc_line = self._get_class_def(class_name, class_dict)
+
+        if not self.include_docs:
+            doc_line = ""
+        elif self.base_dict:
+            base_dict = self.base_dict["classes"][class_name]
+            sig_line_base, doc_line_base = self._get_class_def(class_name, base_dict)
+            if sig_line == sig_line_base and doc_line == doc_line_base:
+                doc_line = ""
+
+        return sig_line, doc_line
+
+    def _get_class_def(self, class_name, class_dict) -> tuple[str, str]:
         bases = class_dict.get("bases", [])
         if self.implemented_on_base_class:
             bases = [b for b in bases if b.startswith("GPU")]
@@ -355,16 +490,58 @@ class ApiPatcher(Patcher):
         bases_str = ""
         if bases:
             bases_str = "(" + ", ".join(bases) + ")"
-        return f"class {class_name}{bases_str}:"
+        sig_line = f"class {class_name}{bases_str}:"
 
-    def get_property_def(self, class_name, prop_name) -> str:
+        doc_line = '    """'
+        for line in class_dict["doc"].strip().splitlines():
+            doc_line += line + "\n    "
+        doc_line += '"""'
+
+        return sig_line, doc_line
+
+    def get_property_def(self, class_name, prop_name) -> tuple[str, str]:
         prop_dict = self.api_dict["classes"][class_name]["properties"][prop_name]
-        return f"    @property\n    def {prop_name}(self) -> {to_runtime_type(prop_dict['type'])}:"
+        sig_line, doc_line = self._get_property_def(prop_name, prop_dict)
 
-    def get_method_def(self, class_name, method_name) -> str:
+        if not self.include_docs:
+            doc_line = ""
+        elif self.base_dict:
+            base_dict = self.base_dict["classes"][class_name]["properties"][prop_name]
+            sig_line_base, doc_line_base = self._get_property_def(prop_name, base_dict)
+            if sig_line == sig_line_base and doc_line == doc_line_base:
+                doc_line = ""
+
+        return sig_line, doc_line
+
+    def _get_property_def(self, prop_name, prop_dict) -> tuple[str, str]:
+        sig_line = f"    @property\n    def {prop_name}(self) -> {to_runtime_type(prop_dict['type'])}:"
+        doc_line = '        """'
+        for line in prop_dict["doc"].strip().splitlines():
+            doc_line += line + "\n        "
+        doc_line += '"""'
+        return sig_line, doc_line
+
+    def get_method_def(self, class_name, method_name) -> tuple[str, str]:
         method_dict = self.api_dict["classes"][class_name]["methods"][method_name]
+
+        sig_line, doc_line = self._get_method_def(method_name, method_dict)
+
+        if not self.include_docs:
+            doc_line = ""
+        elif self.base_dict:
+            base_dict = self.base_dict["classes"][class_name]["methods"][method_name]
+            sig_line_base, doc_line_base = self._get_method_def(method_name, base_dict)
+            if sig_line == sig_line_base and doc_line == doc_line_base:
+                doc_line = ""
+
+        return sig_line, doc_line
+
+    def _get_method_def(self, method_name, method_dict) -> tuple[str, str]:
+
         args = ["self"]
         args_dict = method_dict["args"]
+        all_kwonly = False
+
         # Maybe use descriptor field as args
         if (
             self.explode_single_args_that_are_descriptors
@@ -376,27 +553,27 @@ class ApiPatcher(Patcher):
                     arg_type_name = arg_type_name[:-7]
                 args.append("*")
                 args_dict = self.api_dict["structs"][arg_type_name[8:]]["fields"]
-        # Build signature
-        for arg_name, arg_dict in args_dict.items():
-            if "*" not in args and arg_dict.get("kwonly"):
-                args.append("*")
-            typ = to_runtime_type(arg_dict["type"])
-            assert "list[" not in typ, (
-                "For method param types, we should use Sequence[..], not list[..]"
-            )
-            arg = f"{arg_name}: {typ}"
-            if arg_dict["default"]:
-                arg += f" = {arg_dict['default']}"
-            args.append(arg)
-        sig = ", ".join(args)
-        if method_name == "__init__":
-            return f"    def {method_name}({sig}):"
-        else:
-            return_type = to_runtime_type(method_dict["return_type"])
-            assert "Sequence[" not in return_type, (
-                "For method return types, we should use list[..], not Sequence[..]"
-            )
-            return f"    def {method_name}({sig}) -> {return_type}:"
+                all_kwonly = True
+
+        # Get return type
+        return_type = to_runtime_type(method_dict["return_type"])
+        assert "Sequence[" not in return_type, (
+            "For method return types, we should use list[..], not Sequence[..]"
+        )
+
+        # Build the function start
+        sig_line, doc_line = get_signature_and_docstring_from_arg_dict(
+            "method",
+            method_name,
+            return_type,
+            method_dict.get("doc", ""),
+            args_dict,
+            all_kwonly,
+        )
+        if not self.include_docs:
+            doc_line = ""
+
+        return sig_line, doc_line
 
     def class_is_known(self, class_name):
         return class_name in self.api_dict["classes"]
@@ -441,13 +618,13 @@ class StructValidationChecker(Patcher):
 
         structure_checks = self._get_structure_checks(code)
 
-        for class_name, i1, i2 in self.iter_classes():
+        for class_name, i1, i2, i3 in self.iter_classes():
             if class_name not in self.api_dict["classes"]:
                 continue
 
             # For each method ...
-            for method_name, j1, j2 in self.iter_methods(i1 + 1):
-                code = "\n".join(self.lines[j1 : j2 + 1])
+            for method_name, j1, j2, j3 in self.iter_methods(i1 + 1):
+                code = "\n".join(self.lines[j1 : j3 + 1])
                 # Get signature and cut it up in words
                 sig_words = code.partition("(")[2].split("):")[0]
                 for c in "][(),\"'":
