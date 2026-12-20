@@ -185,9 +185,9 @@ class TypeResolver:
         "GPUExternalTexture": "object",
         "undefined": "None",
         "ArrayBuffer": "ArrayLike",
-        "WGSLLanguageFeatures": "set",
-        "GPUSupportedFeatures": "set",
-        "GPUSupportedLimits": "dict",
+        "WGSLLanguageFeatures": "setlike<str>",
+        "GPUSupportedFeatures": "setlike<GPUFeatureName>",
+        "GPUSupportedLimits": "record<DOMString, (GPUSize64 or undefined)>",
         "EventHandler": "None",
         "HTMLCanvasElement": "CanvasLike",
         "OffscreenCanvas": "CanvasLike",
@@ -271,6 +271,10 @@ class TypeResolver:
             name = name.split("<")[-1].rstrip(">")
             name = self.resolve_type(name).strip("'")
             return f"Sequence[{name}]"
+        elif name.startswith("setlike<") and name.endswith(">"):
+            name = name.split("<")[-1].rstrip(">")
+            name = self.resolve_type(name).strip("'")
+            return f"set[{name}]"
         elif name.startswith("record<") and name.endswith(">"):
             name = name.split("<")[-1].rstrip(">")
             names = [self.resolve_type(t).strip("'") for t in name.split(",")]
