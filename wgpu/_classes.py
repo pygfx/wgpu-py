@@ -186,8 +186,6 @@ class GPU:
         raise RuntimeError("Use canvas.get_preferred_format() instead.")
 
     @property
-    # FIXME: was wgsl_language_features(self) -> set:
-    @property
     def wgsl_language_features(self) -> set[str]:
         """A set of strings representing the WGSL language extensions supported by all adapters.
         Returns an empty set for now."""
@@ -527,14 +525,10 @@ class GPUAdapter:
         self._adapter_info = adapter_info
 
     @property
-    # FIXME: was features(self) -> set:
-    @property
     def features(self) -> set[types.FeatureName]:
         """A set of feature names supported by the adapter."""
         return self._features
 
-    @property
-    # FIXME: was limits(self) -> dict:
     @property
     def limits(self) -> dict[str, int | None]:
         """A dict with limits for the adapter."""
@@ -674,14 +668,10 @@ class GPUDevice(GPUObjectBase):
         queue._device = self  # because it could not be set earlier
 
     @property
-    # FIXME: was features(self) -> set:
-    @property
     def features(self) -> set[types.FeatureName]:
         """A set of feature names supported by this device."""
         return self._features
 
-    @property
-    # FIXME: was limits(self) -> dict:
     @property
     def limits(self) -> dict[str, int | None]:
         """A dict with limits for this device."""
