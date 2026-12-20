@@ -61,7 +61,7 @@ master_doc = "index"
 
 # do not sort alphabetically but match our order which matches the webgpu docs etc.
 autodoc_default_options = {
-    'member-order': 'bysource',
+    "member-order": "bysource",
 }
 
 
