@@ -29,7 +29,6 @@
 * Reading codegen/definitions/wgpu_api.toml
 * Found 38 classes in the base API
 * Reading wgpu/_classes.py
-* Found 5 FIXME's
 * Patched 39 classes, 114 methods, 48 properties
 * Writing wgpu/_classes.py
 
