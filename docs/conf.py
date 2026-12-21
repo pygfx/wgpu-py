@@ -96,6 +96,19 @@ for module, hide_class_signature in [(wgpu.classes, True)]:
                     docs = sig + "\n\n" + docs
                 method.__doc__ = docs or None
 
+# In the code we use aliases (e.g. types.TextureFormat) for what are often huge Literal types.
+# For function arguments, wwe can make Sphinx use the names instead of expanding the literal.
+autodoc_type_aliases = {f"types.{n}": f"types.{n}" for n in wgpu.types.__all__}
+
+# The above does not work for enum fields, so we clear their annotations.
+for cls in list(vars(wgpu.enums).values()):
+    if isinstance(cls, type) and issubclass(cls, wgpu.enums.Enum):
+        cls.__annotations__ = {}
+
+# Further, autodoc_use_type_comments must be off: sphinx would otherwise re-obtain annotations from the source,
+# restoring what we cleared here. The project does not use type comments, so it does not affect anything else.
+autodoc_use_type_comments = False
+
 
 # -- Crossref handling --------------------------------------------------------------------
 
