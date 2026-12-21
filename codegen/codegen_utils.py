@@ -9,7 +9,7 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 def read_file(*fname):
     """Read a file from disk using the relative filename. Line endings are normalized."""
     filename = ROOT_DIR.joinpath(*fname)
-    print(f"Reading {filename.relative_to(ROOT_DIR)}")
+    print(f"Reading {filename.relative_to(ROOT_DIR).as_posix()}")
     with open(filename, "rb") as f:
         return (
             f.read()
@@ -23,7 +23,7 @@ def read_file(*fname):
 def write_file(text: str, *fname):
     """Write the given text to disk, using the relative filename. Line endings are matched to what's used for __init__.py."""
     filename = ROOT_DIR.joinpath(*fname)
-    print(f"Writing {filename.relative_to(ROOT_DIR)}")
+    print(f"Writing {filename.relative_to(ROOT_DIR).as_posix()}")
     if not text.endswith("\n"):
         text = text + "\n"
     _write_file(text, filename)
