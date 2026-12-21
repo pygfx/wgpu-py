@@ -19,8 +19,14 @@ fields.xr_compatible = 'REMOVE'
 fields.power_preference.type = 'enums.PowerPreference | None'
 fields.power_preference.default = 'None'
 
+fields.canvas.doc = 'The canvas or context that the adapter should be able to render to. This can typically be left to None. If given, it must be a `GPUCanvasContext` or `RenderCanvas`.'
 fields.canvas.type = 'CanvasLike | None'
 fields.canvas.default = 'None'
+
+[structs.CanvasConfiguration]
+fields.color_space.doc = 'Not yet supported.'
+
+fields.tone_mapping.doc = 'Not yet supported.'
 
 # ==== classes =====================================================================================
 # ==================================================================================================
@@ -33,41 +39,38 @@ GPUSupportedLimits = 'REMOVE'
 GPUSupportedFeatures = 'REMOVE'
 WGSLLanguageFeatures = 'REMOVE'
 
-# ---- GPU -----------------------------------------------------------------------------------------
-
-[classes.GPU.methods.enumerate_adapters_async]
-doc = 'Get a list of adapter objects available on the current system.'
-return_type = 'GPUPromise[list[GPUAdapter]]'
-args = {}
-
-[classes.GPU.methods.enumerate_adapters_sync]
-doc = 'Get a list of adapter objects available on the current system.'
-return_type = 'list[GPUAdapter]'
-args = {}
-
-[classes.GPU.methods.get_canvas_context]
-doc = '''
-Get the `GPUCanvasContext` object for the appropriate backend.
-
-Note that the recommended way to get a context is to instead use the ``rendercanvas`` library.
-
-The ``present_info`` dict should have a ``window`` field containing the window id. On Linux there should also be ``platform`` field to distinguish between 'wayland' and 'x11', and a ``display`` field for the display id. For the Pyodide backend, the ``window`` is the ``<canvas>`` object. This dict is an interface between `rendercanvas`` and ``wgpu-py``.'''
-return_type = 'GPUCanvasContext'
-args.present_info.doc = 'The low-level presentation info.'
-args.present_info.type = 'dict'
-args.present_info.default = ''
-
 # ---- GPUCanvasContext ----------------------------------------------------------------------------
 
 [classes.GPUCanvasContext]
+doc = '''
+The connection between a canvas and the GPU, used to present rendered images.
+
+Can be obtained with ``wgpu.gpu.get_canvas_context()``.
+Configure it with ``configure()``, then each frame obtain a texture with ``get_current_texture()``,
+render to it, and submit the work. The result is presented when the frame ends.
+
+When ``rendercanvas`` is used, it will automatically wrap a
+`GPUCanvasContex`` if necessary. From the perspective of ``rendercanvas``, this
+implements the 'screen' present method.
+
+The purpose of the canvas-context is to connecting the wgpu API to the
+GUI/window/canvas layer, in a way that allows the GUI to be agnostic about
+wgpu, and wgpu to remain agnostic about a canvas. It combines (and checks)
+the user's preferences with the capabilities and preferences of the canvas.
+'''
 properties.canvas = 'REMOVE'
 
 [classes.GPUCanvasContext.properties.physical_size]
-doc = 'Get the physical size of the current framebuffer.'
+doc = 'The physical size of the current framebuffer in integer pixels.'
 type = 'tuple[int, int]'
 
 [classes.GPUCanvasContext.methods.set_physical_size]
-doc = 'Set the current framebuffer physical size.'
+doc = '''
+Set the current framebuffer physical size.
+
+The application must call this to keep the context informed about
+the window/framebuffer size.
+'''
 return_type = 'None'
 args.width.doc = 'The new width of the framebuffer.'
 args.width.type = 'int'
@@ -80,6 +83,7 @@ args.height.default = ''
 [classes.GPUCanvasContext.methods.get_preferred_format]
 doc = 'Get the preferred surface texture format.'
 return_type = 'enums.TextureFormat'
+args.adapter.doc = 'The adapter to get the preferred format for.'
 args.adapter.type = 'GPUAdapter'
 args.adapter.default = ''
 
@@ -87,6 +91,69 @@ args.adapter.default = ''
 doc = 'Present what has been drawn to the current texture, by compositing it to the canvas.'
 return_type = 'None'
 args = {}
+
+# ---- GPU -----------------------------------------------------------------------------------------
+
+[classes.GPU.methods.enumerate_adapters_async]
+doc = '''
+Get a list of adapter objects available on the current system.
+
+An adapter can then be selected (e.g. using its summary), and a device
+then created from it.
+
+On some backends (e.g. Pyodide/WebGPU) it may return only one adapter,
+or only the low-power and high-performance adapters.
+
+Otherwise, the order of the devices is such that Vulkan adapters go first, then
+Metal, then D3D12, then OpenGL. Within each category, the order as
+provided by the particular backend is maintained. Note that the same
+device may be present via multiple backends (e.g. vulkan/opengl).
+
+We cannot make guarantees about whether the order of the adapters
+matches the order as reported by e.g. ``nvidia-smi``. We have found that
+on a Linux multi-gpu cluster, the order does match, but we cannot
+promise that this is always the case. If you want to make sure, do some
+testing by allocating big buffers and checking memory usage using
+``nvidia-smi``.
+
+See https://github.com/pygfx/wgpu-py/issues/482 for more details.
+'''
+return_type = 'GPUPromise[list[GPUAdapter]]'
+args = {}
+
+[classes.GPU.methods.enumerate_adapters_sync]
+doc = 'Get a list of adapter objects available on the current system.'
+return_type = 'list[GPUAdapter]'
+args = {}
+
+[classes.GPU.methods.get_preferred_canvas_format]
+doc = '''
+Not implemented in wgpu-py; use `GPUCanvasContext.get_preferred_format()` instead.
+
+The WebGPU spec defines this function, but in wgpu there are different
+kinds of canvases which may each prefer/support a different format.
+'''
+
+[classes.GPU.methods.get_canvas_context]
+doc = '''
+Get the `GPUCanvasContext` object for the appropriate backend.
+
+Note that the recommended way to get a context is to instead use the ``rendercanvas`` library.
+
+The ``present_info`` dict should have a ``window`` field containing the
+window id. On Linux there should also be ``platform`` field to
+distinguish between "wayland" and "x11", and a ``display`` field for the
+display id. On Windows, ``platform`` can be "swapchainpanel" to render
+into a WinUI ``SwapChainPanel``, with ``window`` a pointer to its
+``ISwapChainPanelNative`` COM interface. Only D3D12 adapters can present
+to a panel; pass the context as ``canvas`` to ``request_adapter_sync()``
+to get one. For the Pyodide backend, the ``window`` is the ``<canvas>``
+object.
+'''
+return_type = 'GPUCanvasContext'
+args.present_info.doc = 'The low-level presentation info.'
+args.present_info.type = 'dict'
+args.present_info.default = ''
 
 # ---- GPUAdapterInfo ------------------------------------------------------------------------------
 
@@ -115,7 +182,7 @@ methods.copy_external_image_to_texture = 'REMOVE'
 
 [classes.GPUQueue.methods.read_buffer]
 doc = '''
-Takes the data contents of the buffer and return them as a memoryview.
+Read the contents of the buffer and return them as a memoryview.
 
 This copies the data in the given buffer to a temporary buffer
 and then maps that buffer to read the data. The given buffer's
@@ -138,13 +205,13 @@ args.size.default = 'None'
 
 [classes.GPUQueue.methods.read_texture]
 doc = '''
-Takes the data contents and schedules a write operation of
-these contents to the destination texture in the queue. A
-snapshot of the data is taken; any changes to the data after
-this function is called do not affect the texture contents.
+Reads the contents of the texture and return them as a memoryview.
 
 Unlike `GPUCommandEncoder.copyBufferToTexture()`, there is
-no alignment requirement on `bytes_per_row`.
+no alignment requirement on `bytes_per_row`, although in the
+current implementation there will be a performance penalty if
+``bytes_per_row`` is not a multiple of 256 (because we'll be
+copying data row-by-row in Python).
 '''
 return_type = 'GPUTexture'
 args.source.doc = "A dict with fields: 'texture' (a texture object), 'origin' (a 3-tuple), 'mip_level' (an int, default 0)."
@@ -173,15 +240,24 @@ doc = 'The adapter object corresponding to this device.'
 type = 'GPUAdapter'
 
 [classes.GPUDevice.methods.create_buffer_with_data]
+doc = '''
+"Create a `GPUBuffer` object initialized with the given data.
+
+This is a convenience function that creates a mapped buffer,
+writes the given data to it, and then unmaps the buffer.
+'''
 return_type = 'GPUBuffer'
+args.label.doc = "The buffer's string label"
 args.label.type = 'str'
 args.label.default = '""'
 args.label.kwonly = true
 
+args.data.doc = "The buffer's (initial) data. Any object supporting the Python buffer protocol."
 args.data.type = 'ArrayLike'
 args.data.default = ''
 args.data.kwonly = true
 
+args.usage.doc = 'The usage flags for the buffer, which define how the buffer may be used.'
 args.usage.type = 'flags.BufferUsage'
 args.usage.default = ''
 args.usage.kwonly = true
@@ -199,19 +275,15 @@ This method must only be called when the buffer is in a mapped state.
 This is the Python alternative to WebGPU's ``getMappedRange``.
 Returns a memoryview that is a copy of the mapped data (it won't
 become invalid when the buffer is ummapped).
+
+Also see `GPUBuffer.write_mapped()`, `GPUQueue.read_buffer()` and `GPUQueue.write_buffer()`.
 '''
 return_type = 'ArrayLike'
-args.buffer_offset.doc = '''
-the buffer offset in bytes.
-Must be at least as large as the offset specified in ``map()``. The default
-is the offset of the mapped range.
-"'''
+args.buffer_offset.doc = 'the buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. The default is the offset of the mapped range.'
 args.buffer_offset.type = 'int | None'
 args.buffer_offset.default = 'None'
 
-args.size.doc = '''
-The resulting range must fit into the range specified in ``map()``. The default is as large as the mapped range allows.
-'''
+args.size.doc = 'The resulting range must fit into the range specified in ``map()``. The default is as large as the mapped range allows.'
 args.size.type = 'int | None'
 args.size.default = 'None'
 
