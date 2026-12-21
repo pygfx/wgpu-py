@@ -3413,7 +3413,7 @@
             "data": {
               "type": "ArrayLike",
               "default": "",
-              "doc": "The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array)."
+              "doc": "The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array). Must be contiguous."
             },
             "data_offset": {
               "type": "int",
@@ -3439,7 +3439,7 @@
             "data": {
               "type": "ArrayLike",
               "default": "",
-              "doc": "The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array)."
+              "doc": "The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array). Must be contiguous."
             },
             "data_layout": {
               "type": "structs.TexelCopyBufferLayout",

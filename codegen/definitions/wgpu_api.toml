@@ -4060,7 +4060,7 @@ args.buffer_offset.doc = 'The offset in bytes in the buffer where the data is wr
 args.buffer_offset.type = 'int'
 args.buffer_offset.default = ''
 
-args.data.doc = 'The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array).'
+args.data.doc = 'The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array). Must be contiguous.'
 args.data.type = 'ArrayLike'
 args.data.default = ''
 
@@ -4084,7 +4084,7 @@ args.destination.doc = 'A `structs.TexelCopyTextureInfo` describing the part of 
 args.destination.type = 'structs.TexelCopyTextureInfo'
 args.destination.default = ''
 
-args.data.doc = 'The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array).'
+args.data.doc = 'The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array). Must be contiguous.'
 args.data.type = 'ArrayLike'
 args.data.default = ''
 

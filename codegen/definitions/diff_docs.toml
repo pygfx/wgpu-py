@@ -2765,7 +2765,7 @@ args.buffer.doc = 'The `GPUBuffer` to write to.'
 
 args.buffer_offset.doc = 'The offset in bytes in the buffer where the data is written.'
 
-args.data.doc = 'The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array).'
+args.data.doc = 'The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array). Must be contiguous.'
 
 args.data_offset.doc = 'The offset in the data (in elements of the data type, or bytes) where reading starts. Defaults to 0.'
 
@@ -2780,7 +2780,7 @@ Unlike `GPUCommandEncoder.copyBufferToTexture()`, there is no alignment requirem
 '''
 args.destination.doc = 'A `structs.TexelCopyTextureInfo` describing the part of the texture to write to.'
 
-args.data.doc = 'The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array).'
+args.data.doc = 'The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array). Must be contiguous.'
 
 args.data_layout.doc = 'A `structs.TexelCopyBufferLayout` describing the layout of the texel data in data.'
 
