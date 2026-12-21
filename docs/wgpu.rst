@@ -268,7 +268,7 @@ Example primitive (`.structs.PrimitiveState`):
 
     wgpu.PrimitiveState(
         topology="triangle-list", # optional
-        strip_index_format="uint32",  # see note
+        strip_index_format="uint32",  # optional
         front_face="ccw",  # optional
         cull_mode="none",  # optional
     )
