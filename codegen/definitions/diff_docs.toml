@@ -1798,7 +1798,7 @@ args.descriptor.doc = 'A `structs.BindGroupDescriptor` with the layout and the r
 doc = '''
 Create a `GPUShaderModule` from shader source code.
 
-The shader source is typically in WGSL, but on native backends, WGSL and SPIR-V are also supported.
+The shader source is typically in WGSL, but on native backends, GLSL and SPIR-V are also supported.
 '''
 args.descriptor.doc = 'A `structs.ShaderModuleDescriptor` containing the shader code.'
 
@@ -1848,7 +1848,7 @@ args.descriptor.doc = 'A `structs.CommandEncoderDescriptor`. Optional.'
 doc = '''
 Create a `GPURenderBundleEncoder`, used to pre-record a sequence of render commands that can be replayed in many render passes.
 
-In cases where the same commands are issued across multiple views or frames, using a rander bundle can improve
+In cases where the same commands are issued across multiple views or frames, using a render bundle can improve
 performance by removing the overhead of repeating the commands.
 The attachment formats given in the descriptor determine in which render passes the resulting bundle can be used.
 '''
