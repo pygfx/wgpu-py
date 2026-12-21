@@ -2247,7 +2247,10 @@
     "GPU": {
       "bases": [  ],
       "properties": {
-        "wgsl_language_features": { "type": "set", "doc": "The set of WGSL language features that are supported by the implementation." }
+        "wgsl_language_features": {
+          "type": "set[str]",
+          "doc": "The set of WGSL language features that are supported by the implementation."
+        }
       },
       "methods": {
         "request_adapter_async": {
@@ -2300,9 +2303,12 @@
     "GPUAdapter": {
       "bases": [  ],
       "properties": {
-        "features": { "type": "set", "doc": "The set of `enums.FeatureName` that the adapter supports." },
+        "features": {
+          "type": "set[enums.FeatureName]",
+          "doc": "The set of `enums.FeatureName` that the adapter supports."
+        },
         "limits": {
-          "type": "dict",
+          "type": "dict[str, int]",
           "doc": "A dict that maps limit names to the maximum values supported by the adapter."
         },
         "info": {
@@ -2344,11 +2350,11 @@
       "bases": [ "GPUObjectBase" ],
       "properties": {
         "features": {
-          "type": "set",
+          "type": "set[enums.FeatureName]",
           "doc": "The set of `enums.FeatureName` that are enabled on the device (exactly those it was created with)."
         },
         "limits": {
-          "type": "dict",
+          "type": "dict[str, int]",
           "doc": "A dict that maps limit names to the values that are in effect for the device (exactly those it was created with)."
         },
         "adapter_info": {

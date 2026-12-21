@@ -2380,7 +2380,7 @@ bases = []
 
 [classes.GPU.properties.wgsl_language_features]
 doc = 'The set of WGSL language features that are supported by the implementation.'
-type = 'set'
+type = 'set[str]'
 
 [classes.GPU.methods.request_adapter_async]
 doc = '''
@@ -2480,11 +2480,11 @@ bases = []
 
 [classes.GPUAdapter.properties.features]
 doc = 'The set of `enums.FeatureName` that the adapter supports.'
-type = 'set'
+type = 'set[enums.FeatureName]'
 
 [classes.GPUAdapter.properties.limits]
 doc = 'A dict that maps limit names to the maximum values supported by the adapter.'
-type = 'dict'
+type = 'dict[str, int]'
 
 [classes.GPUAdapter.properties.info]
 doc = 'A `GPUAdapterInfo` with information about the adapter. The values are constant over time.'
@@ -2532,11 +2532,11 @@ bases = ['GPUObjectBase']
 
 [classes.GPUDevice.properties.features]
 doc = 'The set of `enums.FeatureName` that are enabled on the device (exactly those it was created with).'
-type = 'set'
+type = 'set[enums.FeatureName]'
 
 [classes.GPUDevice.properties.limits]
 doc = 'A dict that maps limit names to the values that are in effect for the device (exactly those it was created with).'
-type = 'dict'
+type = 'dict[str, int]'
 
 [classes.GPUDevice.properties.adapter_info]
 doc = 'A `GPUAdapterInfo` with information about the adapter that this device was created from. The values are constant over time.'
