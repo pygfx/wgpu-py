@@ -530,8 +530,6 @@ class GPUAdapter:
         return self._features
 
     @property
-    # FIXME: was limits(self) -> dict[str, int | None]:
-    @property
     def limits(self) -> dict[str, int]:
         """A dict with limits for the adapter."""
         return self._limits
