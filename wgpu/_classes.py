@@ -530,7 +530,9 @@ class GPUAdapter:
         return self._features
 
     @property
-    def limits(self) -> dict[str, int | None]:
+    # FIXME: was limits(self) -> dict[str, int | None]:
+    @property
+    def limits(self) -> dict[str, int]:
         """A dict with limits for the adapter."""
         return self._limits
 
@@ -673,7 +675,7 @@ class GPUDevice(GPUObjectBase):
         return self._features
 
     @property
-    def limits(self) -> dict[str, int | None]:
+    def limits(self) -> dict[str, int]:
         """A dict with limits for this device."""
         return self._limits
 

@@ -2304,7 +2304,7 @@
           "doc": "The set of `enums.FeatureName` that the adapter supports."
         },
         "limits": {
-          "type": "dict[str, int | None]",
+          "type": "dict[str, int]",
           "doc": "A mapping of limit names to the maximum values supported by the adapter."
         },
         "info": {
@@ -2350,7 +2350,7 @@
           "doc": "The set of `enums.FeatureName` that are enabled on the device (exactly those it was created with)."
         },
         "limits": {
-          "type": "dict[str, int | None]",
+          "type": "dict[str, int]",
           "doc": "A mapping of limit names to the values that are in effect for the device (exactly those it was created with)."
         },
         "adapter_info": {

@@ -187,7 +187,7 @@ class TypeResolver:
         "ArrayBuffer": "ArrayLike",
         "WGSLLanguageFeatures": "setlike<str>",
         "GPUSupportedFeatures": "setlike<GPUFeatureName>",
-        "GPUSupportedLimits": "record<DOMString, (GPUSize64 or undefined)>",
+        "GPUSupportedLimits": "record<DOMString, GPUSize64>",
         "EventHandler": "None",
         "HTMLCanvasElement": "CanvasLike",
         "OffscreenCanvas": "CanvasLike",

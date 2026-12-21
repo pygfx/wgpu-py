@@ -1552,7 +1552,7 @@ bases = []
 type = 'set[enums.FeatureName]'
 
 [classes.GPUAdapter.properties.limits]
-type = 'dict[str, int | None]'
+type = 'dict[str, int]'
 
 [classes.GPUAdapter.properties.info]
 type = 'GPUAdapterInfo'
@@ -1571,7 +1571,7 @@ bases = ['GPUObjectBase']
 type = 'set[enums.FeatureName]'
 
 [classes.GPUDevice.properties.limits]
-type = 'dict[str, int | None]'
+type = 'dict[str, int]'
 
 [classes.GPUDevice.properties.adapter_info]
 type = 'GPUAdapterInfo'
