@@ -186,6 +186,45 @@ meta-information about the binding (type, texture dimension etc.).
 Multiple bind groups layouts are collected in a :class:`GPUPipelineLayout`,
 which represents a complete layout description for a pipeline.
 
+Example layout with buffer binding:
+
+.. code-block:: py
+
+    wgpu.BindGroupLayoutEntry(
+        binding=0,
+        visibility=wgpu.ShaderStage.COMPUTE,
+        buffer=wgpu.BufferBindingLayout(
+            type="storage",
+            has_dynamic_offset=False,  # optional
+            min_binding_size=0,  # optional
+        ),
+    )
+
+Example bind group entry dicts:
+
+.. code-block:: py
+
+    # For a sampler
+    wgpu.BindGroupEntry(
+        binding=0,
+        resource=a_sampler,
+    )
+    # For a texture view
+    wgpu.BindGroupEntry(
+        binding=1,
+        resource=a_texture_view,
+    )
+    # For a buffer
+    wgpu.BindGroupEntry(
+        binding=2,
+        resource=wgpu.BufferBinding(
+            buffer=a_buffer,
+            offset=0.,
+            size=812,
+        )
+    )
+
+
 Shaders and pipelines
 +++++++++++++++++++++
 
@@ -197,6 +236,106 @@ Shaders are represented by a :class:`GPUShaderModule`.
 Compute shaders are combined with a pipelinelayout into a :class:`GPUComputePipeline`.
 Similarly, a vertex and (optional) fragment shader are combined with a pipelinelayout
 into a :class:`GPURenderPipeline`. Both of these inherit from :class:`GPUPipelineBase`.
+
+In the examples below, the values that are marked as optional, the shown value is the default.
+
+Example vertex (`.structs.VertexState`):
+
+.. code-block:: py
+
+    wgpu.VertexState(
+        module=a_shader_module,
+        entry_point="main",
+        buffers=[
+            wgpu.VertexBufferLayout(
+                array_stride=8,
+                step_mode="vertex",  # optional
+                attributes=[
+                    wgpu.VertexAttribute(
+                        format="floar32",
+                        offset=0,
+                        shader_location=0,
+                    ),
+                    # ...
+                ],
+            ),
+        ],
+    )
+
+Example primitive (`.structs.PrimitiveState`):
+
+.. code-block:: py
+
+    wgpu.PrimitiveState(
+        topology="triangle-list", # optional
+        strip_index_format="uint32",  # see note
+        front_face="ccw",  # optional
+        cull_mode="none",  # optional
+    )
+
+Example depth_stencil (`.structs.DepthStencilState`):
+
+.. code-block:: py
+
+    wgpu.DepthStencilState(
+        format="depth24plus-stencil8",
+        depth_write_enabled=False,  # optional
+        depth_compare="less",  # optional
+        stencil_front=wgpu.StencilFaceState(  # optional
+            compare="equal",
+            fail_op="keep",
+            depth_fail_op="keep",
+            pass_op="keep",
+        ),
+        stencil_back=wgpu.StencilFaceState(  # optional
+            compare="equal",
+            fail_op="keep",
+            depth_fail_op="keep",
+            pass_op="keep",
+        ),
+        stencil_read_mask=0xFFFFFFFF,  # optional
+        stencil_write_mask=0xFFFFFFFF,  # optional
+        depth_bias=0,  # optional
+        depth_bias_clamp=0.0,  # optional
+        depth_bias_slope_scale=0.0,  # optional
+    )
+
+Example multisample (`.structs.MultisampleState`):
+
+.. code-block:: py
+
+            wgpu.MultisampleState(
+                count=1,  # optional
+                mask=0xFFFFFFFF,  # optional
+                alpha_to_coverage_enabled=False,  # optional
+            )
+
+Example fragment (`.structs.FragmentState`). The `blend` parameter can be None to disable blending (not all texture formats support blending).
+
+.. code-block:: py
+
+    wgpu.FragmentState(
+        module=a_shader_module,
+        entry_point="main",
+        targets=[
+            wgpu.ColorTargetState(
+                format="bgra8unorm-srgb",
+                blend=wgpu.BlendState(
+                    color=wgpu.BlendComponent(
+                        operation="add",
+                        src_factor="one",
+                        dst_factor="zero",
+                    ),
+                    alpha=wgpu.BlendComponent(
+                        operation="add",
+                        src_factor="one",
+                        dst_factor="zero",
+                    ),
+                ),
+            ),
+            # ...
+                            ],
+                        )
 
 Command buffers and encoders
 ++++++++++++++++++++++++++++
