@@ -9,19 +9,19 @@ def merge_defs():
 
     # Read
     webgpu = read_definition_file("webgpu.toml")
-    diff_base = read_definition_file("diff_base.toml")
     diff_docs = read_definition_file("diff_docs.toml")
+    diff_base = read_definition_file("diff_base.toml")
 
     # Combine
     print("Merging")
 
-    _report_dropped(diff_base, webgpu, "diff_base", allow_add=True)
-    _check_args(diff_base, webgpu, "diff_base")
-    api = dict_deep_merge(webgpu, diff_base)
+    _report_dropped(diff_docs, webgpu, "diff_docs", allow_add=False)
+    _check_args(diff_docs, webgpu, "diff_docs")
+    api = dict_deep_merge(webgpu, diff_docs, allow_add=False)
 
-    _report_dropped(diff_docs, api, "diff_docs", allow_add=False)
-    _check_args(diff_docs, api, "diff_docs")
-    api = dict_deep_merge(api, diff_docs, allow_add=False)
+    _report_dropped(diff_base, api, "diff_base", allow_add=True)
+    _check_args(diff_base, api, "diff_base")
+    api = dict_deep_merge(api, diff_base)
 
     print("Adding async props and methods")
     add_sync_properties_and_methods(api)

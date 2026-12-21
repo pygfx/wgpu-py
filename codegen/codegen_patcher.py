@@ -62,11 +62,19 @@ def get_signature_and_docstring_from_arg_dict(
         doc_line += f"\n{indent}Arguments:\n{indent}"
     for arg_name, arg_dict in args_dict.items():
         arg_type = arg_dict["type"]
-        arg_doc = arg_dict.get("doc", "").strip() or "-"
+        arg_doc = arg_dict.get("doc", None)
+        if arg_doc is None:
+            arg_doc = ""
+            print(f"Missing doc for {arg_name} in {name}.")
+        if "\n" in arg_doc:
+            # Put it on a single line. First reduce the split to only the newline, than replace that with a space.
+            for ws in ("\n    ", "\n    ", "\n  ", "\n ", "    \n", "  \n", " \n"):
+                arg_doc = arg_doc.replace(ws, "\n")
+            arg_doc = arg_doc.replace("\n", " ").strip()
         arg_default = arg_dict.get("default", "")
         # Auto-mention the default value, so the field doc does not have to.
         if arg_default and "default" not in arg_doc.lower():
-            arg_doc += f" Default {arg_default}."
+            arg_doc += f" Defaults to {arg_default}."
         doc_line += f"    {arg_name} ({arg_type}): {arg_doc}\n{indent}"
     doc_line += '"""'
 

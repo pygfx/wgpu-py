@@ -27,7 +27,7 @@ def patch_api():
         code = part1 + line + part2
 
     # Patch!
-    for patcher in [CommentRemover(), ApiPatcher(api, True, include_docs=True)]:
+    for patcher in [CommentRemover(), ApiPatcher(api, True)]:
         patcher.apply(code)
         code = patcher.dumps()
 
