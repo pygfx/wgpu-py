@@ -2439,7 +2439,7 @@
               "doc": "A `structs.ShaderModuleDescriptor` containing the shader code."
             }
           },
-          "doc": "Create a `GPUShaderModule` from shader source code.\n\nThe shader source is typically in WGSL, but on native backends, WGSL and SPIR-V are also supported.\n"
+          "doc": "Create a `GPUShaderModule` from shader source code.\n\nThe shader source is typically in WGSL, but on native backends, GLSL and SPIR-V are also supported.\n"
         },
         "create_compute_pipeline": {
           "return_type": "GPUComputePipeline",
@@ -2505,7 +2505,7 @@
               "doc": "A `structs.RenderBundleEncoderDescriptor` describing the attachment formats."
             }
           },
-          "doc": "Create a `GPURenderBundleEncoder`, used to pre-record a sequence of render commands that can be replayed in many render passes.\n\nIn cases where the same commands are issued across multiple views or frames, using a rander bundle can improve\nperformance by removing the overhead of repeating the commands.\nThe attachment formats given in the descriptor determine in which render passes the resulting bundle can be used.\n"
+          "doc": "Create a `GPURenderBundleEncoder`, used to pre-record a sequence of render commands that can be replayed in many render passes.\n\nIn cases where the same commands are issued across multiple views or frames, using a render bundle can improve\nperformance by removing the overhead of repeating the commands.\nThe attachment formats given in the descriptor determine in which render passes the resulting bundle can be used.\n"
         },
         "create_query_set": {
           "return_type": "GPUQuerySet",
