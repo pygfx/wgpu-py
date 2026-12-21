@@ -360,7 +360,7 @@ args.dynamic_offsets_data_length.default = 'None'
 
 [classes.DrawCancelled]
 doc = '''
-An excepion raised to cancel a draw when the surface texture could not be obtained,
+An exception raised to cancel a draw when the surface texture could not be obtained,
 e.g. because the window is hidden or occluded.
 '''
 bases = ['Exception']

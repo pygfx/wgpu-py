@@ -3627,7 +3627,7 @@
       "doc": "An error that signals that an operation failed for a reason that is not caused by incorrect usage, e.g. an implementation-specific limit.\n\nCaptured by error scopes with `enums.ErrorFilter.internal`.\n"
     },
     "DrawCancelled": {
-      "doc": "An excepion raised to cancel a draw when the surface texture could not be obtained,\ne.g. because the window is hidden or occluded.\n",
+      "doc": "An exception raised to cancel a draw when the surface texture could not be obtained,\ne.g. because the window is hidden or occluded.\n",
       "bases": [ "Exception" ],
       "properties": {  },
       "methods": {  }
