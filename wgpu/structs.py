@@ -113,7 +113,7 @@ def RequestAdapterOptions(
         feature_level (str): The feature level to request: 'core' (default) or 'compatibility'. Core implies the default limits and `enums.FeatureName.core_features_and_limits`; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned.
         power_preference (enums.PowerPreference | None): Hint for the kind of adapter to select, see `enums.PowerPreference`. It may influence which adapter is chosen (mainly in multi-GPU systems), but never whether an adapter is returned. Default None.
         force_fallback_adapter (bool): If true, only a fallback adapter may be returned (no adapter if unsupported). If false, a fallback adapter may still be returned; check the is_fallback_adapter property of `GPUAdapterInfo` to avoid it. Default False.
-        canvas (CanvasLike | None): - Default None.
+        canvas (CanvasLike | None): The canvas or context that the adapter should be able to render to. This can typically be left to None. If given, it must be a `GPUCanvasContext` or `RenderCanvas`. Default None.
     """
     d = cast(types.RequestAdapterOptions, StructDict("RequestAdapterOptions"))
     if feature_level is not None:
@@ -142,8 +142,8 @@ def DeviceDescriptor(
 
     Arguments:
         label (str): A human-readable label for the device, used in debugging and error messages. Default "".
-        required_features (Sequence[enums.FeatureName]): A list of `enums.FeatureName` that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device. Default ().
-        required_limits (dict[str, int | None] | None): A mapping of limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter.
+        required_features (Sequence[enums.FeatureName]): A set of `enums.FeatureName` that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device. Default ().
+        required_limits (dict[str, int | None] | None): A dict that maps limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter.
         default_queue (structs.QueueDescriptor | None): A `structs.QueueDescriptor` with options for the default queue of the device.
     """
     d = cast(types.DeviceDescriptor, StructDict("DeviceDescriptor"))
@@ -175,7 +175,7 @@ def BufferDescriptor(
         label (str): A human-readable label for the buffer, used in debugging and error messages. Default "".
         size (int): The size of the buffer in bytes.
         usage (flags.BufferUsage): The allowed usages of the buffer, a combination of `flags.BufferUsage`.
-        mapped_at_creation (bool): If true, the buffer is created in a mapped state so GPUBuffer.get_mapped_range() can be called immediately, which is useful to set initial data. This is allowed even without `flags.BufferUsage.MAP_READ` or `flags.BufferUsage.MAP_WRITE`. The size must then be a multiple of 4. Default False.
+        mapped_at_creation (bool): If true, the buffer is created in a mapped state, which is useful to set initial data. This is allowed even without `flags.BufferUsage.MAP_READ` or `flags.BufferUsage.MAP_WRITE`. The size must then be a multiple of 4. Default False.
     """
     d = cast(types.BufferDescriptor, StructDict("BufferDescriptor"))
     if label is not None:
@@ -744,7 +744,7 @@ def ProgrammableStage(
     Arguments:
         module (GPUShaderModule): The `GPUShaderModule` containing the shader code.
         entry_point (str | None): The name of the entry point function in the shader. Optional if the module has only one entry point for this stage. Default None.
-        constants (dict[str, float] | None): A mapping of the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error. Default None.
+        constants (dict[str, float] | None): A dict that maps the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error. Default None.
     """
     d = cast(types.ProgrammableStage, StructDict("ProgrammableStage"))
     if module is not None:
@@ -803,10 +803,10 @@ def RenderPipelineDescriptor(
         label (str): A human-readable label for the pipeline, used in debugging and error messages. Default "".
         layout (GPUPipelineLayout | enums.AutoLayoutMode): The `GPUPipelineLayout` for the pipeline, or `enums.AutoLayoutMode.auto` to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.
         vertex (structs.VertexState): A `structs.VertexState` describing the vertex shader and vertex buffers.
-        primitive (structs.PrimitiveState | None): A `structs.PrimitiveState` describing how primitives are assembled and rasterized. Default None.
+        primitive (structs.PrimitiveState | None): A `structs.PrimitiveState` describing how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values `[1, 2, 65535, 4, 5, 6]`` of type "uint16" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to "line" or "point". To do so, the primitive state must be given as a dict, and the the device must be requested with the native-only features "polygon-mode-line" or "polygon-mode-point". Default None.
         depth_stencil (structs.DepthStencilState | None): An optional `structs.DepthStencilState`. If omitted, the pipeline does not use a depth-stencil attachment. Default None.
         multisample (structs.MultisampleState | None): A `structs.MultisampleState` describing multisampling. Default None.
-        fragment (structs.FragmentState | None): An optional `structs.FragmentState` describing the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes). Default None.
+        fragment (structs.FragmentState | None): An optional `structs.FragmentState` describing the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes). It still performs rasterization and produces depth values based on the vertex position output. The depth testing and stencil operations can still be used. Default None.
     """
     d = cast(types.RenderPipelineDescriptor, StructDict("RenderPipelineDescriptor"))
     if label is not None:
@@ -904,7 +904,7 @@ def FragmentState(
     Arguments:
         module (GPUShaderModule): The `GPUShaderModule` containing the fragment shader code.
         entry_point (str | None): The name of the fragment entry point in the shader. Optional if the module has only one fragment entry point. Default None.
-        constants (dict[str, float] | None): A mapping of the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error. Default None.
+        constants (dict[str, float] | None): A dict that maps the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error. Default None.
         targets (Sequence[structs.ColorTargetState]): A list of `structs.ColorTargetState` (or None for unused slots), one for each color attachment.
     """
     d = cast(types.FragmentState, StructDict("FragmentState"))
@@ -1098,7 +1098,7 @@ def VertexState(
     Arguments:
         module (GPUShaderModule): The `GPUShaderModule` containing the vertex shader code.
         entry_point (str | None): The name of the vertex entry point in the shader. Optional if the module has only one vertex entry point. Default None.
-        constants (dict[str, float] | None): A mapping of the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error. Default None.
+        constants (dict[str, float] | None): A dict that maps the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error. Default None.
         buffers (Sequence[structs.VertexBufferLayout]): A list of `structs.VertexBufferLayout` (or None for unused slots) describing the vertex buffers. Default ().
     """
     d = cast(types.VertexState, StructDict("VertexState"))

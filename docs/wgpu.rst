@@ -58,14 +58,14 @@ Further changes:
 * Removed: the ``GPUSupportedLimits`` class.
 * Removed: the ``GPUSupportedFeatures`` class.
 * Removed: the ``WGSLLanguageFeatures`` class.
-* Added: the ``GPU.enumerate_adapters_async`` method.
-* Added: the ``GPU.enumerate_adapters_sync`` method.
-* Added: the ``GPU.get_canvas_context`` method.
 * Removed: the ``GPUCanvasContext.canvas`` property.
 * Added: the ``GPUCanvasContext.physical_size`` property.
 * Added: the ``GPUCanvasContext.set_physical_size`` method.
 * Added: the ``GPUCanvasContext.get_preferred_format`` method.
 * Added: the ``GPUCanvasContext.present`` method.
+* Added: the ``GPU.enumerate_adapters_async`` method.
+* Added: the ``GPU.enumerate_adapters_sync`` method.
+* Added: the ``GPU.get_canvas_context`` method.
 * Changed: the ``GPUAdapterInfo`` class now inherits from ``dict``.
 * Added: the ``GPUObjectBase.uid`` property.
 * Added: the ``GPUAdapter.summary`` property.
