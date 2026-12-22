@@ -80,8 +80,9 @@ def test_enums_and_flags_and_structs():
     # Flag groups show their field names (in uppercase)
     assert "STORAGE" in repr(wgpu.BufferUsage)
 
-    # Structs are factory functions that produce dicts
+    # Structs are classes that produce dicts
     assert callable(wgpu.structs.DeviceDescriptor)
+    assert issubclass(wgpu.structs.DeviceDescriptor, dict)
     instance = wgpu.structs.DeviceDescriptor()
     assert isinstance(instance, dict)
     assert instance["required_features"] == ()

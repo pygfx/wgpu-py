@@ -168,7 +168,8 @@ def write_structs(structs_dict):
 
         # The constructor
         pylines.append(f"    def __new__(\n    {sig},\n) -> types.{name}:")
-        pylines.append("        d = super().__new__(cls, ")
+        pylines.append("        d = super().__new__(cls)")
+        pylines.append("        d.update(")
         for field_name in fields.keys():
             pylines.append(f"            {field_name} = {field_name},")
         pylines.append("        )")

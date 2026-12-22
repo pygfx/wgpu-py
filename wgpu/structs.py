@@ -46,7 +46,7 @@ class StructDict(dict):
     """A plain dict, except that its repr shows the name of the struct."""
 
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        pass  # The __new__ methods already populate the dict
 
     def __repr__(self):
         fields = ", ".join(f"{key}={val!r}" for key, val in self.items())
@@ -168,8 +168,8 @@ class RequestAdapterOptions(StructDict):
         force_fallback_adapter: bool = False,
         canvas: CanvasLike | None = None,
     ) -> types.RequestAdapterOptions:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             feature_level=feature_level,
             power_preference=power_preference,
             force_fallback_adapter=force_fallback_adapter,
@@ -200,8 +200,8 @@ class DeviceDescriptor(StructDict):
         required_limits: dict[str, int | None] | None = None,
         default_queue: types.QueueDescriptor | None = None,
     ) -> types.DeviceDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             required_features=required_features,
             required_limits=required_limits,
@@ -232,8 +232,8 @@ class BufferDescriptor(StructDict):
         usage: types.BufferUsage,
         mapped_at_creation: bool = False,
     ) -> types.BufferDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             size=size,
             usage=usage,
@@ -274,8 +274,8 @@ class TextureDescriptor(StructDict):
         view_formats: Sequence[types.TextureFormat] = (),
         texture_binding_view_dimension: types.TextureViewDimension | None = None,
     ) -> types.TextureDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             size=size,
             mip_level_count=mip_level_count,
@@ -324,8 +324,8 @@ class TextureViewDescriptor(StructDict):
         array_layer_count: int | None = None,
         swizzle: str = "rgba",
     ) -> types.TextureViewDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             format=format,
             dimension=dimension,
@@ -360,8 +360,8 @@ class ExternalTextureDescriptor(StructDict):
         source: ArrayLike | object,
         color_space: str = "srgb",
     ) -> types.ExternalTextureDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             source=source,
             color_space=color_space,
@@ -405,8 +405,8 @@ class SamplerDescriptor(StructDict):
         compare: types.CompareFunction | None = None,
         max_anisotropy: int = 1,
     ) -> types.SamplerDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             address_mode_u=address_mode_u,
             address_mode_v=address_mode_v,
@@ -440,8 +440,8 @@ class BindGroupLayoutDescriptor(StructDict):
         label: str = "",
         entries: Sequence[types.BindGroupLayoutEntry],
     ) -> types.BindGroupLayoutDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             entries=entries,
         )
@@ -475,8 +475,8 @@ class BindGroupLayoutEntry(StructDict):
         texture: types.TextureBindingLayout | None = None,
         storage_texture: types.StorageTextureBindingLayout | None = None,
     ) -> types.BindGroupLayoutEntry:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             binding=binding,
             visibility=visibility,
             buffer=buffer,
@@ -507,8 +507,8 @@ class BufferBindingLayout(StructDict):
         has_dynamic_offset: bool = False,
         min_binding_size: int = 0,
     ) -> types.BufferBindingLayout:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             type=type,
             has_dynamic_offset=has_dynamic_offset,
             min_binding_size=min_binding_size,
@@ -532,8 +532,8 @@ class SamplerBindingLayout(StructDict):
         *,
         type: types.SamplerBindingType = "filtering",
     ) -> types.SamplerBindingLayout:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             type=type,
         )
         return cast(types.SamplerBindingLayout, d)
@@ -559,8 +559,8 @@ class TextureBindingLayout(StructDict):
         view_dimension: types.TextureViewDimension = "2d",
         multisampled: bool = False,
     ) -> types.TextureBindingLayout:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             sample_type=sample_type,
             view_dimension=view_dimension,
             multisampled=multisampled,
@@ -588,8 +588,8 @@ class StorageTextureBindingLayout(StructDict):
         format: types.TextureFormat,
         view_dimension: types.TextureViewDimension = "2d",
     ) -> types.StorageTextureBindingLayout:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             access=access,
             format=format,
             view_dimension=view_dimension,
@@ -617,8 +617,8 @@ class BindGroupDescriptor(StructDict):
         layout: classes.GPUBindGroupLayout,
         entries: Sequence[types.BindGroupEntry],
     ) -> types.BindGroupDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             layout=layout,
             entries=entries,
@@ -649,8 +649,8 @@ class BindGroupEntry(StructDict):
         | object
         | types.BufferBinding,
     ) -> types.BindGroupEntry:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             binding=binding,
             resource=resource,
         )
@@ -677,8 +677,8 @@ class BufferBinding(StructDict):
         offset: int = 0,
         size: int | None = None,
     ) -> types.BufferBinding:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             buffer=buffer,
             offset=offset,
             size=size,
@@ -706,8 +706,8 @@ class PipelineLayoutDescriptor(StructDict):
         bind_group_layouts: Sequence[classes.GPUBindGroupLayout],
         immediate_size: int = 0,
     ) -> types.PipelineLayoutDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             bind_group_layouts=bind_group_layouts,
             immediate_size=immediate_size,
@@ -735,8 +735,8 @@ class ShaderModuleDescriptor(StructDict):
         code: str,
         compilation_hints: Sequence[types.ShaderModuleCompilationHint] = (),
     ) -> types.ShaderModuleDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             code=code,
             compilation_hints=compilation_hints,
@@ -763,8 +763,8 @@ class ShaderModuleCompilationHint(StructDict):
         entry_point: str,
         layout: classes.GPUPipelineLayout | types.AutoLayoutMode | None = None,
     ) -> types.ShaderModuleCompilationHint:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             entry_point=entry_point,
             layout=layout,
         )
@@ -787,8 +787,8 @@ class PipelineErrorInit(StructDict):
         *,
         reason: types.PipelineErrorReason,
     ) -> types.PipelineErrorInit:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             reason=reason,
         )
         return cast(types.PipelineErrorInit, d)
@@ -815,8 +815,8 @@ class ProgrammableStage(StructDict):
         entry_point: str | None = None,
         constants: dict[str, float] | None = None,
     ) -> types.ProgrammableStage:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             module=module,
             entry_point=entry_point,
             constants=constants,
@@ -844,8 +844,8 @@ class ComputePipelineDescriptor(StructDict):
         layout: classes.GPUPipelineLayout | types.AutoLayoutMode,
         compute: types.ProgrammableStage,
     ) -> types.ComputePipelineDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             layout=layout,
             compute=compute,
@@ -881,8 +881,8 @@ class RenderPipelineDescriptor(StructDict):
         multisample: types.MultisampleState | None = None,
         fragment: types.FragmentState | None = None,
     ) -> types.RenderPipelineDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             layout=layout,
             vertex=vertex,
@@ -918,8 +918,8 @@ class PrimitiveState(StructDict):
         cull_mode: types.CullMode = "none",
         unclipped_depth: bool = False,
     ) -> types.PrimitiveState:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             topology=topology,
             strip_index_format=strip_index_format,
             front_face=front_face,
@@ -949,8 +949,8 @@ class MultisampleState(StructDict):
         mask: int = 0xFFFFFFFF,
         alpha_to_coverage_enabled: bool = False,
     ) -> types.MultisampleState:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             count=count,
             mask=mask,
             alpha_to_coverage_enabled=alpha_to_coverage_enabled,
@@ -980,8 +980,8 @@ class FragmentState(StructDict):
         constants: dict[str, float] | None = None,
         targets: Sequence[types.ColorTargetState],
     ) -> types.FragmentState:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             module=module,
             entry_point=entry_point,
             constants=constants,
@@ -1010,8 +1010,8 @@ class ColorTargetState(StructDict):
         blend: types.BlendState | None = None,
         write_mask: types.ColorWrite = 0xF,
     ) -> types.ColorTargetState:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             format=format,
             blend=blend,
             write_mask=write_mask,
@@ -1037,8 +1037,8 @@ class BlendState(StructDict):
         color: types.BlendComponent,
         alpha: types.BlendComponent,
     ) -> types.BlendState:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             color=color,
             alpha=alpha,
         )
@@ -1065,8 +1065,8 @@ class BlendComponent(StructDict):
         src_factor: types.BlendFactor = "one",
         dst_factor: types.BlendFactor = "zero",
     ) -> types.BlendComponent:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             operation=operation,
             src_factor=src_factor,
             dst_factor=dst_factor,
@@ -1108,8 +1108,8 @@ class DepthStencilState(StructDict):
         depth_bias_slope_scale: float = 0,
         depth_bias_clamp: float = 0,
     ) -> types.DepthStencilState:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             format=format,
             depth_write_enabled=depth_write_enabled,
             depth_compare=depth_compare,
@@ -1146,8 +1146,8 @@ class StencilFaceState(StructDict):
         depth_fail_op: types.StencilOperation = "keep",
         pass_op: types.StencilOperation = "keep",
     ) -> types.StencilFaceState:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             compare=compare,
             fail_op=fail_op,
             depth_fail_op=depth_fail_op,
@@ -1178,8 +1178,8 @@ class VertexState(StructDict):
         constants: dict[str, float] | None = None,
         buffers: Sequence[types.VertexBufferLayout] = (),
     ) -> types.VertexState:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             module=module,
             entry_point=entry_point,
             constants=constants,
@@ -1208,8 +1208,8 @@ class VertexBufferLayout(StructDict):
         step_mode: types.VertexStepMode = "vertex",
         attributes: Sequence[types.VertexAttribute],
     ) -> types.VertexBufferLayout:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             array_stride=array_stride,
             step_mode=step_mode,
             attributes=attributes,
@@ -1237,8 +1237,8 @@ class VertexAttribute(StructDict):
         offset: int,
         shader_location: int,
     ) -> types.VertexAttribute:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             format=format,
             offset=offset,
             shader_location=shader_location,
@@ -1266,8 +1266,8 @@ class TexelCopyBufferLayout(StructDict):
         bytes_per_row: int | None = None,
         rows_per_image: int | None = None,
     ) -> types.TexelCopyBufferLayout:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             offset=offset,
             bytes_per_row=bytes_per_row,
             rows_per_image=rows_per_image,
@@ -1298,8 +1298,8 @@ class TexelCopyBufferInfo(StructDict):
         rows_per_image: int | None = None,
         buffer: classes.GPUBuffer,
     ) -> types.TexelCopyBufferInfo:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             offset=offset,
             bytes_per_row=bytes_per_row,
             rows_per_image=rows_per_image,
@@ -1331,8 +1331,8 @@ class TexelCopyTextureInfo(StructDict):
         origin: tuple[int, int, int] | None = None,
         aspect: types.TextureAspect = "all",
     ) -> types.TexelCopyTextureInfo:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             texture=texture,
             mip_level=mip_level,
             origin=origin,
@@ -1357,8 +1357,8 @@ class CommandBufferDescriptor(StructDict):
         *,
         label: str = "",
     ) -> types.CommandBufferDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
         )
         return cast(types.CommandBufferDescriptor, d)
@@ -1380,8 +1380,8 @@ class CommandEncoderDescriptor(StructDict):
         *,
         label: str = "",
     ) -> types.CommandEncoderDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
         )
         return cast(types.CommandEncoderDescriptor, d)
@@ -1407,8 +1407,8 @@ class ComputePassTimestampWrites(StructDict):
         beginning_of_pass_write_index: int | None = None,
         end_of_pass_write_index: int | None = None,
     ) -> types.ComputePassTimestampWrites:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             query_set=query_set,
             beginning_of_pass_write_index=beginning_of_pass_write_index,
             end_of_pass_write_index=end_of_pass_write_index,
@@ -1434,8 +1434,8 @@ class ComputePassDescriptor(StructDict):
         label: str = "",
         timestamp_writes: types.ComputePassTimestampWrites | None = None,
     ) -> types.ComputePassDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             timestamp_writes=timestamp_writes,
         )
@@ -1462,8 +1462,8 @@ class RenderPassTimestampWrites(StructDict):
         beginning_of_pass_write_index: int | None = None,
         end_of_pass_write_index: int | None = None,
     ) -> types.RenderPassTimestampWrites:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             query_set=query_set,
             beginning_of_pass_write_index=beginning_of_pass_write_index,
             end_of_pass_write_index=end_of_pass_write_index,
@@ -1497,8 +1497,8 @@ class RenderPassDescriptor(StructDict):
         timestamp_writes: types.RenderPassTimestampWrites | None = None,
         max_draw_count: int = 50000000,
     ) -> types.RenderPassDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             color_attachments=color_attachments,
             depth_stencil_attachment=depth_stencil_attachment,
@@ -1535,8 +1535,8 @@ class RenderPassColorAttachment(StructDict):
         load_op: types.LoadOp,
         store_op: types.StoreOp,
     ) -> types.RenderPassColorAttachment:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             view=view,
             depth_slice=depth_slice,
             resolve_target=resolve_target,
@@ -1579,8 +1579,8 @@ class RenderPassDepthStencilAttachment(StructDict):
         stencil_store_op: types.StoreOp | None = None,
         stencil_read_only: bool = False,
     ) -> types.RenderPassDepthStencilAttachment:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             view=view,
             depth_clear_value=depth_clear_value,
             depth_load_op=depth_load_op,
@@ -1617,8 +1617,8 @@ class RenderPassLayout(StructDict):
         depth_stencil_format: types.TextureFormat | None = None,
         sample_count: int = 1,
     ) -> types.RenderPassLayout:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             color_formats=color_formats,
             depth_stencil_format=depth_stencil_format,
@@ -1643,8 +1643,8 @@ class RenderBundleDescriptor(StructDict):
         *,
         label: str = "",
     ) -> types.RenderBundleDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
         )
         return cast(types.RenderBundleDescriptor, d)
@@ -1677,8 +1677,8 @@ class RenderBundleEncoderDescriptor(StructDict):
         depth_read_only: bool = False,
         stencil_read_only: bool = False,
     ) -> types.RenderBundleEncoderDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             color_formats=color_formats,
             depth_stencil_format=depth_stencil_format,
@@ -1705,8 +1705,8 @@ class QueueDescriptor(StructDict):
         *,
         label: str = "",
     ) -> types.QueueDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
         )
         return cast(types.QueueDescriptor, d)
@@ -1732,8 +1732,8 @@ class QuerySetDescriptor(StructDict):
         type: types.QueryType,
         count: int,
     ) -> types.QuerySetDescriptor:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             label=label,
             type=type,
             count=count,
@@ -1757,8 +1757,8 @@ class CanvasToneMapping(StructDict):
         *,
         mode: types.CanvasToneMappingMode = "standard",
     ) -> types.CanvasToneMapping:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             mode=mode,
         )
         return cast(types.CanvasToneMapping, d)
@@ -1792,8 +1792,8 @@ class CanvasConfiguration(StructDict):
         tone_mapping: types.CanvasToneMapping | None = None,
         alpha_mode: types.CanvasAlphaMode = "opaque",
     ) -> types.CanvasConfiguration:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             device=device,
             format=format,
             usage=usage,
@@ -1821,8 +1821,8 @@ class UncapturedErrorEventInit(StructDict):
         *,
         error: classes.GPUError,
     ) -> types.UncapturedErrorEventInit:
-        d = super().__new__(
-            cls,
+        d = super().__new__(cls)
+        d.update(
             error=error,
         )
         return cast(types.UncapturedErrorEventInit, d)
