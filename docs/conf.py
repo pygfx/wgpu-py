@@ -23,6 +23,7 @@ os.environ["RENDERCANVAS_FORCE_OFFSCREEN"] = "true"
 
 # Load wgpu so autodoc can query docstrings
 import wgpu  # noqa: E402
+import wgpu._classes  # noqa: E402
 import wgpu.utils.compute  # noqa: E402
 import wgpu.utils.glfw_present_info  # noqa: E402
 
@@ -102,16 +103,23 @@ for module, hide_class_signature in [(wgpu.classes, True)]:
                 method.__doc__ = docs or None
 
 # In the code we use aliases (e.g. types.TextureFormat) for what are often huge Literal types.
-# For function arguments, wwe can make Sphinx use the names instead of expanding the literal.
-autodoc_type_aliases = {f"types.{n}": f"types.{n}" for n in wgpu.types.__all__}
+# Sphinx expands such annotations into the actual (huge) literal, or into its own
+# TypeAliasForwardRef pseudo-type. Both are silly. We need a couple of fixes to mitigate this.
 
-# The above does not work for enum fields, so we clear their annotations.
+# By removing the "types" module from the module globals, Sphinx cannot evaluate
+# the annotations, and falls back to showing them as written in the source.
+for module in (wgpu._classes, wgpu.structs):
+    vars(module).pop("types", None)
+
+# Enum fields are annotated with a Literal type too. These annotations are already
+# evaluated at import so we clear them, so they don't show up in the docs.
 for cls in list(vars(wgpu.enums).values()):
     if isinstance(cls, type) and issubclass(cls, wgpu.enums.Enum):
         cls.__annotations__ = {}
 
-# Further, autodoc_use_type_comments must be off: sphinx would otherwise re-obtain annotations from the source,
-# restoring what we cleared here. The project does not use type comments, so it does not affect anything else.
+# Further, autodoc_use_type_comments must be off: sphinx would otherwise re-obtain
+# annotations from the source, restoring what we cleared here. The project does
+# not use type comments, so it does not affect anything else.
 autodoc_use_type_comments = False
 
 
