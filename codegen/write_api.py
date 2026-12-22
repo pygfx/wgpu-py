@@ -235,5 +235,6 @@ def write_types(enums_dict, flags_dict, structs_dict):
     code = format_code("\n".join(pylines))
     write_file(code, "wgpu", "types.py")
 
+
 if __name__ == "__main__":
     write_api()
