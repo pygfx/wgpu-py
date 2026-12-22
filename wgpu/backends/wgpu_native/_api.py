@@ -317,7 +317,9 @@ def check_struct(struct_name, d):
         if invalid_keys:
             raise ValueError(f"Invalid keys in {struct_name}: {invalid_keys}")
     else:
-        raise TypeError(f"Expecting a dict for {struct_name}, but got {d!r}")
+        raise TypeError(
+            f"Expecting a {struct_name} dict or a plain dict, but got {d!r}"
+        )
 
 
 def _get_limits(id: int, device: bool = False, adapter: bool = False):
