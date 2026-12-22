@@ -308,9 +308,11 @@ def feature_flag_to_feature_names(flag):
 
 def check_struct(struct_name, d):
     """Check that all keys in the given dict exist in the corresponding struct."""
-    struct_func = getattr(structs, struct_name)
-    if isinstance(d, dict):
-        valid_keys = set(struct_func.__annotations__.keys()) - {"return"}
+    struct_class = getattr(structs, struct_name)
+    if isinstance(d, struct_class):
+        pass  # quick return; assume the user did not mangle the dict
+    elif isinstance(d, dict):
+        valid_keys = set(struct_class.__new__.__annotations__.keys()) - {"return"}
         invalid_keys = set(d.keys()).difference(valid_keys)
         if invalid_keys:
             raise ValueError(f"Invalid keys in {struct_name}: {invalid_keys}")
