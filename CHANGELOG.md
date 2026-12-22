@@ -22,6 +22,9 @@ Possible sections in each release:
 ### Added
 * ``wgpu.gpu.get_canvas_context()`` can render into a WinUI ``SwapChainPanel``, with ``"platform": "swapchainpanel"`` (D3D12 only).
 
+### Changed
+* Structs (from `wgpu.structs`) are now dict subclasses. Attribute access still works but is deprecated; a warning will be shown when used.
+
 
 ## [v0.33.0](https://github.com/pygfx/wgpu-py/releases/tag/v0.33.0) - 06-11-2026
 

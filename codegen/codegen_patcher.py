@@ -1,5 +1,6 @@
 import ast
 import os
+from re import L
 import tempfile
 from collections import defaultdict
 from functools import cache
@@ -15,12 +16,19 @@ def get_signature_and_docstring_from_arg_dict(
     """
     assert kind in ("struct", "method")
 
-    base_indent = "" if kind == "struct" else "    "
+    sig_indent = "    "
+    doc_indent = "        "
+    if kind == "struct":
+        sig_indent = "    "
+        doc_indent = "    "
 
     # Get list of args for signature
     arg_pieces = []
     if kind == "method":
         arg_pieces.append("self")
+    elif kind == "struct":
+        arg_pieces.append("cls")
+
     if all_kwonly:
         arg_pieces.append("*")
     for arg_name, arg_dict in args_dict.items():
@@ -46,20 +54,18 @@ def get_signature_and_docstring_from_arg_dict(
         arg_pieces.append(arg)
 
     # Build signature
-    if kind == "struct":
-        arg_pieces.append("")
-    sig_line = f"{base_indent}def {name}({', '.join(arg_pieces)})"
-    if name != "__init__":
+    func_name = "__new__" if kind == "struct" else name
+    sig_line = f"{sig_indent}def {func_name}({', '.join(arg_pieces)})"
+    if func_name != "__init__":
         sig_line += f" -> {return_type}"
     sig_line += ":"
 
     # Build the docstring
-    indent = base_indent + "    "
-    doc_line = f'{indent}"""'
+    doc_line = f'{doc_indent}"""'
     for line in doc.strip().splitlines():
-        doc_line += line.rstrip() + f"\n{indent}"
+        doc_line += line.rstrip() + f"\n{doc_indent}"
     if args_dict:
-        doc_line += f"\n{indent}Arguments:\n{indent}"
+        doc_line += f"\n{doc_indent}Arguments:\n{doc_indent}"
     for arg_name, arg_dict in args_dict.items():
         arg_type = arg_dict["type"]
         arg_doc = arg_dict.get("doc", None)
@@ -75,7 +81,10 @@ def get_signature_and_docstring_from_arg_dict(
         # Auto-mention the default value, so the field doc does not have to.
         if arg_default and "default" not in arg_doc.lower():
             arg_doc += f" Defaults to {arg_default}."
-        doc_line += f"    {arg_name} ({arg_type}): {arg_doc}\n{indent}"
+        doc_line += f"    {arg_name} ({arg_type}): {arg_doc}\n{doc_indent}"
+    if kind == "struct":
+        doc_line += f"\n{doc_indent}"
+        doc_line += f"Returns a (subclass of) dict that implements the TypedDict ``types.{name}``.\n{doc_indent}"
     doc_line += '"""'
 
     return sig_line, doc_line

@@ -215,7 +215,7 @@
         },
         "mapped": {
           "value": "mapped",
-          "doc": "The buffer is mapped and its memory can be accessed using GPUBuffer.get_mapped_range()."
+          "doc": "The buffer is mapped and its memory can be accessed using `GPUBuffer.read_mapped()` and `GPUBuffer.write_mapped()`."
         }
       },
       "doc": "The mapping state of a `GPUBuffer`, available via the map_state property of `GPUBuffer`.\n"
@@ -978,7 +978,11 @@
           "default": "False",
           "doc": "If true, only a fallback adapter may be returned (no adapter if unsupported). If false, a fallback adapter may still be returned; check the is_fallback_adapter property of `GPUAdapterInfo` to avoid it."
         },
-        "canvas": { "type": "CanvasLike | None", "default": "None" }
+        "canvas": {
+          "doc": "The canvas or context that the adapter should be able to render to. This can typically be left to None. If given, it must be a `GPUCanvasContext` or `RenderCanvas`.",
+          "type": "CanvasLike | None",
+          "default": "None"
+        }
       },
       "doc": "Options for requesting an adapter.\n\nUsed as the options argument of the GPU.request_adapter() method.\n"
     },
@@ -992,12 +996,12 @@
         "required_features": {
           "type": "Sequence[enums.FeatureName]",
           "default": "()",
-          "doc": "A list of `enums.FeatureName` that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device."
+          "doc": "A set of `enums.FeatureName` that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device."
         },
         "required_limits": {
           "type": "dict[str, int | None] | None",
           "default": "None",
-          "doc": "A mapping of limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter."
+          "doc": "A dict that maps limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter."
         },
         "default_queue": {
           "type": "structs.QueueDescriptor | None",
@@ -1023,7 +1027,7 @@
         "mapped_at_creation": {
           "type": "bool",
           "default": "False",
-          "doc": "If true, the buffer is created in a mapped state so GPUBuffer.get_mapped_range() can be called immediately, which is useful to set initial data. This is allowed even without `flags.BufferUsage.MAP_READ` or `flags.BufferUsage.MAP_WRITE`. The size must then be a multiple of 4."
+          "doc": "If true, the buffer is created in a mapped state, which is useful to set initial data. This is allowed even without `flags.BufferUsage.MAP_READ` or `flags.BufferUsage.MAP_WRITE`. The size must then be a multiple of 4."
         }
       },
       "doc": "Descriptor for creating a `GPUBuffer`.\n\nUsed as the descriptor argument of the `GPUDevice.create_buffer()` method.\n"
@@ -1448,7 +1452,7 @@
         "constants": {
           "type": "dict[str, float] | None",
           "default": "None",
-          "doc": "A mapping of the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error."
+          "doc": "A dict that maps the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error."
         }
       },
       "doc": "Describes a programmable (shader) stage of a pipeline.\n\nThis is the base for `structs.VertexState`, `structs.FragmentState` and the compute field of\n`structs.ComputePipelineDescriptor`.\n"
@@ -1493,7 +1497,7 @@
         "primitive": {
           "type": "structs.PrimitiveState | None",
           "default": "None",
-          "doc": "A `structs.PrimitiveState` describing how primitives are assembled and rasterized."
+          "doc": "A `structs.PrimitiveState` describing how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values `[1, 2, 65535, 4, 5, 6]`` of type \"uint16\" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to \"line\" or \"point\". To do so, the primitive state must be given as a dict, and the the device must be requested with the native-only features \"polygon-mode-line\" or \"polygon-mode-point\"."
         },
         "depth_stencil": {
           "type": "structs.DepthStencilState | None",
@@ -1508,7 +1512,7 @@
         "fragment": {
           "type": "structs.FragmentState | None",
           "default": "None",
-          "doc": "An optional `structs.FragmentState` describing the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes)."
+          "doc": "An optional `structs.FragmentState` describing the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes). It still performs rasterization and produces depth values based on the vertex position output. The depth testing and stencil operations can still be used."
         }
       },
       "doc": "Descriptor for creating a `GPURenderPipeline`.\n\nUsed as the descriptor argument of the `GPUDevice.create_render_pipeline()` method.\n"
@@ -1578,7 +1582,7 @@
         "constants": {
           "type": "dict[str, float] | None",
           "default": "None",
-          "doc": "A mapping of the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error."
+          "doc": "A dict that maps the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error."
         },
         "targets": {
           "type": "Sequence[structs.ColorTargetState]",
@@ -1738,7 +1742,7 @@
         "constants": {
           "type": "dict[str, float] | None",
           "default": "None",
-          "doc": "A mapping of the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error."
+          "doc": "A dict that maps the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error."
         },
         "buffers": {
           "type": "Sequence[structs.VertexBufferLayout]",
@@ -2169,16 +2173,8 @@
           "default": "()",
           "doc": "Additional `enums.TextureFormat` values that views of the canvas texture may use."
         },
-        "color_space": {
-          "type": "str",
-          "default": "\"srgb\"",
-          "doc": "The color space of the canvas, e.g. 'srgb' or 'display-p3'. Defaults to 'srgb'."
-        },
-        "tone_mapping": {
-          "type": "structs.CanvasToneMapping | None",
-          "default": "None",
-          "doc": "A `structs.CanvasToneMapping` that describes how the canvas content is tone mapped. May not be supported everywhere; detect support with `GPUCanvasContext.get_configuration()`."
-        },
+        "color_space": { "type": "str", "default": "\"srgb\"", "doc": "Not yet supported." },
+        "tone_mapping": { "type": "structs.CanvasToneMapping | None", "default": "None", "doc": "Not yet supported." },
         "alpha_mode": {
           "type": "enums.CanvasAlphaMode",
           "default": "\"opaque\"",
@@ -2205,14 +2201,14 @@
       "properties": {
         "label": {
           "type": "str",
-          "doc": "A human-readable label for the object, used in debugging and error messages. Initially taken from the label field of the descriptor used to create it."
+          "doc": "A human-readable label for the object, used in debugging and error messages."
         },
         "uid": {
           "doc": "A unique id (integer) for this object.\n\nThe value is unique to the process; in contrast to ``id(ob)``, the numbers are never reused.",
           "type": "int"
         }
       },
-      "doc": "The base class of all GPU objects.\n\nIt provides the label property that is shared by all objects in the API.\n"
+      "doc": "The base class of all GPU objects.\n\nA GPU object is an object that can be thought of having a representation on\nthe GPU; the device and all objects belonging to a device.\n"
     },
     "GPUAdapterInfo": {
       "bases": [ "dict" ],
@@ -2243,7 +2239,10 @@
     "GPU": {
       "bases": [  ],
       "properties": {
-        "wgsl_language_features": { "type": "set", "doc": "The set of WGSL language features that are supported by the implementation." }
+        "wgsl_language_features": {
+          "type": "set[str]",
+          "doc": "The set of WGSL language features that are supported by the implementation."
+        }
       },
       "methods": {
         "request_adapter_async": {
@@ -2255,7 +2254,7 @@
               "doc": "A `structs.RequestAdapterOptions` with options for selecting the adapter."
             }
           },
-          "doc": "Request a `GPUAdapter`, which represents a physical GPU (or a software equivalent).\n\nThe adapter can be used to inspect the capabilities (features and limits) of the GPU,\nand to request a `GPUDevice`. If no suitable adapter is available, None is returned.\n\nReturns a `GPUAdapter`, or None if no suitable adapter was found."
+          "doc": "Request a `GPUAdapter`, which represents a physical GPU (or a software equivalent).\n\nThe adapter can be used to inspect the capabilities (features and limits) of the GPU,\nand to request a `GPUDevice`. If no suitable adapter is available, None is returned.\n"
         },
         "request_adapter_sync": {
           "return_type": "GPUAdapter",
@@ -2271,10 +2270,10 @@
         "get_preferred_canvas_format": {
           "return_type": "enums.TextureFormat",
           "args": {  },
-          "doc": "Get the preferred texture format for presenting to a canvas.\n\nUsing this format for the format field of `structs.CanvasConfiguration` avoids a conversion when presenting.\n\nReturns an `enums.TextureFormat`, either rgba8unorm or bgra8unorm."
+          "doc": "Not implemented in wgpu-py; use `GPUCanvasContext.get_preferred_format()` instead.\n\nThe WebGPU spec defines this function, but in wgpu there are different\nkinds of canvases which may each prefer/support a different format.\n"
         },
         "enumerate_adapters_async": {
-          "doc": "Get a list of adapter objects available on the current system.",
+          "doc": "Get a list of adapter objects available on the current system.\n\nAn adapter can then be selected (e.g. using its summary), and a device\nthen created from it.\n\nOn some backends (e.g. Pyodide/WebGPU) it may return only one adapter,\nor only the low-power and high-performance adapters.\n\nOtherwise, the order of the devices is such that Vulkan adapters go first, then\nMetal, then D3D12, then OpenGL. Within each category, the order as\nprovided by the particular backend is maintained. Note that the same\ndevice may be present via multiple backends (e.g. vulkan/opengl).\n\nWe cannot make guarantees about whether the order of the adapters\nmatches the order as reported by e.g. ``nvidia-smi``. We have found that\non a Linux multi-gpu cluster, the order does match, but we cannot\npromise that this is always the case. If you want to make sure, do some\ntesting by allocating big buffers and checking memory usage using\n``nvidia-smi``.\n\nSee https://github.com/pygfx/wgpu-py/issues/482 for more details.\n",
           "return_type": "GPUPromise[list[GPUAdapter]]",
           "args": {  }
         },
@@ -2284,20 +2283,26 @@
           "args": {  }
         },
         "get_canvas_context": {
-          "doc": "Get the `GPUCanvasContext` object for the appropriate backend.\n\nNote that the recommended way to get a context is to instead use the ``rendercanvas`` library.\n\nThe ``present_info`` dict should have a ``window`` field containing the window id. On Linux there should also be ``platform`` field to distinguish between 'wayland' and 'x11', and a ``display`` field for the display id. For the Pyodide backend, the ``window`` is the ``<canvas>`` object. This dict is an interface between `rendercanvas`` and ``wgpu-py``.",
+          "doc": "Get the `GPUCanvasContext` object for the appropriate backend.\n\nNote that the recommended way to get a context is to instead use the ``rendercanvas`` library.\n\nThe ``present_info`` dict should have a ``window`` field containing the\nwindow id. On Linux there should also be ``platform`` field to\ndistinguish between \"wayland\" and \"x11\", and a ``display`` field for the\ndisplay id. On Windows, ``platform`` can be \"swapchainpanel\" to render\ninto a WinUI ``SwapChainPanel``, with ``window`` a pointer to its\n``ISwapChainPanelNative`` COM interface. Only D3D12 adapters can present\nto a panel; pass the context as ``canvas`` to ``request_adapter_sync()``\nto get one. For the Pyodide backend, the ``window`` is the ``<canvas>``\nobject.\n",
           "return_type": "GPUCanvasContext",
           "args": {
             "present_info": { "doc": "The low-level presentation info.", "type": "dict", "default": "" }
           }
         }
       },
-      "doc": "The entry point of the API.\n\nIt is used to request a `GPUAdapter`. In wgpu-py an instance is available as wgpu.gpu.\n"
+      "doc": "The entry point of the wgpu API.\n\nThis is the equivalent to browser's ``navigator.gpu``, and is used to request a `GPUAdapter`.\nIn wgpu-py an instance is available as ``wgpu.gpu``. When a backend is loaded, the\n``wgpu.gpu`` object is replaced with backend-specific implementation.\n"
     },
     "GPUAdapter": {
       "bases": [  ],
       "properties": {
-        "features": { "type": "set", "doc": "The set of `enums.FeatureName` that the adapter supports." },
-        "limits": { "type": "dict", "doc": "A mapping of limit names to the maximum values supported by the adapter." },
+        "features": {
+          "type": "set[enums.FeatureName]",
+          "doc": "The set of `enums.FeatureName` that the adapter supports."
+        },
+        "limits": {
+          "type": "dict[str, int]",
+          "doc": "A dict that maps limit names to the maximum values supported by the adapter."
+        },
         "info": {
           "type": "GPUAdapterInfo",
           "doc": "A `GPUAdapterInfo` with information about the adapter. The values are constant over time."
@@ -2317,7 +2322,7 @@
               "doc": "A `structs.DeviceDescriptor` with the required features and limits."
             }
           },
-          "doc": "Request a `GPUDevice` from the adapter.\n\nThe device is the main object used to create resources and to submit work. An adapter can\nonly provide a single device; if it was already used, or if the requested features or limits\nare not supported, the request fails.\n\nReturns a `GPUDevice`."
+          "doc": "Request a `GPUDevice` from the adapter.\n\nThe device is the main object used to create resources and to submit work. An adapter can\nonly provide a single device; if it was already used, or if the requested features or limits\nare not supported, the request fails.\n"
         },
         "request_device_sync": {
           "return_type": "GPUDevice",
@@ -2331,18 +2336,18 @@
           "doc": "The synchronous variant of request_device_async()."
         }
       },
-      "doc": "Represents a physical GPU (or a software implementation of one).\n\nAn adapter can be used to inspect the capabilities of the GPU, and to request a `GPUDevice`,\nwhich is used to do actual work. Adapters are obtained via GPU.request_adapter().\n"
+      "doc": "Represents a physical GPU (or a software implementation of one).\n\nAn adapter represents both an instance of a hardware accelerator\n(e.g. GPU or CPU) and an implementation of WGPU on top of that accelerator.\n\nAn adapter can be used to inspect the capabilities of the GPU, and to request a `GPUDevice`,\nwhich is used to do actual work. Adapters are obtained via GPU.request_adapter().\n"
     },
     "GPUDevice": {
       "bases": [ "GPUObjectBase" ],
       "properties": {
         "features": {
-          "type": "set",
+          "type": "set[enums.FeatureName]",
           "doc": "The set of `enums.FeatureName` that are enabled on the device (exactly those it was created with)."
         },
         "limits": {
-          "type": "dict",
-          "doc": "A mapping of limit names to the values that are in effect for the device (exactly those it was created with)."
+          "type": "dict[str, int]",
+          "doc": "A dict that maps limit names to the values that are in effect for the device (exactly those it was created with)."
         },
         "adapter_info": {
           "type": "GPUAdapterInfo",
@@ -2355,7 +2360,7 @@
         "destroy": {
           "return_type": "None",
           "args": {  },
-          "doc": "Destroy the device, preventing further operations on it.\n\nOutstanding asynchronous operations fail. The device is lost with the reason `enums.DeviceLostReason.destroyed`, and all resources\ncreated by the device become unusable. Destroying a device multiple times is allowed.\n"
+          "doc": "Destroy the device, preventing further operations on it.\n\nOutstanding asynchronous operations fail. The device is lost with the reason `enums.DeviceLostReason.destroyed`, and all resources\ncreated by the device become unusable.\n\nDestroying a device multiple times is allowed.\nExplicitly destroying is optional; the garbage collector will automatically destroy when\nthe object has no more references to it.\n"
         },
         "create_buffer": {
           "return_type": "GPUBuffer",
@@ -2366,7 +2371,7 @@
               "doc": "A `structs.BufferDescriptor` describing the buffer."
             }
           },
-          "doc": "Create a `GPUBuffer`, a block of memory that can be used by the GPU.\n\nData can be written to the buffer using `GPUQueue.write_buffer()`, copy commands, or by mapping it (see `GPUBuffer.map_async()`).\n\nReturns a `GPUBuffer`."
+          "doc": "Create a `GPUBuffer`, a block of memory that can be used by the GPU.\n\nData can be written to the buffer using `GPUQueue.write_buffer()`, copy commands, or by mapping it (see `GPUBuffer.map_async()`).\n"
         },
         "create_texture": {
           "return_type": "GPUTexture",
@@ -2377,7 +2382,7 @@
               "doc": "A `structs.TextureDescriptor` describing the texture."
             }
           },
-          "doc": "Create a `GPUTexture`, an image resource (1D, 2D or 3D) that can be sampled or rendered to.\n\nTextures are not accessed directly by shaders; use `GPUTexture.create_view()` to obtain a `GPUTextureView`.\n\nReturns a `GPUTexture`."
+          "doc": "Create a `GPUTexture`, an image resource (1D, 2D or 3D) that can be sampled or rendered to.\n\nTextures are not accessed directly by shaders; use `GPUTexture.create_view()` to obtain a `GPUTextureView`.\nSee https://gpuweb.github.io/gpuweb/#texture-format-caps for a list of available texture formats.\nNote that fewer formats are available for storage usage.\n"
         },
         "create_sampler": {
           "return_type": "GPUSampler",
@@ -2388,7 +2393,7 @@
               "doc": "A `structs.SamplerDescriptor` describing the sampler. If omitted, the defaults are used."
             }
           },
-          "doc": "Create a `GPUSampler`, which defines how a texture is sampled (filtering and addressing) in a shader.\n\nReturns a `GPUSampler`."
+          "doc": "Create a `GPUSampler`, which defines how a texture is sampled (filtering and addressing) in a shader.\n"
         },
         "create_bind_group_layout": {
           "return_type": "GPUBindGroupLayout",
@@ -2399,7 +2404,7 @@
               "doc": "A `structs.BindGroupLayoutDescriptor` describing the entries of the layout."
             }
           },
-          "doc": "Create a `GPUBindGroupLayout`, which describes the types and visibility of the resources in a bind group.\n\nA bind group layout is used in create_bind_group() and create_pipeline_layout().\n\nReturns a `GPUBindGroupLayout`."
+          "doc": "Create a `GPUBindGroupLayout`, which describes the types and visibility of the resources in a bind group.\n\nA bind group layout is used in create_bind_group() and create_pipeline_layout().\nOne or more such objects are passed to `GPUDevice.create_pipeline_layout()` to\nspecify the (abstract) pipeline layout for resources. See the docs on\nbind groups for details.\n\nNote on ``has_dynamic_offset``: For uniform-buffer, storage-buffer, and\nreadonly-storage-buffer bindings, it indicates whether the binding has a\ndynamic offset. One offset must be passed to `pass.set_bind_group()`\nfor each dynamic binding in increasing order of binding number.\n"
         },
         "create_pipeline_layout": {
           "return_type": "GPUPipelineLayout",
@@ -2410,7 +2415,7 @@
               "doc": "A `structs.PipelineLayoutDescriptor` describing the bind group layouts."
             }
           },
-          "doc": "Create a `GPUPipelineLayout`, which describes all bind groups (and immediate data) used by a pipeline.\n\nReturns a `GPUPipelineLayout`."
+          "doc": "Create a `GPUPipelineLayout`, which describes all bind groups (and immediate data) used by a pipeline.\n"
         },
         "create_bind_group": {
           "return_type": "GPUBindGroup",
@@ -2421,7 +2426,7 @@
               "doc": "A `structs.BindGroupDescriptor` with the layout and the resources to bind."
             }
           },
-          "doc": "Create a `GPUBindGroup`, which binds actual resources (buffers, textures, samplers) to the slots described by a layout.\n\nBind groups are set on a pass encoder with `GPUBindingCommandsMixin.set_bind_group()`.\n\nReturns a `GPUBindGroup`."
+          "doc": "Create a `GPUBindGroup`, which binds actual resources (buffers, textures, samplers) to the slots described by a layout.\n\nBind groups are set on a pass encoder with `GPUBindingCommandsMixin.set_bind_group()`.\n"
         },
         "create_shader_module": {
           "return_type": "GPUShaderModule",
@@ -2432,7 +2437,7 @@
               "doc": "A `structs.ShaderModuleDescriptor` containing the shader code."
             }
           },
-          "doc": "Create a `GPUShaderModule` from shader source code (WGSL).\n\nCompilation errors do not raise immediately; use GPUShaderModule.get_compilation_info() to inspect messages,\nor use error scopes (see push_error_scope()).\n\nReturns a `GPUShaderModule`."
+          "doc": "Create a `GPUShaderModule` from shader source code.\n\nThe shader source is typically in WGSL, but on native backends, GLSL and SPIR-V are also supported.\n"
         },
         "create_compute_pipeline": {
           "return_type": "GPUComputePipeline",
@@ -2443,7 +2448,7 @@
               "doc": "A `structs.ComputePipelineDescriptor` describing the pipeline."
             }
           },
-          "doc": "Create a `GPUComputePipeline`, which describes a compute shader and its resources.\n\nThe pipeline is created immediately, which may block while the shader is compiled. Prefer create_compute_pipeline_async() when possible.\n\nReturns a `GPUComputePipeline`."
+          "doc": "Create a `GPUComputePipeline`, which describes a compute shader and its resources.\n\nThe pipeline is created immediately, which may block while the shader is compiled.\n"
         },
         "create_render_pipeline": {
           "return_type": "GPURenderPipeline",
@@ -2454,7 +2459,7 @@
               "doc": "A `structs.RenderPipelineDescriptor` describing the pipeline."
             }
           },
-          "doc": "Create a `GPURenderPipeline`, which describes the full state of the graphics pipeline: shaders, vertex layout, rasterization, depth/stencil, blending and render targets.\n\nThe pipeline is created immediately, which may block while the shaders are compiled. Prefer create_render_pipeline_async() when possible.\n\nReturns a `GPURenderPipeline`."
+          "doc": "Create a `GPURenderPipeline`, which describes the full state of the graphics pipeline: shaders, vertex layout, rasterization, depth/stencil, blending and render targets.\n\nThe pipeline is created immediately, which may block while the shaders are compiled.\n"
         },
         "create_compute_pipeline_async": {
           "return_type": "GPUPromise[GPUComputePipeline]",
@@ -2465,7 +2470,7 @@
               "doc": "A `structs.ComputePipelineDescriptor` describing the pipeline."
             }
           },
-          "doc": "Asynchronous version of create_compute_pipeline().\n\nThe result is ready to be used without additional delay once the promise (or future) resolves. If creation fails, a `GPUPipelineError` is raised instead of an error being generated on the device.\nUsing this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.\n\nReturns a `GPUComputePipeline` (awaitable)."
+          "doc": "Asynchronous version of create_compute_pipeline(); returns an promise for a `GPUComputePipeline`.\n\nThe result is ready to be used without additional delay once the promise resolves. If creation fails, a `GPUPipelineError` is raised instead of an error being generated on the device.\nUsing this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.\n"
         },
         "create_render_pipeline_async": {
           "return_type": "GPUPromise[GPURenderPipeline]",
@@ -2476,7 +2481,7 @@
               "doc": "A `structs.RenderPipelineDescriptor` describing the pipeline."
             }
           },
-          "doc": "Asynchronous version of create_render_pipeline().\n\nThe result is ready to be used without additional delay once the promise (or future) resolves. If creation fails, a `GPUPipelineError` is raised instead of an error being generated on the device.\nUsing this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.\n\nReturns a `GPURenderPipeline` (awaitable)."
+          "doc": "Asynchronous version of create_render_pipeline(); returns an promise for a `GPURenderPipeline`.\n\nThe result is ready to be used without additional delay once the promise resolves. If creation fails, a `GPUPipelineError` is raised instead of an error being generated on the device.\nUsing this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.\n"
         },
         "create_command_encoder": {
           "return_type": "GPUCommandEncoder",
@@ -2487,7 +2492,7 @@
               "doc": "A `structs.CommandEncoderDescriptor`. Optional."
             }
           },
-          "doc": "Create a `GPUCommandEncoder`, used to record GPU commands (passes and copies).\n\nFinish the encoder with `GPUCommandEncoder.finish()` and submit the result with `GPUQueue.submit()`.\n\nReturns a `GPUCommandEncoder`."
+          "doc": "Create a `GPUCommandEncoder`, used to record GPU commands (passes and copies).\n\nFinish the encoder with `GPUCommandEncoder.finish()` and submit the result with `GPUQueue.submit()`.\n"
         },
         "create_render_bundle_encoder": {
           "return_type": "GPURenderBundleEncoder",
@@ -2498,7 +2503,7 @@
               "doc": "A `structs.RenderBundleEncoderDescriptor` describing the attachment formats."
             }
           },
-          "doc": "Create a `GPURenderBundleEncoder`, used to pre-record a sequence of render commands that can be replayed in many render passes.\n\nThe attachment formats given in the descriptor determine in which render passes the resulting bundle can be used.\n\nReturns a `GPURenderBundleEncoder`."
+          "doc": "Create a `GPURenderBundleEncoder`, used to pre-record a sequence of render commands that can be replayed in many render passes.\n\nIn cases where the same commands are issued across multiple views or frames, using a render bundle can improve\nperformance by removing the overhead of repeating the commands.\nThe attachment formats given in the descriptor determine in which render passes the resulting bundle can be used.\n"
         },
         "create_query_set": {
           "return_type": "GPUQuerySet",
@@ -2509,24 +2514,38 @@
               "doc": "A `structs.QuerySetDescriptor` describing the type and count of queries."
             }
           },
-          "doc": "Create a `GPUQuerySet`, a set of queries that hold e.g. occlusion or timestamp results.\n\nResults are written during passes and can be retrieved with `GPUCommandEncoder.resolve_query_set()`.\n\nReturns a `GPUQuerySet`."
+          "doc": "Create a `GPUQuerySet`, a set of queries that hold e.g. occlusion or timestamp results.\n\nResults are written during passes and can be retrieved with `GPUCommandEncoder.resolve_query_set()`.\n"
         },
         "create_buffer_with_data": {
+          "doc": "\"Create a `GPUBuffer` object initialized with the given data.\n\nThis is a convenience function that creates a mapped buffer,\nwrites the given data to it, and then unmaps the buffer.\n",
           "return_type": "GPUBuffer",
           "args": {
-            "label": { "type": "str", "default": "\"\"", "kwonly": true },
-            "data": { "type": "ArrayLike", "default": "", "kwonly": true },
-            "usage": { "type": "flags.BufferUsage", "default": "", "kwonly": true }
+            "label": { "doc": "The buffer's string label", "type": "str", "default": "\"\"", "kwonly": true },
+            "data": {
+              "doc": "The buffer's (initial) data. Any object supporting the Python buffer protocol.",
+              "type": "ArrayLike",
+              "default": "",
+              "kwonly": true
+            },
+            "usage": {
+              "doc": "The usage flags for the buffer, which define how the buffer may be used.",
+              "type": "flags.BufferUsage",
+              "default": "",
+              "kwonly": true
+            }
           }
         }
       },
-      "doc": "The main object that is used to create GPU resources and to submit work.\n\nA device is requested from a `GPUAdapter`. It is a `GPUObjectBase`, and has a `GPUQueue`\n(the queue property) which is used to submit work to the GPU. Most resources\n(buffers, textures, pipelines, etc.) are created using the create_* methods of the device.\n"
+      "doc": "The main object that is used to create GPU resources and to submit work.\n\nA device is the logical instantiation of an adapter, through which\ninternal objects are created. It can be shared across threads.\nA device is the exclusive owner of all internal objects created\nfrom it: when the device is lost, all objects created from it become invalid.\n\nA device is obtained via `.get_default_device()` or `GPUAdapter.request_device_sync()` /\n`GPUAdapter.request_device_async()`.\n"
     },
     "GPUBuffer": {
       "bases": [ "GPUObjectBase" ],
       "properties": {
         "size": { "type": "int", "doc": "The size of the buffer in bytes." },
-        "usage": { "type": "int", "doc": "The usage of the buffer, a combination of `flags.BufferUsage`." },
+        "usage": {
+          "type": "int",
+          "doc": "The allowed usages (int bitmap of `flags.BufferUsage`) for the buffer, specifying e.g. whether the buffer may be used as a vertex buffer, uniform buffer, target or source for copying data, etc."
+        },
         "map_state": {
           "type": "enums.BufferMapState",
           "doc": "The current mapping state of the buffer, see `enums.BufferMapState`."
@@ -2552,7 +2571,7 @@
               "doc": "The size in bytes of the range to map. Must be a multiple of 4. Defaults to the remainder of the buffer after offset."
             }
           },
-          "doc": "Map (a part of) the buffer so its memory can be accessed by the CPU.\n\nThe returned promise or future resolves when the buffer is mapped. Once mapped, use get_mapped_range()\nto access the data, and call unmap() when done to give the buffer back to the GPU.\nResolving only indicates that this buffer is mapped, not that other work has completed. However, when GPUQueue.on_submitted_work_done()\nresolves, earlier map_async() calls on buffers last used exclusively on that queue have completed.\n\nReturns an awaitable; resolves when the buffer is mapped."
+          "doc": "Map (a part of) the buffer so its memory can be accessed by the CPU.\n\nThe returned promise or future resolves when the buffer is mapped. Once mapped, use read_mapped() and write_mapped()\nto access the data, and call unmap() when done to give the buffer back to the GPU.\nResolving only indicates that this buffer is mapped, not that other work has completed. However, when GPUQueue.on_submitted_work_done()\nresolves, earlier map_async() calls on buffers last used exclusively on that queue have completed.\n\nReturns an awaitable; resolves when the buffer is mapped."
         },
         "map_sync": {
           "return_type": "None",
@@ -2583,19 +2602,19 @@
         "destroy": {
           "return_type": "None",
           "args": {  },
-          "doc": "Destroy the buffer and free its memory.\n\nThe buffer can no longer be used. Calling this multiple times is allowed.\n"
+          "doc": "Destroy the buffer and free its memory.\n\nThe buffer can no longer be used. Calling this multiple times is allowed.\nExplicitly destroying is optional; the garbage collector will automatically destroy when\nthe object has no more references to it.\n"
         },
         "read_mapped": {
-          "doc": "Read mapped buffer data.\n\nThis method must only be called when the buffer is in a mapped state.\nThis is the Python alternative to WebGPU's ``getMappedRange``.\nReturns a memoryview that is a copy of the mapped data (it won't\nbecome invalid when the buffer is ummapped).\n",
+          "doc": "Read mapped buffer data.\n\nThis method must only be called when the buffer is in a mapped state.\nThis is the Python alternative to WebGPU's ``getMappedRange``.\nReturns a memoryview that is a copy of the mapped data (it won't\nbecome invalid when the buffer is ummapped).\n\nAlso see `GPUBuffer.write_mapped()`, `GPUQueue.read_buffer()` and `GPUQueue.write_buffer()`.\n",
           "return_type": "ArrayLike",
           "args": {
             "buffer_offset": {
-              "doc": "the buffer offset in bytes.\nMust be at least as large as the offset specified in ``map()``. The default\nis the offset of the mapped range.\n\"",
+              "doc": "the buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. The default is the offset of the mapped range.",
               "type": "int | None",
               "default": "None"
             },
             "size": {
-              "doc": "The resulting range must fit into the range specified in ``map()``. The default is as large as the mapped range allows.\n",
+              "doc": "The resulting range must fit into the range specified in ``map()``. The default is as large as the mapped range allows.",
               "type": "int | None",
               "default": "None"
             },
@@ -2624,7 +2643,7 @@
           }
         }
       },
-      "doc": "A block of memory that can be used by the GPU for e.g. vertex data, uniform data or general storage.\n\nBuffers are created with `GPUDevice.create_buffer()`. Data can be uploaded with `GPUQueue.write_buffer()` or\ncopy commands, or by mapping the buffer. Mapping makes the memory accessible to the CPU, but the\nbuffer cannot be used by the GPU while it is mapped.\n"
+      "doc": "A block of GPU memory that can be used by for e.g. vertex data, uniform data or general storage.\n\nBuffers are created with `GPUDevice.create_buffer()`. Data can be uploaded with `GPUQueue.write_buffer()` or\ncopy commands, or by mapping the buffer. Mapping makes the memory accessible to the CPU, but the\nbuffer cannot be used by the GPU while it is mapped.\n\nWhere the memory physically lives depends on the device, the buffer's usage and the buffer's map state.\n"
     },
     "GPUTexture": {
       "bases": [ "GPUObjectBase" ],
@@ -2659,12 +2678,12 @@
               "doc": "A `structs.TextureViewDescriptor`. If omitted, a view of the whole texture is created."
             }
           },
-          "doc": "Create a `GPUTextureView`, a specific view of (part of) the texture.\n\nThe view is what gets bound to shaders or used as a render attachment.\n\nReturns a `GPUTextureView`."
+          "doc": "Create a `GPUTextureView`, a specific view of (part of) the texture.\n\nThe view is what gets bound to shaders or used as a render attachment.\nIf no arguments are given, a default view is given, with the\nsame format and dimension as the texture.\n"
         },
         "destroy": {
           "return_type": "None",
           "args": {  },
-          "doc": "Destroy the texture and free its memory.\n\nThe texture can no longer be used. Calling this multiple times is allowed.\n"
+          "doc": "Destroy the texture and free its memory.\n\nThe texture can no longer be used. Calling this multiple times is allowed.\nExplicitly destroying is optional; the garbage collector will automatically destroy when\nthe object has no more references to it.\n"
         }
       },
       "doc": "An image resource of one, two or three dimensions, optionally with mip levels and array layers.\n\nTextures are created with `GPUDevice.create_texture()`. To use a texture in a shader or as a render\nattachment, create a `GPUTextureView` with create_view().\n"
@@ -2774,7 +2793,7 @@
               "doc": "A `structs.PipelineErrorInit` with the reason of the error."
             }
           },
-          "doc": "Create a `GPUPipelineError`.\n\nNormally these are created by the implementation rather than by user code.\n\nReturns a `GPUPipelineError`."
+          "doc": "Create a `GPUPipelineError`.\n\nNormally these are created by the implementation rather than by user code.\n"
         }
       },
       "doc": "The error that is raised when asynchronous pipeline creation fails.\n\nRaised by `GPUDevice.create_compute_pipeline_async()` and `GPUDevice.create_render_pipeline_async()`.\n"
@@ -2792,10 +2811,10 @@
               "doc": "The index of the bind group (the @group number in the shader)."
             }
           },
-          "doc": "Get the `GPUBindGroupLayout` of the pipeline for the given bind group index.\n\nThis is especially useful for pipelines created with `enums.AutoLayoutMode.auto`, where the layouts are derived from the shader.\n\nReturns a `GPUBindGroupLayout`."
+          "doc": "Get the `GPUBindGroupLayout` of the pipeline for the given bind group index.\n\nThis is especially useful for pipelines created with `enums.AutoLayoutMode.auto`, where the layouts are derived from the shader.\n"
         }
       },
-      "doc": "The base class for `GPUComputePipeline` and `GPURenderPipeline`.\n\nIt provides access to the bind group layouts of the pipeline.\n"
+      "doc": "The mixin class for `GPUComputePipeline` and `GPURenderPipeline`.\n\nIt provides access to the bind group layouts of the pipeline.\n"
     },
     "GPUComputePipeline": {
       "bases": [ "GPUPipelineBase", "GPUObjectBase" ],
@@ -2834,7 +2853,7 @@
               "doc": "A `structs.RenderPassDescriptor` describing the attachments of the pass."
             }
           },
-          "doc": "Begin a render pass, returning a `GPURenderPassEncoder` to record draw commands with.\n\nThe pass must be ended with `GPURenderPassEncoder.end()` before the encoder can be used again.\n\nReturns a `GPURenderPassEncoder`."
+          "doc": "Begin a render pass, returning a `GPURenderPassEncoder` to record draw commands with.\n\nThe pass must be ended with `GPURenderPassEncoder.end()` before the encoder can be used again.\n"
         },
         "begin_compute_pass": {
           "return_type": "GPUComputePassEncoder",
@@ -2845,7 +2864,7 @@
               "doc": "A `structs.ComputePassDescriptor`. Optional."
             }
           },
-          "doc": "Begin a compute pass, returning a `GPUComputePassEncoder` to record dispatch commands with.\n\nThe pass must be ended with `GPUComputePassEncoder.end()` before the encoder can be used again.\n\nReturns a `GPUComputePassEncoder`."
+          "doc": "Begin a compute pass, returning a `GPUComputePassEncoder` to record dispatch commands with.\n\nThe pass must be ended with `GPUComputePassEncoder.end()` before the encoder can be used again.\n"
         },
         "copy_buffer_to_buffer": {
           "return_type": "None",
@@ -2889,7 +2908,7 @@
               "doc": "A tuple with the size of the region to copy, in texels."
             }
           },
-          "doc": "Copy data from a `GPUBuffer` to a `GPUTexture`.\n\nThe source buffer needs `flags.BufferUsage.COPY_SRC` and the texture `flags.TextureUsage.COPY_DST`.\n"
+          "doc": "Copy data from a `GPUBuffer` to a `GPUTexture`.\n\nThe source buffer needs `flags.BufferUsage.COPY_SRC` and the texture `flags.TextureUsage.COPY_DST`.\nThe ``bytes_per_row`` must be a multiple of 256.\n"
         },
         "copy_texture_to_buffer": {
           "return_type": "None",
@@ -2910,7 +2929,7 @@
               "doc": "A tuple with the size of the region to copy, in texels."
             }
           },
-          "doc": "Copy data from a `GPUTexture` to a `GPUBuffer`.\n\nThe texture needs `flags.TextureUsage.COPY_SRC` and the destination buffer `flags.BufferUsage.COPY_DST`.\n"
+          "doc": "Copy data from a `GPUTexture` to a `GPUBuffer`.\n\nThe texture needs `flags.TextureUsage.COPY_SRC` and the destination buffer `flags.BufferUsage.COPY_DST`.\nThe ``bytes_per_row`` must be a multiple of 256.\n"
         },
         "copy_texture_to_texture": {
           "return_type": "None",
@@ -2974,7 +2993,7 @@
               "doc": "A `structs.CommandBufferDescriptor`. Optional."
             }
           },
-          "doc": "Finish recording and return a `GPUCommandBuffer`.\n\nThe command buffer can be submitted with `GPUQueue.submit()`. The encoder cannot be used after this call.\n\nReturns a `GPUCommandBuffer`."
+          "doc": "Finish recording and return a `GPUCommandBuffer`.\n\nThe command buffer can be submitted with `GPUQueue.submit()`. The encoder cannot be used after this call.\n"
         }
       },
       "doc": "Records GPU commands (render passes, compute passes and copy operations) into a `GPUCommandBuffer`.\n\nCreate one with `GPUDevice.create_command_encoder()`. Call finish() to obtain the command buffer, and submit it with `GPUQueue.submit()`.\nOnly one pass can be active at a time; end the pass (using the end() method of the pass encoder) before recording other commands.\n"
@@ -3034,7 +3053,7 @@
               "doc": "The amount of data to write (in elements of the data type, or bytes). Defaults to the remainder of the data after data_offset."
             }
           },
-          "doc": "Set immediate data: a small amount of data (typically a few hundred bytes at most) that is passed to shaders directly without a buffer.\n\nThe size of the immediate data is determined by the immediate_size field of `structs.PipelineLayoutDescriptor`.\n"
+          "doc": "Set immediate data: a small amount of data (typically a few hundred bytes at most) that is passed to shaders directly without a buffer.\n\nRequires the \"immediates\" feature to be enabled.\nThe size of the immediate data is determined by the immediate_size field of `structs.PipelineLayoutDescriptor`.\n"
         }
       },
       "doc": "A mixin class for pass encoders that can bind resources: `GPUComputePassEncoder`, `GPURenderPassEncoder` and `GPURenderBundleEncoder`.\n\nIt provides methods to set bind groups and immediate data.\n"
@@ -3169,7 +3188,7 @@
           "args": {
             "reference": { "type": "int", "default": "", "doc": "The stencil reference value (an unsigned integer)." }
           },
-          "doc": "Set the stencil reference value, used in stencil comparisons and by `enums.StencilOperation.replace`.\n\nDefaults to 0.\n"
+          "doc": "Set the stencil reference value, used in stencil comparisons and by `enums.StencilOperation.replace`.\n\nIf not set, the stencil reference is zero.\n"
         },
         "begin_occlusion_query": {
           "return_type": "None",
@@ -3251,7 +3270,7 @@
             "offset": {
               "type": "int",
               "default": "0",
-              "doc": "The offset in bytes in the buffer where the vertex data starts. Defaults to 0."
+              "doc": "The offset in bytes in the buffer where the vertex data starts. Must be a multiple of 4. Defaults to 0."
             },
             "size": {
               "type": "int | None",
@@ -3354,7 +3373,7 @@
               "doc": "A `structs.RenderBundleDescriptor`. Optional."
             }
           },
-          "doc": "Finish recording and return a `GPURenderBundle`.\n\nThe encoder cannot be used after this call.\n\nReturns a `GPURenderBundle`."
+          "doc": "Finish recording and return a `GPURenderBundle`.\n\nThe encoder cannot be used after this call.\n"
         }
       },
       "doc": "Records render commands into a `GPURenderBundle`, which can be replayed in multiple render passes.\n\nCreated with `GPUDevice.create_render_bundle_encoder()`. Also has the methods of `GPUBindingCommandsMixin`,\n`GPUDebugCommandsMixin` and `GPURenderCommandsMixin`.\n"
@@ -3392,7 +3411,7 @@
             "data": {
               "type": "ArrayLike",
               "default": "",
-              "doc": "The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array)."
+              "doc": "The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array). Must be contiguous."
             },
             "data_offset": {
               "type": "int",
@@ -3405,7 +3424,7 @@
               "doc": "The amount of data to write (in elements of the data type, or bytes). Defaults to the remainder of the data after data_offset."
             }
           },
-          "doc": "Write data to a `GPUBuffer`.\n\nThis is a convenient way to upload data. The buffer needs `flags.BufferUsage.COPY_DST`.\nThe size of the data to write and the offset must be multiples of 4.\n"
+          "doc": "Write data to a `GPUBuffer`.\n\nThis is a convenient way to upload data. The buffer needs `flags.BufferUsage.COPY_DST`.\nThe size of the data to write and the offset must be multiples of 4.\n\nThis maps the data to a temporary buffer and then copies that buffer to the given buffer.\nChanges to the data after this function is called don't affect the buffer contents.\n\nAlso see `GPUBuffer.map_sync()` and `GPUBuffer.map_async()`.\n"
         },
         "write_texture": {
           "return_type": "None",
@@ -3418,7 +3437,7 @@
             "data": {
               "type": "ArrayLike",
               "default": "",
-              "doc": "The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array)."
+              "doc": "The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array). Must be contiguous."
             },
             "data_layout": {
               "type": "structs.TexelCopyBufferLayout",
@@ -3431,10 +3450,10 @@
               "doc": "A tuple with the size of the region to write, in texels."
             }
           },
-          "doc": "Write data to a `GPUTexture`.\n\nThis is a convenient way to upload texture data. The texture needs `flags.TextureUsage.COPY_DST`.\n"
+          "doc": "Write data to a `GPUTexture`.\n\nThis is a convenient way to upload texture data. The texture needs `flags.TextureUsage.COPY_DST`.\nUnlike `GPUCommandEncoder.copyBufferToTexture()`, there is no alignment requirement on `bytes_per_row`.\n"
         },
         "read_buffer": {
-          "doc": "Takes the data contents of the buffer and return them as a memoryview.\n\nThis copies the data in the given buffer to a temporary buffer\nand then maps that buffer to read the data. The given buffer's\nusage must include COPY_SRC.\n\nAlso see `GPUBuffer._sync()` and `GPUBuffer._async()`.\n",
+          "doc": "Read the contents of the buffer and return them as a memoryview.\n\nThis copies the data in the given buffer to a temporary buffer\nand then maps that buffer to read the data. The given buffer's\nusage must include COPY_SRC.\n\nAlso see `GPUBuffer._sync()` and `GPUBuffer._async()`.\n",
           "return_type": "ArrayLike",
           "args": {
             "buffer": { "doc": "The `GPUBuffer` object to read from.", "type": "GPUBuffer", "default": "" },
@@ -3447,7 +3466,7 @@
           }
         },
         "read_texture": {
-          "doc": "Takes the data contents and schedules a write operation of\nthese contents to the destination texture in the queue. A\nsnapshot of the data is taken; any changes to the data after\nthis function is called do not affect the texture contents.\n\nUnlike `GPUCommandEncoder.copyBufferToTexture()`, there is\nno alignment requirement on `bytes_per_row`.\n",
+          "doc": "Reads the contents of the texture and return them as a memoryview.\n\nUnlike `GPUCommandEncoder.copyBufferToTexture()`, there is\nno alignment requirement on `bytes_per_row`, although in the\ncurrent implementation there will be a performance penalty if\n``bytes_per_row`` is not a multiple of 256 (because we'll be\ncopying data row-by-row in Python).\n",
           "return_type": "GPUTexture",
           "args": {
             "source": {
@@ -3468,7 +3487,7 @@
           }
         }
       },
-      "doc": "The queue on which work is submitted to the GPU.\n\nEach `GPUDevice` has a default queue, available via the queue property of `GPUDevice`.\nIt is used to submit command buffers and to upload data to buffers and textures.\n"
+      "doc": "The queue on which work is submitted to the GPU.\n\nEach `GPUDevice` has a default queue, available via the `GPUDevice.queue` property.\nIt is used to submit command buffers and to upload data to buffers and textures.\n"
     },
     "GPUQuerySet": {
       "bases": [ "GPUObjectBase" ],
@@ -3480,7 +3499,7 @@
         "destroy": {
           "return_type": "None",
           "args": {  },
-          "doc": "Destroy the query set and free its resources.\n\nThe query set can no longer be used. Calling this multiple times is allowed.\n"
+          "doc": "Destroy the query set and free its resources.\n\nThe query set can no longer be used. Calling this multiple times is allowed.\nExplicitly destroying is optional; the garbage collector will automatically destroy when\nthe object has no more references to it.\n"
         }
       },
       "doc": "A set of queries that hold results such as occlusion counts or timestamps.\n\nCreated with `GPUDevice.create_query_set()`. Results are written during passes and can be read by resolving\nthem into a buffer with `GPUCommandEncoder.resolve_query_set()`.\n"
@@ -3488,7 +3507,7 @@
     "GPUCanvasContext": {
       "bases": [  ],
       "properties": {
-        "physical_size": { "doc": "Get the physical size of the current framebuffer.", "type": "tuple[int, int]" }
+        "physical_size": { "doc": "The physical size of the current framebuffer in integer pixels.", "type": "tuple[int, int]" }
       },
       "methods": {
         "configure": {
@@ -3515,10 +3534,10 @@
         "get_current_texture": {
           "return_type": "GPUTexture",
           "args": {  },
-          "doc": "Get the `GPUTexture` to render to for the current frame.\n\nThe texture has the size of the canvas, and is the texture that will be composited to the canvas next. The same `GPUTexture` object is returned\nuntil the frame is presented (even if it was destroyed or failed validation); a new one is returned for the next frame.\n\nReturns a `GPUTexture`."
+          "doc": "Get the `GPUTexture` to render to for the current frame.\n\nThe texture has the size of the canvas, and is the texture that will be composited to the canvas next. The same `GPUTexture` object is returned\nuntil the frame is presented (even if it was destroyed or failed validation); a new one is returned for the next frame.\n"
         },
         "set_physical_size": {
-          "doc": "Set the current framebuffer physical size.",
+          "doc": "Set the current framebuffer physical size.\n\nThe application must call this to keep the context informed about\nthe window/framebuffer size.\n",
           "return_type": "None",
           "args": {
             "width": { "doc": "The new width of the framebuffer.", "type": "int", "default": "" },
@@ -3529,7 +3548,7 @@
           "doc": "Get the preferred surface texture format.",
           "return_type": "enums.TextureFormat",
           "args": {
-            "adapter": { "type": "GPUAdapter", "default": "" }
+            "adapter": { "doc": "The adapter to get the preferred format for.", "type": "GPUAdapter", "default": "" }
           }
         },
         "present": {
@@ -3538,7 +3557,7 @@
           "args": {  }
         }
       },
-      "doc": "The connection between a canvas (or window) and the GPU, used to present rendered images.\n\nConfigure it with configure(), then each frame obtain a texture with get_current_texture(),\nrender to it, and submit the work. The result is presented when the frame ends.\n"
+      "doc": "The connection between a canvas and the GPU, used to present rendered images.\n\nCan be obtained with ``wgpu.gpu.get_canvas_context()``.\nConfigure it with ``configure()``, then each frame obtain a texture with ``get_current_texture()``,\nrender to it, and submit the work. The result is presented when the frame ends.\n\nWhen ``rendercanvas`` is used, it will automatically wrap a\n`GPUCanvasContex`` if necessary. From the perspective of ``rendercanvas``, this\nimplements the 'screen' present method.\n\nThe purpose of the canvas-context is to connecting the wgpu API to the\nGUI/window/canvas layer, in a way that allows the GUI to be agnostic about\nwgpu, and wgpu to remain agnostic about a canvas. It combines (and checks)\nthe user's preferences with the capabilities and preferences of the canvas.\n"
     },
     "GPUDeviceLostInfo": {
       "bases": [  ],
@@ -3572,7 +3591,7 @@
           "args": {
             "message": { "type": "str", "default": "", "doc": "The human-readable error message." }
           },
-          "doc": "Create a `GPUValidationError`.\n\nNormally these are created by the implementation rather than by user code.\n\nReturns a `GPUValidationError`."
+          "doc": "Create a `GPUValidationError`.\n\nNormally these are created by the implementation rather than by user code.\n"
         }
       },
       "doc": "An error that signals that an operation did not satisfy the validation rules of the API, i.e. incorrect usage.\n\nCaptured by error scopes with `enums.ErrorFilter.validation`.\n"
@@ -3586,7 +3605,7 @@
           "args": {
             "message": { "type": "str", "default": "", "doc": "The human-readable error message." }
           },
-          "doc": "Create a `GPUOutOfMemoryError`.\n\nNormally these are created by the implementation rather than by user code.\n\nReturns a `GPUOutOfMemoryError`."
+          "doc": "Create a `GPUOutOfMemoryError`.\n\nNormally these are created by the implementation rather than by user code.\n"
         }
       },
       "doc": "An error that signals that there was not enough memory to complete an operation.\n\nCaptured by error scopes with `enums.ErrorFilter.out_of_memory`.\n"
@@ -3600,13 +3619,13 @@
           "args": {
             "message": { "type": "str", "default": "", "doc": "The human-readable error message." }
           },
-          "doc": "Create a `GPUInternalError`.\n\nNormally these are created by the implementation rather than by user code.\n\nReturns a `GPUInternalError`."
+          "doc": "Create a `GPUInternalError`.\n\nNormally these are created by the implementation rather than by user code.\n"
         }
       },
       "doc": "An error that signals that an operation failed for a reason that is not caused by incorrect usage, e.g. an implementation-specific limit.\n\nCaptured by error scopes with `enums.ErrorFilter.internal`.\n"
     },
     "DrawCancelled": {
-      "doc": "An excepion raised to cancel a draw when the surface texture could not be obtained,\ne.g. because the window is hidden or occluded.\n",
+      "doc": "An exception raised to cancel a draw when the surface texture could not be obtained,\ne.g. because the window is hidden or occluded.\n",
       "bases": [ "Exception" ],
       "properties": {  },
       "methods": {  }
