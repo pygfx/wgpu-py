@@ -2278,11 +2278,11 @@ fields.view_formats.doc = 'Additional `enums.TextureFormat` values that views of
 fields.view_formats.type = 'Sequence[enums.TextureFormat]'
 fields.view_formats.default = '()'
 
-fields.color_space.doc = "The color space of the canvas, e.g. 'srgb' or 'display-p3'. Defaults to 'srgb'."
+fields.color_space.doc = 'Not yet supported.'
 fields.color_space.type = 'str'
 fields.color_space.default = '"srgb"'
 
-fields.tone_mapping.doc = 'A `structs.CanvasToneMapping` that describes how the canvas content is tone mapped. May not be supported everywhere; detect support with `GPUCanvasContext.get_configuration()`.'
+fields.tone_mapping.doc = 'Not yet supported.'
 fields.tone_mapping.type = 'structs.CanvasToneMapping | None'
 fields.tone_mapping.default = 'None'
 
@@ -2403,11 +2403,11 @@ args.options.default = 'None'
 
 [classes.GPU.methods.get_preferred_canvas_format]
 doc = '''
-Get the preferred texture format for presenting to a canvas.
+Not implemented in wgpu-py; use `GPUCanvasContext.get_preferred_format()` instead.
 
-Using this format for the format field of `structs.CanvasConfiguration` avoids a conversion when presenting.
-
-Returns an `enums.TextureFormat`, either rgba8unorm or bgra8unorm.'''
+The WebGPU spec defines this function, but in wgpu there are different
+kinds of canvases which may each prefer/support a different format.
+'''
 return_type = 'enums.TextureFormat'
 args = {}
 
@@ -4038,10 +4038,20 @@ args = {}
 
 [classes.GPUCanvasContext]
 doc = '''
-The connection between a canvas (or window) and the GPU, used to present rendered images.
+The connection between a canvas and the GPU, used to present rendered images.
 
-Configure it with configure(), then each frame obtain a texture with get_current_texture(),
+Can be obtained with ``wgpu.gpu.get_canvas_context()``.
+Configure it with ``configure()``, then each frame obtain a texture with ``get_current_texture()``,
 render to it, and submit the work. The result is presented when the frame ends.
+
+When ``rendercanvas`` is used, it will automatically wrap a
+`GPUCanvasContex`` if necessary. From the perspective of ``rendercanvas``, this
+implements the 'screen' present method.
+
+The purpose of the canvas-context is to connecting the wgpu API to the
+GUI/window/canvas layer, in a way that allows the GUI to be agnostic about
+wgpu, and wgpu to remain agnostic about a canvas. It combines (and checks)
+the user's preferences with the capabilities and preferences of the canvas.
 '''
 bases = []
 

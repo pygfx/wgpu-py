@@ -18,8 +18,8 @@
 
 ## merge_defs
 * Reading codegen/definitions/webgpu.toml
-* Reading codegen/definitions/diff_base.toml
 * Reading codegen/definitions/diff_docs.toml
+* Reading codegen/definitions/diff_base.toml
 * Merging
 * Adding async props and methods
 * Writing codegen/definitions/wgpu_api.toml

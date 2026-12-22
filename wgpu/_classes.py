@@ -84,12 +84,11 @@ optional = None
 
 
 class GPU:
-    """The entrypoint to the wgpu API.
+    """The entry point of the wgpu API.
 
-    The starting point of your wgpu-adventure is always to obtain an
-    adapter. This is the equivalent to browser's ``navigator.gpu``.
-    When a backend is loaded, the ``wgpu.gpu`` object is replaced with
-    a backend-specific implementation.
+    This is the equivalent to browser's ``navigator.gpu``, and is used to request a `GPUAdapter`.
+    In wgpu-py an instance is available as ``wgpu.gpu``. When a backend is loaded, the
+    ``wgpu.gpu`` object is replaced with backend-specific implementation.
     """
 
     def request_adapter_sync(
@@ -100,9 +99,13 @@ class GPU:
         force_fallback_adapter: bool = False,
         canvas: CanvasLike | None = None,
     ) -> GPUAdapter:
-        """Sync version of `request_adapter_async()`.
+        """The synchronous variant of request_adapter_async().
 
-        Provided by wgpu-py, but not compatible with WebGPU.
+        Arguments:
+            feature_level (str): The feature level to request: 'core' (default) or 'compatibility'. Core implies the default limits and `enums.FeatureName.core_features_and_limits`; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned.
+            power_preference (enums.PowerPreference | None): Hint for the kind of adapter to select, see `enums.PowerPreference`. It may influence which adapter is chosen (mainly in multi-GPU systems), but never whether an adapter is returned. Defaults to None.
+            force_fallback_adapter (bool): If true, only a fallback adapter may be returned (no adapter if unsupported). If false, a fallback adapter may still be returned; check the is_fallback_adapter property of `GPUAdapterInfo` to avoid it. Defaults to False.
+            canvas (CanvasLike | None): The canvas or context that the adapter should be able to render to. This can typically be left to None. If given, it must be a `GPUCanvasContext` or `RenderCanvas`. Defaults to None.
         """
         promise = gpu.request_adapter_async(
             feature_level=feature_level,
@@ -120,16 +123,16 @@ class GPU:
         force_fallback_adapter: bool = False,
         canvas: CanvasLike | None = None,
     ) -> GPUPromise[GPUAdapter]:
-        """Create a `GPUAdapter`, the object that represents an abstract wgpu implementation, from which one can request a `GPUDevice`.
+        """Request a `GPUAdapter`, which represents a physical GPU (or a software equivalent).
+
+        The adapter can be used to inspect the capabilities (features and limits) of the GPU,
+        and to request a `GPUDevice`. If no suitable adapter is available, None is returned.
 
         Arguments:
-            feature_level (str): The feature level "core" (default) or "compatibility".
-                This provides a way to opt into additional validation restrictions.
-            power_preference (PowerPreference): "high-performance" or "low-power".
-            force_fallback_adapter (bool): whether to use a (probably CPU-based)
-                fallback adapter.
-            canvas : The canvas or context that the adapter should be able to render to. This can typically
-                be left to None. If given, it must be a ``GPUCanvasContext`` or ``RenderCanvas``.
+            feature_level (str): The feature level to request: 'core' (default) or 'compatibility'. Core implies the default limits and `enums.FeatureName.core_features_and_limits`; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned.
+            power_preference (enums.PowerPreference | None): Hint for the kind of adapter to select, see `enums.PowerPreference`. It may influence which adapter is chosen (mainly in multi-GPU systems), but never whether an adapter is returned. Defaults to None.
+            force_fallback_adapter (bool): If true, only a fallback adapter may be returned (no adapter if unsupported). If false, a fallback adapter may still be returned; check the is_fallback_adapter property of `GPUAdapterInfo` to avoid it. Defaults to False.
+            canvas (CanvasLike | None): The canvas or context that the adapter should be able to render to. This can typically be left to None. If given, it must be a `GPUCanvasContext` or `RenderCanvas`. Defaults to None.
         """
         # If this method gets called, no backend has been loaded yet, let's do that now!
         from .backends.auto import gpu
@@ -142,10 +145,7 @@ class GPU:
         )
 
     def enumerate_adapters_sync(self) -> list[GPUAdapter]:
-        """Sync version of `enumerate_adapters_async()`.
-
-        Provided by wgpu-py, but not compatible with WebGPU.
-        """
+        """Get a list of adapter objects available on the current system."""
         promise = gpu.enumerate_adapters_async()
         return promise.sync_wait()
 
@@ -155,7 +155,10 @@ class GPU:
         An adapter can then be selected (e.g. using its summary), and a device
         then created from it.
 
-        The order of the devices is such that Vulkan adapters go first, then
+        On some backends (e.g. Pyodide/WebGPU) it may return only one adapter,
+        or only the low-power and high-performance adapters.
+
+        Otherwise, the order of the devices is such that Vulkan adapters go first, then
         Metal, then D3D12, then OpenGL. Within each category, the order as
         provided by the particular backend is maintained. Note that the same
         device may be present via multiple backends (e.g. vulkan/opengl).
@@ -180,6 +183,7 @@ class GPU:
 
     def get_preferred_canvas_format(self) -> types.TextureFormat:
         """Not implemented in wgpu-py; use `GPUCanvasContext.get_preferred_format()` instead.
+
         The WebGPU spec defines this function, but in wgpu there are different
         kinds of canvases which may each prefer/support a different format.
         """
@@ -187,13 +191,12 @@ class GPU:
 
     @property
     def wgsl_language_features(self) -> set[str]:
-        """A set of strings representing the WGSL language extensions supported by all adapters.
-        Returns an empty set for now."""
+        """The set of WGSL language features that are supported by the implementation."""
         # Looks like at the time of writing there are no definitions for extensions yet
         return set()
 
     def get_canvas_context(self, present_info: dict) -> GPUCanvasContext:
-        """Get the GPUCanvasContext object for the appropriate backend.
+        """Get the `GPUCanvasContext` object for the appropriate backend.
 
         Note that the recommended way to get a context is to instead use the ``rendercanvas`` library.
 
@@ -206,7 +209,9 @@ class GPU:
         to a panel; pass the context as ``canvas`` to ``request_adapter_sync()``
         to get one. For the Pyodide backend, the ``window`` is the ``<canvas>``
         object.
-        This dict is an interface between ``rendercanvas`` and ``wgpu-py``.
+
+        Arguments:
+            present_info (dict): The low-level presentation info.
         """
         from .backends.auto import gpu
 
@@ -222,12 +227,14 @@ class GPUPromise(BaseGPUPromise[AwaitedType]):
 
 
 class GPUCanvasContext:
-    """Represents a context to configure a canvas and render to it.
+    """The connection between a canvas and the GPU, used to present rendered images.
 
     Can be obtained with ``wgpu.gpu.get_canvas_context()``.
+    Configure it with ``configure()``, then each frame obtain a texture with ``get_current_texture()``,
+    render to it, and submit the work. The result is presented when the frame ends.
 
     When ``rendercanvas`` is used, it will automatically wrap a
-    ``GPUCanvasContext`` if necessary. From the perspective of ``rendercanvas``, this
+    `GPUCanvasContex`` if necessary. From the perspective of ``rendercanvas``, this
     implements the 'screen' present method.
 
     The purpose of the canvas-context is to connecting the wgpu API to the
@@ -260,6 +267,10 @@ class GPUCanvasContext:
 
         The application must call this to keep the context informed about
         the window/framebuffer size.
+
+        Arguments:
+            width (int): The new width of the framebuffer.
+            height (int): The new height of the framebuffer.
         """
         if width < 0 or height < 0:
             raise ValueError("Physical size values must be non-negative.")
@@ -268,7 +279,7 @@ class GPUCanvasContext:
 
     @property
     def physical_size(self) -> tuple[int, int]:
-        """The physical size of the underlying surface in integer pixels."""
+        """The physical size of the current framebuffer in integer pixels."""
         return self._physical_size
 
     def _get_capabilities(self, adapter):
@@ -288,13 +299,22 @@ class GPUCanvasContext:
         raise NotImplementedError()
 
     def get_preferred_format(self, adapter: GPUAdapter) -> types.TextureFormat:
-        """Get the preferred surface texture format."""
+        """Get the preferred surface texture format.
+
+        Arguments:
+            adapter (GPUAdapter): The adapter to get the preferred format for.
+        """
         capabilities = self._get_capabilities(adapter)
         formats = capabilities["formats"]
         return formats[0] if formats else "bgra8-unorm"
 
     def get_configuration(self) -> types.CanvasConfiguration:
-        """Get the current configuration (or None if the context is not yet configured)."""
+        """Get the current configuration of the context, or None if it is not configured.
+
+        This is mainly useful for feature detection of optional members of `structs.CanvasConfiguration`; for supported members it returns the originally supplied values.
+
+        Returns the `structs.CanvasConfiguration` that was last passed to configure(), or None if the context is not configured.
+        """
         return self._config
 
     def configure(
@@ -308,26 +328,19 @@ class GPUCanvasContext:
         tone_mapping: types.CanvasToneMapping | None = None,
         alpha_mode: types.CanvasAlphaMode = "opaque",
     ) -> None:
-        """Configures the presentation context for the associated canvas.
+        """Configure the context for use with a device, so that textures can be obtained from it.
 
-        Destroys any textures produced with a previous configuration.
-        This clears the drawing buffer to transparent black.
+        Calling this again replaces the previous configuration. It also clears the drawing buffer to transparent black.
+        Use get_configuration() to detect support for optional configuration members.
 
         Arguments:
-            device (WgpuDevice): The GPU device object to create compatible textures for.
-            format (enums.TextureFormat): The format that textures returned by
-                ``get_current_texture()`` will have. Must be one of the supported context
-                formats. Can be ``None`` to use the canvas' preferred format.
-            usage (flags.TextureUsage): Default ``TextureUsage.OUTPUT_ATTACHMENT``.
-            view_formats (list[enums.TextureFormat]): The formats that views created
-                from textures returned by ``get_current_texture()`` may use.
-            color_space (PredefinedColorSpace): The color space that values written
-                into textures returned by ``get_current_texture()`` should be displayed with.
-                Default "srgb". Not yet supported.
-            tone_mapping (enums.CanvasToneMappingMode): Not yet supported.
-            alpha_mode (enums.CanvasAlphaMode): Determines the effect that alpha values
-                will have on the content of textures returned by ``get_current_texture()``
-                when read, displayed, or used as an image source. Default "opaque".
+            device (GPUDevice): The `GPUDevice` that the canvas textures will be used with.
+            format (enums.TextureFormat): The `enums.TextureFormat` of the canvas textures; must be one of the supported canvas formats. Use GPU.get_preferred_canvas_format() for the best choice.
+            usage (flags.TextureUsage): The usages of the canvas textures, a combination of `flags.TextureUsage`. Defaults to RENDER_ATTACHMENT, but that is not added automatically when usage is set explicitly, so include it to render to the canvas texture.
+            view_formats (Sequence[enums.TextureFormat]): Additional `enums.TextureFormat` values that views of the canvas texture may use. Defaults to ().
+            color_space (str): Not yet supported. Defaults to "srgb".
+            tone_mapping (structs.CanvasToneMapping | None): Not yet supported. Defaults to None.
+            alpha_mode (enums.CanvasAlphaMode): How the alpha channel of the canvas is interpreted, see `enums.CanvasAlphaMode`. Defaults to opaque.
         """
         # Check types
         tone_mapping = {} if tone_mapping is None else tone_mapping
@@ -407,8 +420,9 @@ class GPUCanvasContext:
         raise NotImplementedError()
 
     def unconfigure(self) -> None:
-        """Removes the presentation context configuration.
-        Destroys any textures produced while configured.
+        """Remove the configuration and destroy any textures produced while configured.
+
+        After this, get_current_texture() cannot be used until the context is configured again.
         """
         self._config = None
         self._drop_texture()
@@ -418,7 +432,11 @@ class GPUCanvasContext:
         raise NotImplementedError()
 
     def get_current_texture(self) -> GPUTexture:
-        """Get the `GPUTexture` that will be composited to the canvas next."""
+        """Get the `GPUTexture` to render to for the current frame.
+
+        The texture has the size of the canvas, and is the texture that will be composited to the canvas next. The same `GPUTexture` object is returned
+        until the frame is presented (even if it was destroyed or failed validation); a new one is returned for the next frame.
+        """
         if not self._config:
             raise RuntimeError(
                 "Canvas context must be configured before calling get_current_texture()."
@@ -454,7 +472,11 @@ class GPUCanvasContext:
 
 
 class GPUAdapterInfo(dict):
-    """Represents information about an adapter."""
+    """Information about a physical adapter (GPU).
+
+    An instance is available via the info property of `GPUAdapter` and the adapter_info property of `GPUDevice`.
+    The values are strings that are possibly empty if the information is not available.
+    """
 
     def __repr__(self):
         parts = [f"{k}={v!r}" for k, v in self.items()]
@@ -462,52 +484,48 @@ class GPUAdapterInfo(dict):
 
     @property
     def vendor(self) -> str:
-        """The vendor that built this adaptor."""
+        """The name of the vendor of the adapter, e.g. 'nvidia' or 'amd'."""
         return self["vendor"]
 
     @property
     def architecture(self) -> str:
-        """The adapters architecrure."""
+        """The name of the family or class of GPUs the adapter belongs to."""
         return self["architecture"]
 
     @property
     def device(self) -> str:
-        """The kind of device that this adapter represents."""
+        """A vendor-specific identifier for the type of adapter (e.g. a PCI device id), if available. It does not uniquely identify a piece of hardware like a serial number."""
         return self["device"]
 
     @property
     def description(self) -> str:
-        """A textual description of the adapter."""
+        """A human-readable description of the adapter as reported by the driver, e.g. the name of the GPU. Not formatted in any standard way, so parsing it is not recommended; prefer the other fields."""
         return self["description"]
 
     @property
     def subgroup_min_size(self) -> int:
-        """If the "subgroups" feature is supported, the minimum supported subgroup size for the adapter."""
+        """The minimum supported subgroup size of the adapter. Only available if `enums.FeatureName.subgroups` is supported."""
         return self.get("subgroup_min_size")
 
     @property
     def subgroup_max_size(self) -> int:
-        """If the "subgroups" feature is supported, the maximum supported subgroup size for the adapter."""
+        """The maximum supported subgroup size of the adapter. Only available if `enums.FeatureName.subgroups` is supported."""
         return self.get("subgroup_max_size")
 
     @property
     def is_fallback_adapter(self) -> bool:
-        """Whether this adapter runs on software (rather than dedicated hardware)."""
+        """Whether this is a fallback adapter, e.g. a software renderer."""
         return self.get("adapter_type", "").lower() in ("software", "cpu")
 
 
 class GPUAdapter:
-    """Represents an abstract wgpu implementation.
+    """Represents a physical GPU (or a software implementation of one).
 
     An adapter represents both an instance of a hardware accelerator
-    (e.g. GPU or CPU) and an implementation of WGPU on top of that
-    accelerator.
+    (e.g. GPU or CPU) and an implementation of WGPU on top of that accelerator.
 
-    The adapter is used to request a device object. The adapter object
-    enumerates its capabilities (features) and limits.
-
-    If an adapter becomes unavailable, it becomes invalid.
-    Once invalid, it never becomes valid again.
+    An adapter can be used to inspect the capabilities of the GPU, and to request a `GPUDevice`,
+    which is used to do actual work. Adapters are obtained via GPU.request_adapter().
     """
 
     _ot = object_tracker
@@ -526,17 +544,17 @@ class GPUAdapter:
 
     @property
     def features(self) -> set[types.FeatureName]:
-        """A set of feature names supported by the adapter."""
+        """The set of `enums.FeatureName` that the adapter supports."""
         return self._features
 
     @property
     def limits(self) -> dict[str, int]:
-        """A dict with limits for the adapter."""
+        """A dict that maps limit names to the maximum values supported by the adapter."""
         return self._limits
 
     @property
     def info(self) -> GPUAdapterInfo:
-        """Information associated with this adapter."""
+        """A `GPUAdapterInfo` with information about the adapter. The values are constant over time."""
         return self._adapter_info
 
     def request_device_sync(
@@ -547,9 +565,13 @@ class GPUAdapter:
         required_limits: dict[str, int | None] | None = None,
         default_queue: types.QueueDescriptor | None = None,
     ) -> GPUDevice:
-        """Sync version of `request_device_async()`.
+        """The synchronous variant of request_device_async().
 
-        Provided by wgpu-py, but not compatible with WebGPU.
+        Arguments:
+            label (str): A human-readable label for the device, used in debugging and error messages. Defaults to "".
+            required_features (Sequence[enums.FeatureName]): A set of `enums.FeatureName` that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device. Defaults to ().
+            required_limits (dict[str, int | None] | None): A dict that maps limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter.
+            default_queue (structs.QueueDescriptor | None): A `structs.QueueDescriptor` with options for the default queue of the device.
         """
         promise = self.request_device_async(
             label=label,
@@ -569,11 +591,15 @@ class GPUAdapter:
     ) -> GPUPromise[GPUDevice]:
         """Request a `GPUDevice` from the adapter.
 
+        The device is the main object used to create resources and to submit work. An adapter can
+        only provide a single device; if it was already used, or if the requested features or limits
+        are not supported, the request fails.
+
         Arguments:
-            label (str): A human-readable label. Optional.
-            required_features (list of str): the features (extensions) that you need. Default [].
-            required_limits (dict): the various limits that you need. Default {}.
-            default_queue (structs.QueueDescriptor): Descriptor for the default queue. Optional.
+            label (str): A human-readable label for the device, used in debugging and error messages. Defaults to "".
+            required_features (Sequence[enums.FeatureName]): A set of `enums.FeatureName` that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device. Defaults to ().
+            required_limits (dict[str, int | None] | None): A dict that maps limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter.
+            default_queue (structs.QueueDescriptor | None): A `structs.QueueDescriptor` with options for the default queue of the device.
         """
         raise NotImplementedError()
 
@@ -592,7 +618,7 @@ class GPUAdapter:
 
 
 class GPUObjectBase:
-    """The base class for all GPU objects.
+    """The base class of all GPU objects.
 
     A GPU object is an object that can be thought of having a representation on
     the GPU; the device and all objects belonging to a device.
@@ -612,7 +638,7 @@ class GPUObjectBase:
 
     @property
     def uid(self) -> int:
-        """A unique id (integer).
+        """A unique id (integer) for this object.
 
         The value is unique to the process; in contrast to ``id(ob)``, the numbers are never reused.
         """
@@ -620,7 +646,7 @@ class GPUObjectBase:
 
     @property
     def label(self) -> str:
-        """A human-readable name identifying the GPU object."""
+        """A human-readable label for the object, used in debugging and error messages."""
         return self._label
 
     def __str__(self):
@@ -641,17 +667,15 @@ class GPUObjectBase:
 
 
 class GPUDevice(GPUObjectBase):
-    """The top-level interface through which GPU objects are created.
+    """The main object that is used to create GPU resources and to submit work.
 
     A device is the logical instantiation of an adapter, through which
     internal objects are created. It can be shared across threads.
     A device is the exclusive owner of all internal objects created
-    from it: when the device is lost, all objects created from it become
-    invalid.
+    from it: when the device is lost, all objects created from it become invalid.
 
-    Create a device using `GPUAdapter.request_device_sync()` or
+    A device is obtained via `.get_default_device()` or `GPUAdapter.request_device_sync()` /
     `GPUAdapter.request_device_async()`.
-
     """
 
     def __init__(self, label, internal, adapter, features, limits, queue):
@@ -669,22 +693,22 @@ class GPUDevice(GPUObjectBase):
 
     @property
     def features(self) -> set[types.FeatureName]:
-        """A set of feature names supported by this device."""
+        """The set of `enums.FeatureName` that are enabled on the device (exactly those it was created with)."""
         return self._features
 
     @property
     def limits(self) -> dict[str, int]:
-        """A dict with limits for this device."""
+        """A dict that maps limit names to the values that are in effect for the device (exactly those it was created with)."""
         return self._limits
 
     @property
     def queue(self) -> GPUQueue:
-        """The default `GPUQueue` for this device."""
+        """The default `GPUQueue` of the device."""
         return self._queue
 
     @property
     def adapter_info(self) -> GPUAdapterInfo:
-        """The adapter.info dict."""
+        """A `GPUAdapterInfo` with information about the adapter that this device was created from. The values are constant over time."""
         return self._adapter.info
 
     @property
@@ -693,13 +717,14 @@ class GPUDevice(GPUObjectBase):
         return self._adapter
 
     def destroy(self) -> None:
-        """Destroy this device.
+        """Destroy the device, preventing further operations on it.
 
-        This cleans up all its resources and puts it in an unusable state.
-        Note that all objects get cleaned up properly automatically; this
-        is only intended to support explicit destroying.
+        Outstanding asynchronous operations fail. The device is lost with the reason `enums.DeviceLostReason.destroyed`, and all resources
+        created by the device become unusable.
 
-        NOTE: not yet implemented; for the moment this does nothing.
+        Destroying a device multiple times is allowed.
+        Explicitly destroying is optional; the garbage collector will automatically destroy when
+        the object has no more references to it.
         """
         raise NotImplementedError()
 
@@ -711,37 +736,30 @@ class GPUDevice(GPUObjectBase):
         usage: types.BufferUsage,
         mapped_at_creation: bool = False,
     ) -> GPUBuffer:
-        """Create a `GPUBuffer` object.
+        """Create a `GPUBuffer`, a block of memory that can be used by the GPU.
+
+        Data can be written to the buffer using `GPUQueue.write_buffer()`, copy commands, or by mapping it (see `GPUBuffer.map_async()`).
 
         Arguments:
-            label (str): A human-readable label. Optional.
+            label (str): A human-readable label for the buffer, used in debugging and error messages. Defaults to "".
             size (int): The size of the buffer in bytes.
-            usage (flags.BufferUsage): The ways in which this buffer will be used.
-            mapped_at_creation (bool): Whether the buffer is initially mapped.
-
-        Alignment: the size must be a multiple of 4.
-
+            usage (flags.BufferUsage): The allowed usages of the buffer, a combination of `flags.BufferUsage`.
+            mapped_at_creation (bool): If true, the buffer is created in a mapped state, which is useful to set initial data. This is allowed even without `flags.BufferUsage.MAP_READ` or `flags.BufferUsage.MAP_WRITE`. The size must then be a multiple of 4. Defaults to False.
         """
         raise NotImplementedError()
 
     def create_buffer_with_data(
         self, *, label: str = "", data: ArrayLike, usage: types.BufferUsage
     ) -> GPUBuffer:
-        """Create a `GPUBuffer` object initialized with the given data.
+        """ "Create a `GPUBuffer` object initialized with the given data.
 
         This is a convenience function that creates a mapped buffer,
         writes the given data to it, and then unmaps the buffer.
 
         Arguments:
-            label (str): A human-readable label. Optional.
-            data: Any object supporting the Python buffer protocol (this
-                includes bytes, bytearray, ctypes arrays, numpy arrays, etc.).
-            usage (flags.BufferUsage): The ways in which this buffer will be used.
-
-        Alignment: if the size (in bytes) of data is not a multiple of 4, the buffer
-                   size is rounded up to the nearest multiple of 4.
-
-        Also see `GPUBuffer.write_mapped()` and `GPUQueue.write_buffer()`.
+            label (str): The buffer's string label Defaults to "".
+            data (ArrayLike): The buffer's (initial) data. Any object supporting the Python buffer protocol.
+            usage (flags.BufferUsage): The usage flags for the buffer, which define how the buffer may be used.
         """
         # This function was originally created to support the workflow
         # of initializing a buffer with data when we did not support
@@ -774,25 +792,22 @@ class GPUDevice(GPUObjectBase):
         view_formats: Sequence[types.TextureFormat] = (),
         texture_binding_view_dimension: types.TextureViewDimension | None = None,
     ) -> GPUTexture:
-        """Create a `GPUTexture` object.
+        """Create a `GPUTexture`, an image resource (1D, 2D or 3D) that can be sampled or rendered to.
+
+        Textures are not accessed directly by shaders; use `GPUTexture.create_view()` to obtain a `GPUTextureView`.
+        See https://gpuweb.github.io/gpuweb/#texture-format-caps for a list of available texture formats.
+        Note that fewer formats are available for storage usage.
 
         Arguments:
-            label (str): A human-readable label. Optional.
-            size (tuple or dict): The texture size as a 3-tuple.
-            mip_level_count (int): The number of mip leveles. Default 1.
-            sample_count (int): The number of samples. Default 1.
-            dimension (enums.TextureDimension): The dimensionality of the texture. Default 2d.
-            format (TextureFormat): What channels it stores and how.
-            usage (flags.TextureUsage): The ways in which the texture will be used.
-            view_formats (optional): A list of formats that views are allowed to have
-              in addition to the texture's own view. Using these formats may have
-              a performance penalty.
-            texture_binding_view_dimension (enums.TextureDimension): The required texture binding
-              for views, when in compatibility mode.
-
-        See https://gpuweb.github.io/gpuweb/#texture-format-caps for a
-        list of available texture formats. Note that fewer formats are
-        available for storage usage.
+            label (str): A human-readable label for the texture, used in debugging and error messages. Defaults to "".
+            size (tuple[int, int, int]): The size of the texture as a tuple of (width, height, depth_or_array_layers). Height and depth default to 1.
+            mip_level_count (int): The number of mip levels. Defaults to 1.
+            sample_count (int): The number of samples per pixel, for multisampled textures. Must be 1 or 4. Defaults to 1.
+            dimension (enums.TextureDimension): The dimensionality of the texture, see `enums.TextureDimension`. Defaults to d2.
+            format (enums.TextureFormat): The pixel format of the texture, see `enums.TextureFormat`.
+            usage (flags.TextureUsage): The allowed usages of the texture, a combination of `flags.TextureUsage`.
+            view_formats (Sequence[enums.TextureFormat]): Additional `enums.TextureFormat` values that views of this texture may use in `GPUTexture.create_view()`. They must be view-compatible with the texture format: equal, or (on devices with `enums.FeatureName.core_features_and_limits`) differing only in sRGB-ness. Adding formats can hurt performance on some systems, so only add what is needed. Defaults to ().
+            texture_binding_view_dimension (enums.TextureViewDimension | None): Compatibility mode only: on devices without `enums.FeatureName.core_features_and_limits`, views of this texture must have this `enums.TextureViewDimension`. A default is chosen if omitted. Ignored on core devices.
         """
         raise NotImplementedError()
 
@@ -811,62 +826,41 @@ class GPUDevice(GPUObjectBase):
         compare: types.CompareFunction | None = None,
         max_anisotropy: int = 1,
     ) -> GPUSampler:
-        """Create a `GPUSampler` object. Samplers specify how a texture is sampled.
+        """Create a `GPUSampler`, which defines how a texture is sampled (filtering and addressing) in a shader.
 
         Arguments:
-            label (str): A human-readable label. Optional.
-            address_mode_u (enums.AddressMode): What happens when sampling beyond the x edge.
-                Default "clamp-to-edge".
-            address_mode_v (enums.AddressMode): What happens when sampling beyond the y edge.
-                Default "clamp-to-edge".
-            address_mode_w (enums.AddressMode): What happens when sampling beyond the z edge.
-                Default "clamp-to-edge".
-            mag_filter (enums.FilterMode): Interpolation when zoomed in. Default 'nearest'.
-            min_filter (enums.FilterMode): Interpolation when zoomed out. Default 'nearest'.
-            mipmap_filter: (enums.MipmapFilterMode): Interpolation between mip levels. Default 'nearest'.
-            lod_min_clamp (float): The minimum level of detail. Default 0.
-            lod_max_clamp (float): The maximum level of detail. Default 32.
-            compare (enums.CompareFunction): The sample compare operation for depth textures.
-                Only specify this for depth textures. Default None.
-            max_anisotropy (int): The maximum anisotropy value clamp used by the sample,
-                betweet 1 and 16, default 1.
+            label (str): A human-readable label for the sampler, used in debugging and error messages. Defaults to "".
+            address_mode_u (enums.AddressMode): How to handle texture coordinates outside 0..1 along the u (x) axis, see `enums.AddressMode`. Defaults to clamp_to_edge.
+            address_mode_v (enums.AddressMode): How to handle texture coordinates outside 0..1 along the v (y) axis, see `enums.AddressMode`. Defaults to clamp_to_edge.
+            address_mode_w (enums.AddressMode): How to handle texture coordinates outside 0..1 along the w (z) axis, see `enums.AddressMode`. Defaults to clamp_to_edge.
+            mag_filter (enums.FilterMode): The filter used when the sampled area is smaller than or equal to one texel (magnification), see `enums.FilterMode`. Defaults to nearest.
+            min_filter (enums.FilterMode): The filter used when the sampled area is larger than one texel (minification), see `enums.FilterMode`. Defaults to nearest.
+            mipmap_filter (enums.MipmapFilterMode): How to filter between mip levels, see `enums.MipmapFilterMode`. Defaults to nearest.
+            lod_min_clamp (float): The minimum level of detail used when sampling. Defaults to 0.
+            lod_max_clamp (float): The maximum level of detail used when sampling. Defaults to 32.
+            compare (enums.CompareFunction | None): If set, makes this a comparison sampler using this `enums.CompareFunction`. Used for sampling depth textures. Filtering results of comparison samplers are implementation-dependent. Defaults to None.
+            max_anisotropy (int): The maximum anisotropy for anisotropic filtering: 1 (default) disables it. Values above 1 require all filters to be linear. The value is clamped to the platform maximum (typically 16).
         """
         raise NotImplementedError()
 
     def create_bind_group_layout(
         self, *, label: str = "", entries: Sequence[types.BindGroupLayoutEntry]
     ) -> GPUBindGroupLayout:
-        """Create a `GPUBindGroupLayout` object.
+        """Create a `GPUBindGroupLayout`, which describes the types and visibility of the resources in a bind group.
 
-        One or more such objects are passed to `create_pipeline_layout()` to
+        A bind group layout is used in create_bind_group() and create_pipeline_layout().
+        One or more such objects are passed to `GPUDevice.create_pipeline_layout()` to
         specify the (abstract) pipeline layout for resources. See the docs on
         bind groups for details.
-
-        Arguments:
-            label (str): A human-readable label. Optional.
-            entries (list): A list of `structs.BindGroupLayoutEntry` dicts.
-                Each contains either a `structs.BufferBindingLayout`,
-                `structs.SamplerBindingLayout`, `structs.TextureBindingLayout`,
-                or `structs.StorageTextureBindingLayout`.
-
-        Example with buffer binding:
-
-        .. code-block:: py
-
-            wgpu.BindGroupLayoutEntry(
-                binding=0,
-                visibility=wgpu.ShaderStage.COMPUTE,
-                buffer=wgpu.BufferBindingLayout(
-                    type="storage",
-                    has_dynamic_offset=False,  # optional
-                    min_binding_size=0,  # optional
-                ),
-            )
 
         Note on ``has_dynamic_offset``: For uniform-buffer, storage-buffer, and
         readonly-storage-buffer bindings, it indicates whether the binding has a
         dynamic offset. One offset must be passed to `pass.set_bind_group()`
         for each dynamic binding in increasing order of binding number.
+
+        Arguments:
+            label (str): A human-readable label for the bind group layout, used in debugging and error messages. Defaults to "".
+            entries (Sequence[structs.BindGroupLayoutEntry]): A list of `structs.BindGroupLayoutEntry` describing the resources in the bind group.
         """
         raise NotImplementedError()
 
@@ -877,38 +871,14 @@ class GPUDevice(GPUObjectBase):
         layout: GPUBindGroupLayout,
         entries: Sequence[types.BindGroupEntry],
     ) -> GPUBindGroup:
-        """Create a `GPUBindGroup` object, which can be used in `pass.set_bind_group()` to attach a group of resources.
+        """Create a `GPUBindGroup`, which binds actual resources (buffers, textures, samplers) to the slots described by a layout.
+
+        Bind groups are set on a pass encoder with `GPUBindingCommandsMixin.set_bind_group()`.
 
         Arguments:
-            label (str): A human-readable label. Optional.
-            layout (GPUBindGroupLayout): The layout (abstract representation)
-                for this bind group.
-            entries (list): A list of `structs.BindGroupEntry` dicts. The ``resource`` field
-                is either `GPUBuffer`, `GPUSampler`, `GPUTexture`, `GPUTextureView` or `structs.BufferBinding`.
-
-        Example entry dicts:
-
-        .. code-block:: py
-
-            # For a sampler
-            wgpu.BindGroupEntry(
-                binding=0,
-                resource=a_sampler,
-            )
-            # For a texture view
-            wgpu.BindGroupEntry(
-                binding=1,
-                resource=a_texture_view,
-            )
-            # For a buffer
-            wgpu.BindGroupEntry(
-                binding=2,
-                resource=wgpu.BufferBinding(
-                    buffer=a_buffer,
-                    offset=0.,
-                    size=812,
-                )
-            )
+            label (str): A human-readable label for the bind group, used in debugging and error messages. Defaults to "".
+            layout (GPUBindGroupLayout): The `GPUBindGroupLayout` that this bind group conforms to.
+            entries (Sequence[structs.BindGroupEntry]): A list of `structs.BindGroupEntry` with the resources to bind. Must match the layout.
         """
         raise NotImplementedError()
 
@@ -919,12 +889,12 @@ class GPUDevice(GPUObjectBase):
         bind_group_layouts: Sequence[GPUBindGroupLayout],
         immediate_size: int = 0,
     ) -> GPUPipelineLayout:
-        """Create a `GPUPipelineLayout` object, which can be used in `create_render_pipeline()` or `create_compute_pipeline()`.
+        """Create a `GPUPipelineLayout`, which describes all bind groups (and immediate data) used by a pipeline.
 
         Arguments:
-            label (str): A human-readable label. Optional.
-            bind_group_layouts (list): A list of `GPUBindGroupLayout` objects.
-            immediate_size (int): The size, in bytes, of the immediate data range used by the pipeline.
+            label (str): A human-readable label for the pipeline layout, used in debugging and error messages. Defaults to "".
+            bind_group_layouts (Sequence[GPUBindGroupLayout]): A list of `GPUBindGroupLayout` (or None for unused groups) used by the pipeline. The Nth element corresponds to @group(N) in the shader.
+            immediate_size (int): The size in bytes of the immediate data (small data set with `GPUBindingCommandsMixin.set_immediates()`). Defaults to 0.
         """
         raise NotImplementedError()
 
@@ -935,17 +905,14 @@ class GPUDevice(GPUObjectBase):
         code: str,
         compilation_hints: Sequence[types.ShaderModuleCompilationHint] = (),
     ) -> GPUShaderModule:
-        """Create a `GPUShaderModule` object from shader source.
+        """Create a `GPUShaderModule` from shader source code.
 
-        The primary shader language is WGSL, though SpirV is also supported,
-        as well as GLSL (experimental).
+        The shader source is typically in WGSL, but on native backends, GLSL and SPIR-V are also supported.
 
         Arguments:
-            label (str): A human-readable label. Optional.
-            code (str | bytes): The shader code, as WGSL, GLSL or SpirV.
-                For GLSL code, the label must be given and contain the word
-                'comp', 'vert' or 'frag'. For SpirV the code must be bytes.
-            compilation_hints: currently unused.
+            label (str): A human-readable label for the shader module, used in debugging and error messages. Defaults to "".
+            code (str): The shader source code, in WGSL.
+            compilation_hints (Sequence[structs.ShaderModuleCompilationHint]): An optional list of `structs.ShaderModuleCompilationHint` that may help the implementation compile early. Hints only affect performance, are not validated, and only apply to the entry points they name (there is no default entry point).
         """
         # Noe: compilation_hints has been removed: https://github.com/webgpu-native/webgpu-headers/pull/337
         raise NotImplementedError()
@@ -957,12 +924,14 @@ class GPUDevice(GPUObjectBase):
         layout: GPUPipelineLayout | types.AutoLayoutMode,
         compute: types.ProgrammableStage,
     ) -> GPUComputePipeline:
-        """Create a `GPUComputePipeline` object.
+        """Create a `GPUComputePipeline`, which describes a compute shader and its resources.
+
+        The pipeline is created immediately, which may block while the shader is compiled.
 
         Arguments:
-            label (str): A human-readable label. Optional.
-            layout (GPUPipelineLayout): object created with `create_pipeline_layout()`.
-            compute (structs.ProgrammableStage): Binds shader module and entrypoint.
+            label (str): A human-readable label for the pipeline, used in debugging and error messages. Defaults to "".
+            layout (GPUPipelineLayout | enums.AutoLayoutMode): The `GPUPipelineLayout` for the pipeline, or `enums.AutoLayoutMode.auto` to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.
+            compute (structs.ProgrammableStage): A `structs.ProgrammableStage` describing the compute shader.
         """
         raise NotImplementedError()
 
@@ -973,9 +942,16 @@ class GPUDevice(GPUObjectBase):
         layout: GPUPipelineLayout | types.AutoLayoutMode,
         compute: types.ProgrammableStage,
     ) -> GPUPromise[GPUComputePipeline]:
-        """Async version of `create_compute_pipeline()`.
+        """Asynchronous version of create_compute_pipeline(); returns an promise for a `GPUComputePipeline`.
 
-        Both versions are compatible with WebGPU."""
+        The result is ready to be used without additional delay once the promise resolves. If creation fails, a `GPUPipelineError` is raised instead of an error being generated on the device.
+        Using this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.
+
+        Arguments:
+            label (str): A human-readable label for the pipeline, used in debugging and error messages. Defaults to "".
+            layout (GPUPipelineLayout | enums.AutoLayoutMode): The `GPUPipelineLayout` for the pipeline, or `enums.AutoLayoutMode.auto` to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.
+            compute (structs.ProgrammableStage): A `structs.ProgrammableStage` describing the compute shader.
+        """
         raise NotImplementedError()
 
     def create_render_pipeline(
@@ -989,135 +965,18 @@ class GPUDevice(GPUObjectBase):
         multisample: types.MultisampleState | None = None,
         fragment: types.FragmentState | None = None,
     ) -> GPURenderPipeline:
-        """Create a `GPURenderPipeline` object.
+        """Create a `GPURenderPipeline`, which describes the full state of the graphics pipeline: shaders, vertex layout, rasterization, depth/stencil, blending and render targets.
+
+        The pipeline is created immediately, which may block while the shaders are compiled.
 
         Arguments:
-            label (str): A human-readable label. Optional.
-            layout (GPUPipelineLayout): The layout for the new pipeline.
-            vertex (structs.VertexState): Describes the vertex shader entry point of the
-                pipeline and its input buffer layouts.
-            primitive (structs.PrimitiveState): Describes the primitive-related properties
-                of the pipeline. If ``strip_index_format`` is present (which means the
-                primitive topology is a strip), and the drawCall is indexed, the
-                vertex index list is split into sub-lists using the maximum value of this
-                index format as a separator. Example: a list with values
-                ``[1, 2, 65535, 4, 5, 6]`` of type "uint16" will be split in sub-lists
-                ``[1, 2]`` and ``[4, 5, 6]``.
-                The primitive state supports an additional field ``polygon_mode`` that can be set to "line" or "point". To do so, the primitive state must be given as a dict,
-                and the the device must be requested with the native-only features "polygon-mode-line" or "polygon-mode-point".
-            depth_stencil (structs.DepthStencilState): Describes the optional depth-stencil
-                properties, including the testing, operations, and bias. Optional.
-            multisample (structs.MultisampleState): Describes the multi-sampling properties of the pipeline.
-            fragment (structs.FragmentState): Describes the fragment shader
-                entry point of the pipeline and its output colors. If it's
-                None, the No-Color-Output mode is enabled: the pipeline
-                does not produce any color attachment outputs. It still
-                performs rasterization and produces depth values based on
-                the vertex position output. The depth testing and stencil
-                operations can still be used.
-
-        In the examples below, the values that are marked as optional,
-        the shown value is the default.
-
-        Example vertex (structs.VertexState):
-
-        .. code-block:: py
-
-            wgpu.VertexState(
-                module=a_shader_module,
-                entry_point="main",
-                buffers=[
-                    wgpu.VertexBufferLayout(
-                        array_stride=8,
-                        step_mode="vertex",  # optional
-                        attributes=[
-                            wgpu.VertexAttribute(
-                                format="floar32",
-                                offset=0,
-                                shader_location=0,
-                            ),
-                            # ...
-                        ],
-                    ),
-                ],
-            )
-
-        Example primitive (structs.PrimitiveState):
-
-        .. code-block:: py
-
-            wgpu.PrimitiveState(
-                topology="triangle-list", # optional
-                strip_index_format="uint32",  # see note
-                front_face="ccw",  # optional
-                cull_mode="none",  # optional
-            )
-
-        Example depth_stencil (structs.DepthStencilState):
-
-        .. code-block:: py
-
-            wgpu.DepthStencilState(
-                format="depth24plus-stencil8",
-                depth_write_enabled=False,  # optional
-                depth_compare="less",  # optional
-                stencil_front=wgpu.StencilFaceState(  # optional
-                    compare="equal",
-                    fail_op="keep",
-                    depth_fail_op="keep",
-                    pass_op="keep",
-                ),
-                stencil_back=wgpu.StencilFaceState(  # optional
-                    compare="equal",
-                    fail_op="keep",
-                    depth_fail_op="keep",
-                    pass_op="keep",
-                ),
-                stencil_read_mask=0xFFFFFFFF,  # optional
-                stencil_write_mask=0xFFFFFFFF,  # optional
-                depth_bias=0,  # optional
-                depth_bias_clamp=0.0,  # optional
-                depth_bias_slope_scale=0.0,  # optional
-            )
-
-        Example multisample (structs.MultisampleState):
-
-        .. code-block:: py
-
-            wgpu.MultisampleState(
-                count=1,  # optional
-                mask=0xFFFFFFFF,  # optional
-                alpha_to_coverage_enabled=False,  # optional
-            )
-
-        Example fragment (structs.FragmentState). The `blend` parameter can be None
-        to disable blending (not all texture formats support blending).
-
-        .. code-block:: py
-
-            wgpu.FragmentState(
-                module=a_shader_module,
-                entry_point="main",
-                targets=[
-                    wgpu.ColorTargetState(
-                        format="bgra8unorm-srgb",
-                        blend=wgpu.BlendState(
-                            color=wgpu.BlendComponent(
-                                operation="add",
-                                src_factor="one",
-                                dst_factor="zero",
-                            ),
-                            alpha=wgpu.BlendComponent(
-                                operation="add",
-                                src_factor="one",
-                                dst_factor="zero",
-                            ),
-                        ),
-                    ),
-                    # ...
-                ],
-            )
-
+            label (str): A human-readable label for the pipeline, used in debugging and error messages. Defaults to "".
+            layout (GPUPipelineLayout | enums.AutoLayoutMode): The `GPUPipelineLayout` for the pipeline, or `enums.AutoLayoutMode.auto` to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.
+            vertex (structs.VertexState): A `structs.VertexState` describing the vertex shader and vertex buffers.
+            primitive (structs.PrimitiveState | None): A `structs.PrimitiveState` describing how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values `[1, 2, 65535, 4, 5, 6]`` of type "uint16" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to "line" or "point". To do so, the primitive state must be given as a dict, and the the device must be requested with the native-only features "polygon-mode-line" or "polygon-mode-point". Defaults to None.
+            depth_stencil (structs.DepthStencilState | None): An optional `structs.DepthStencilState`. If omitted, the pipeline does not use a depth-stencil attachment. Defaults to None.
+            multisample (structs.MultisampleState | None): A `structs.MultisampleState` describing multisampling. Defaults to None.
+            fragment (structs.FragmentState | None): An optional `structs.FragmentState` describing the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes). It still performs rasterization and produces depth values based on the vertex position output. The depth testing and stencil operations can still be used. Defaults to None.
         """
         raise NotImplementedError()
 
@@ -1132,18 +991,29 @@ class GPUDevice(GPUObjectBase):
         multisample: types.MultisampleState | None = None,
         fragment: types.FragmentState | None = None,
     ) -> GPUPromise[GPURenderPipeline]:
-        """Async version of `create_render_pipeline()`.
+        """Asynchronous version of create_render_pipeline(); returns an promise for a `GPURenderPipeline`.
 
-        Both versions are compatible with WebGPU."""
+        The result is ready to be used without additional delay once the promise resolves. If creation fails, a `GPUPipelineError` is raised instead of an error being generated on the device.
+        Using this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.
+
+        Arguments:
+            label (str): A human-readable label for the pipeline, used in debugging and error messages. Defaults to "".
+            layout (GPUPipelineLayout | enums.AutoLayoutMode): The `GPUPipelineLayout` for the pipeline, or `enums.AutoLayoutMode.auto` to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.
+            vertex (structs.VertexState): A `structs.VertexState` describing the vertex shader and vertex buffers.
+            primitive (structs.PrimitiveState | None): A `structs.PrimitiveState` describing how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values `[1, 2, 65535, 4, 5, 6]`` of type "uint16" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to "line" or "point". To do so, the primitive state must be given as a dict, and the the device must be requested with the native-only features "polygon-mode-line" or "polygon-mode-point". Defaults to None.
+            depth_stencil (structs.DepthStencilState | None): An optional `structs.DepthStencilState`. If omitted, the pipeline does not use a depth-stencil attachment. Defaults to None.
+            multisample (structs.MultisampleState | None): A `structs.MultisampleState` describing multisampling. Defaults to None.
+            fragment (structs.FragmentState | None): An optional `structs.FragmentState` describing the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes). It still performs rasterization and produces depth values based on the vertex position output. The depth testing and stencil operations can still be used. Defaults to None.
+        """
         raise NotImplementedError()
 
     def create_command_encoder(self, *, label: str = "") -> GPUCommandEncoder:
-        """Create a `GPUCommandEncoder` object.
+        """Create a `GPUCommandEncoder`, used to record GPU commands (passes and copies).
 
-        A command encoder is used to record commands, which can then be submitted at once to the GPU.
+        Finish the encoder with `GPUCommandEncoder.finish()` and submit the result with `GPUQueue.submit()`.
 
         Arguments:
-            label (str): A human-readable label. Optional.
+            label (str): A human-readable label for the command encoder, used in debugging and error messages. Defaults to "".
         """
         raise NotImplementedError()
 
@@ -1157,42 +1027,45 @@ class GPUDevice(GPUObjectBase):
         depth_read_only: bool = False,
         stencil_read_only: bool = False,
     ) -> GPURenderBundleEncoder:
-        """Create a `GPURenderBundleEncoder` object.
+        """Create a `GPURenderBundleEncoder`, used to pre-record a sequence of render commands that can be replayed in many render passes.
 
-        Render bundles represent a pre-recorded bundle of commands. In cases where the same
-        commands are issued across multiple views or frames, using a rander bundle can improve
+        In cases where the same commands are issued across multiple views or frames, using a render bundle can improve
         performance by removing the overhead of repeating the commands.
+        The attachment formats given in the descriptor determine in which render passes the resulting bundle can be used.
 
         Arguments:
-            label (str): A human-readable label. Optional.
-            color_formats (list): A list of the `GPUTextureFormats` of the color attachments for this pass or bundle.
-            depth_stencil_format (GPUTextureFormat): The format of the depth/stencil attachment for this pass or bundle.
-            sample_count (int): The number of samples per pixel in the attachments for this pass or bundle. Default 1.
-            depth_read_only (bool): If true, indicates that the render bundle does not modify the depth component of any depth-stencil attachments. Default False.
-            stencil_read_only (bool): If true, indicates that the render bundle does not modify the stencil component of any depth-stencil attachments. Default False.
+            label (str): A human-readable label for the render bundle encoder, used in debugging and error messages. Defaults to "".
+            color_formats (Sequence[enums.TextureFormat]): A list of `enums.TextureFormat` (or None for unused slots) of the color attachments the bundle will be used with.
+            depth_stencil_format (enums.TextureFormat | None): The `enums.TextureFormat` of the depth-stencil attachment the bundle will be used with, if any. Defaults to None.
+            sample_count (int): The number of samples per pixel of the attachments the bundle will be used with. Defaults to 1.
+            depth_read_only (bool): If true, the bundle does not write to the depth aspect. Defaults to false.
+            stencil_read_only (bool): If true, the bundle does not write to the stencil aspect. Defaults to false.
         """
         raise NotImplementedError()
 
     def create_query_set(
         self, *, label: str = "", type: types.QueryType, count: int
     ) -> GPUQuerySet:
-        """Create a `GPUQuerySet` object."""
+        """Create a `GPUQuerySet`, a set of queries that hold e.g. occlusion or timestamp results.
+
+        Results are written during passes and can be retrieved with `GPUCommandEncoder.resolve_query_set()`.
+
+        Arguments:
+            label (str): A human-readable label for the query set, used in debugging and error messages. Defaults to "".
+            type (enums.QueryType): The type of queries in the set, see `enums.QueryType`.
+            count (int): The number of queries in the set.
+        """
         raise NotImplementedError()
 
 
 class GPUBuffer(GPUObjectBase):
-    """Represents a block of memory that can be used in GPU operations.
+    """A block of GPU memory that can be used by for e.g. vertex data, uniform data or general storage.
 
-    Data is stored in linear layout, meaning that each byte
-    of the allocation can be addressed by its offset from the start of
-    the buffer, subject to alignment restrictions depending on the
-    operation.
+    Buffers are created with `GPUDevice.create_buffer()`. Data can be uploaded with `GPUQueue.write_buffer()` or
+    copy commands, or by mapping the buffer. Mapping makes the memory accessible to the CPU, but the
+    buffer cannot be used by the GPU while it is mapped.
 
-    Create a buffer using `GPUDevice.create_buffer()`.
-
-    One can sync data in a buffer by mapping it and then getting and setting data.
-    Alternatively, one can tell the GPU (via the command encoder) to
-    copy data between buffers and textures.
+    Where the memory physically lives depends on the device, the buffer's usage and the buffer's map state.
     """
 
     def __init__(self, label, internal, device, size, usage, map_state):
@@ -1204,20 +1077,17 @@ class GPUBuffer(GPUObjectBase):
 
     @property
     def size(self) -> int:
-        """The length of the GPUBuffer allocation in bytes."""
+        """The size of the buffer in bytes."""
         return self._size
 
     @property
     def usage(self) -> int:
-        """The allowed usages (int bitmap) for this GPUBuffer, specifying
-        e.g. whether the buffer may be used as a vertex buffer, uniform buffer,
-        target or source for copying data, etc.
-        """
+        """The allowed usages (int bitmap of `flags.BufferUsage`) for the buffer, specifying e.g. whether the buffer may be used as a vertex buffer, uniform buffer, target or source for copying data, etc."""
         return self._usage
 
     @property
     def map_state(self) -> types.BufferMapState:
-        """The mapping state of the buffer, see `BufferMapState`."""
+        """The current mapping state of the buffer, see `enums.BufferMapState`."""
         return self._map_state
 
     # WebGPU specifies an API to sync data with the buffer via mapping.
@@ -1237,9 +1107,12 @@ class GPUBuffer(GPUObjectBase):
     def map_sync(
         self, mode: types.MapMode, offset: int = 0, size: int | None = None
     ) -> None:
-        """Sync version of `map_async()`.
+        """The synchronous variant of map_async().
 
-        Provided by wgpu-py, but not compatible with WebGPU.
+        Arguments:
+            mode (flags.MapMode): Whether to map for reading or writing, see `flags.MapMode`.
+            offset (int): The offset in bytes of the range to map. Must be a multiple of 8. Defaults to 0.
+            size (int | None): The size in bytes of the range to map. Must be a multiple of 4. Defaults to the remainder of the buffer after offset.
         """
         promise = self.map_async(mode=mode, offset=offset, size=size)
         return promise.sync_wait()
@@ -1247,27 +1120,26 @@ class GPUBuffer(GPUObjectBase):
     def map_async(
         self, mode: types.MapMode, offset: int = 0, size: int | None = None
     ) -> GPUPromise[None]:
-        """Maps the given range of the GPUBuffer.
+        """Map (a part of) the buffer so its memory can be accessed by the CPU.
 
-        When this call returns, the buffer content is ready to be
-        accessed with ``read_mapped`` or ``write_mapped``. Don't forget
-        to ``unmap()`` when done.
+        The returned promise or future resolves when the buffer is mapped. Once mapped, use read_mapped() and write_mapped()
+        to access the data, and call unmap() when done to give the buffer back to the GPU.
+        Resolving only indicates that this buffer is mapped, not that other work has completed. However, when GPUQueue.on_submitted_work_done()
+        resolves, earlier map_async() calls on buffers last used exclusively on that queue have completed.
+
+        Returns an awaitable; resolves when the buffer is mapped.
 
         Arguments:
-            mode (enum): The mapping mode, either wgpu.MapMode.READ or
-                wgpu.MapMode.WRITE, can also be a string.
-            offset (str): the buffer offset in bytes. Default 0.
-            size (int): the size to read. Default until the end.
-
-        Alignment: the offset must be a multiple of 8, the size must be a multiple of 4.
+            mode (flags.MapMode): Whether to map for reading or writing, see `flags.MapMode`.
+            offset (int): The offset in bytes of the range to map. Must be a multiple of 8. Defaults to 0.
+            size (int | None): The size in bytes of the range to map. Must be a multiple of 4. Defaults to the remainder of the buffer after offset.
         """
         raise NotImplementedError()
 
     def unmap(self) -> None:
-        """Unmaps the buffer.
+        """Unmap the buffer, making any mapped memory invalid, and handing the buffer back to the GPU.
 
-        Unmaps the mapped range of the GPUBuffer and makes its contents
-        available for use by the GPU again.
+        If the buffer was mapped for writing, the written data becomes visible to the GPU.
         """
         raise NotImplementedError()
 
@@ -1285,24 +1157,12 @@ class GPUBuffer(GPUObjectBase):
         Returns a memoryview that is a copy of the mapped data (it won't
         become invalid when the buffer is ummapped).
 
-        Arguments:
-            buffer_offset (int, None): the buffer offset in bytes. Must be at
-                least as large as the offset specified in ``map()``. The default
-                is the offset of the mapped range.
-            size (int, None): the size to read (in bytes). The resulting range must fit into the range
-                specified in ``map()``. The default is as large as the mapped range allows.
-            copy (bool): whether a copy of the data is given. Default True.
-                If False, the returned memoryview represents the mapped data
-                directly, and is released when the buffer is unmapped.
-                WARNING: views of the returned data (e.g. memoryview objects or
-                numpy arrays) can still be used after the base memory is released,
-                which can result in corrupted data and segfaults. Therefore, when
-                setting copy to False, make *very* sure the memory is not accessed
-                after the buffer is unmapped.
-
-        Alignment: the buffer offset must be a multiple of 8, the size must be a multiple of 4.
-
         Also see `GPUBuffer.write_mapped()`, `GPUQueue.read_buffer()` and `GPUQueue.write_buffer()`.
+
+        Arguments:
+            buffer_offset (int | None): the buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. The default is the offset of the mapped range.
+            size (int | None): The resulting range must fit into the range specified in ``map()``. The default is as large as the mapped range allows.
+            copy (bool): whether a copy of the data is given. Default True. If False, the returned memoryview represents the mapped data directly, and is released when the buffer is unmapped. WARNING: views of the returned data (e.g. memoryview objects or numpy arrays) can still be used after the base memory is released, which can result in corrupted data and segfaults. Therefore, when setting copy to False, make *very* sure the memory is not accessed after the buffer is unmapped.
         """
         raise NotImplementedError()
 
@@ -1315,40 +1175,26 @@ class GPUBuffer(GPUObjectBase):
         allows updating the buffer with minimal data copying.
 
         Arguments:
-            data (buffer-like): The data to write to the buffer.
-                Must be an object that supports the buffer protocol,
-                e.g. bytes, memoryview, numpy array, etc. Does not have to
-                be contiguous, since the data is copied anyway.
-            buffer_offset (int, None): the buffer offset in bytes. Must be at least
-                as large as the offset specified in ``map()``. The default
-                is the offset of the mapped range.
-
-        Alignment: the buffer offset must be a multiple of 8.
-
-
-        Also see `GPUBuffer.read_mapped()`, `GPUQueue.read_buffer()` and `GPUQueue.write_buffer()`.
+            data (ArrayLike): The data to write to the buffer. Must be an object that supports the buffer protocol, e.g. bytes, memoryview, numpy array, etc. Does not have to be contiguous, since the data is copied anyway. "
+            buffer_offset (int | None): The buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. The default is the offset of the mapped range.
         """
         raise NotImplementedError()
 
     def destroy(self) -> None:
-        """Destroy the buffer.
+        """Destroy the buffer and free its memory.
 
-        Explicitly destroys the buffer, freeing its memory and putting
-        the object in an unusable state. In general its easier (and
-        safer) to just let the garbage collector do its thing.
+        The buffer can no longer be used. Calling this multiple times is allowed.
+        Explicitly destroying is optional; the garbage collector will automatically destroy when
+        the object has no more references to it.
         """
         raise NotImplementedError()
 
 
 class GPUTexture(GPUObjectBase):
-    """Represents a 1D, 2D or 3D color image object.
+    """An image resource of one, two or three dimensions, optionally with mip levels and array layers.
 
-    A texture also can have mipmaps (different levels of varying
-    detail), and arrays. The texture represents the "raw" data. A
-    `GPUTextureView` is used to define how the texture data
-    should be interpreted.
-
-    Create a texture using `GPUDevice.create_texture()`.
+    Textures are created with `GPUDevice.create_texture()`. To use a texture in a shader or as a render
+    attachment, create a `GPUTextureView` with create_view().
     """
 
     def __init__(self, label, internal, device, tex_info):
@@ -1376,57 +1222,52 @@ class GPUTexture(GPUObjectBase):
 
     @property
     def size(self) -> tuple[int, int, int]:
-        """The size of the texture in mipmap level 0, as a 3-tuple of ints."""
+        """The size of the texture in mipmap level 0, as a 3-tuple of ints"""
         return self._tex_info["size"]
 
     @property
     def width(self) -> int:
-        """The texture's width. Also see ``.size``."""
+        """The width of the texture in texels."""
         return self._tex_info["size"][0]
 
     @property
     def height(self) -> int:
-        """The texture's height. Also see ``.size``."""
+        """The height of the texture in texels."""
         return self._tex_info["size"][1]
 
     @property
     def depth_or_array_layers(self) -> int:
-        """The texture's depth or number of layers. Also see ``.size``."""
+        """The depth (for 3D textures) or the number of array layers of the texture."""
         return self._tex_info["size"][2]
 
     @property
     def mip_level_count(self) -> int:
-        """The total number of the mipmap levels of the texture."""
+        """The number of mip levels of the texture."""
         return self._tex_info["mip_level_count"]
 
     @property
     def sample_count(self) -> int:
-        """The number of samples in each texel of the texture."""
+        """The number of samples per pixel of the texture (1 unless multisampled)."""
         return self._tex_info["sample_count"]
 
     @property
     def dimension(self) -> types.TextureDimension:
-        """The dimension of the texture."""
+        """The dimensionality of the texture, see `enums.TextureDimension`."""
         return self._tex_info["dimension"]
 
     @property
     def format(self) -> types.TextureFormat:
-        """The format of the texture."""
+        """The pixel format of the texture, see `enums.TextureFormat`."""
         return self._tex_info["format"]
 
     @property
     def usage(self) -> int:
-        """The allowed usages for this texture."""
+        """The allowed usages of the texture, a combination of `flags.TextureUsage`."""
         return self._tex_info["usage"]
 
     @property
     def texture_binding_view_dimension(self) -> types.TextureViewDimension | None:
-        """The required texture binding for views, when in compatibility mode.
-
-        On devices without the "core-features-and-limits" feature (i.e. compatibility mode),
-        views created from this texture must have this as their dimension.
-        On 'normal' devices, this is None, and there is no such restriction.
-        """
+        """Compatibility mode only: on devices without `enums.FeatureName.core_features_and_limits`, views of this texture must have this `enums.TextureViewDimension`. None on core devices."""
         return self._tex_info["texture_binding_view_dimension"]
 
     def create_view(
@@ -1443,44 +1284,41 @@ class GPUTexture(GPUObjectBase):
         array_layer_count: int | None = None,
         swizzle: str = "rgba",
     ) -> GPUTextureView:
-        """Create a `GPUTextureView` object.
+        """Create a `GPUTextureView`, a specific view of (part of) the texture.
 
+        The view is what gets bound to shaders or used as a render attachment.
         If no arguments are given, a default view is given, with the
         same format and dimension as the texture.
 
         Arguments:
-            label (str): A human-readable label. Optional.
-            format (enums.TextureFormat): What channels it stores and how.
-            dimension (enums.TextureViewDimension): The dimensionality of the texture view.
-            usage (flags.TextureUsage): The allowed usage(s) for the texture view.
-                Must be a subset of the usage flags of the texture.
-                If 0, defaults to the full set of usage flags of the texture.
-            aspect (enums.TextureAspect): Whether this view is used for depth, stencil, or all.
-                Default all.
-            base_mip_level (int): The starting mip level. Default 0.
-            mip_level_count (int): The number of mip levels. Default None.
-            base_array_layer (int): The starting array layer. Default 0.
-            array_layer_count (int): The number of array layers. Default None.
-            swizzle (str): A string of length four, with each character mapping to the texture view's
-              red/green/blue/alpha channels, respectively. Requires the "texture-component-swizzle"
-              feature to be enabled. Currently not implemented in wgpu-native.
+            label (str): A human-readable label for the texture view, used in debugging and error messages. Defaults to "".
+            format (enums.TextureFormat | None): The format of the view, see `enums.TextureFormat`. Must be the texture format or one of its view_formats. Defaults to the texture format.
+            dimension (enums.TextureViewDimension | None): The dimensionality of the view, see `enums.TextureViewDimension`. Defaults to a dimension matching the texture.
+            usage (flags.TextureUsage): The usages the view will be used for, a subset of the usage of the texture (see `flags.TextureUsage`). If 0 or omitted, defaults to all usages of the texture; this fails if the view format does not support all of them, in which case set it explicitly.
+            aspect (enums.TextureAspect): Which aspect of the texture the view refers to, see `enums.TextureAspect`. Defaults to all.
+            base_mip_level (int): The first mip level accessible via the view. Defaults to 0.
+            mip_level_count (int | None): The number of mip levels accessible via the view. Defaults to all levels from base_mip_level.
+            base_array_layer (int): The first array layer accessible via the view. Defaults to 0.
+            array_layer_count (int | None): The number of array layers accessible via the view. Defaults to all layers from base_array_layer.
+            swizzle (str): A string of four characters (default 'rgba') that defines how the components of the view are mapped, e.g. 'bgra'. Allowed characters are r, g, b, a, 0 and 1. Requires `enums.FeatureName.texture_component_swizzle`.
         """
         raise NotImplementedError()
 
     def destroy(self) -> None:
-        """Destroy the texture.
+        """Destroy the texture and free its memory.
 
-        Explicitly destroys the texture, freeing its memory and putting
-        the object in an unusable state. In general its easier (and
-        safer) to just let the garbage collector do its thing.
+        The texture can no longer be used. Calling this multiple times is allowed.
+        Explicitly destroying is optional; the garbage collector will automatically destroy when
+        the object has no more references to it.
         """
         raise NotImplementedError()
 
 
 class GPUTextureView(GPUObjectBase):
-    """Represents a way to represent a `GPUTexture`.
+    """A view on (a part of) a `GPUTexture`.
 
-    Create a texture view using `GPUTexture.create_view()`.
+    Texture views are created with `GPUTexture.create_view()`, and are used in bind groups (see `structs.BindGroupEntry`)
+    and as render pass attachments (see `structs.RenderPassColorAttachment`).
     """
 
     def __init__(self, label, internal, device, texture, size):
@@ -1500,115 +1338,115 @@ class GPUTextureView(GPUObjectBase):
 
 
 class GPUSampler(GPUObjectBase):
-    """Defines how a texture (view) must be sampled by the shader.
+    """Defines how a texture is sampled in a shader: the filtering and the handling of coordinates outside of the texture.
 
-    It defines the subsampling, sampling between mip levels, and sampling out
-    of the image boundaries.
-
-    Create a sampler using `GPUDevice.create_sampler()`.
+    Samplers are created with `GPUDevice.create_sampler()`.
     """
 
 
 class GPUBindGroupLayout(GPUObjectBase):
-    """Defines the interface between a set of resources bound in a `GPUBindGroup`.
+    """Describes the types of resources and their shader visibility for the bindings in a `GPUBindGroup`.
 
-    It also defines their accessibility in shader stages.
-
-    Create a bind group layout using `GPUDevice.create_bind_group_layout()`.
+    Bind group layouts are created with `GPUDevice.create_bind_group_layout()` or obtained from a pipeline
+    via `GPUPipelineBase.get_bind_group_layout()`.
     """
 
     pass
 
 
 class GPUBindGroup(GPUObjectBase):
-    """Represents a group of resource bindings (buffer, sampler, texture-view).
+    """A set of resources (buffers, samplers, texture views) bound together, following a `GPUBindGroupLayout`.
 
-    It holds the shader slot and a reference to the resource (sampler,
-    texture-view, buffer).
-
-    Create a bind group using `GPUDevice.create_bind_group()`.
+    Bind groups are created with `GPUDevice.create_bind_group()` and activated with `GPUBindingCommandsMixin.set_bind_group()`.
     """
 
     pass
 
 
 class GPUPipelineLayout(GPUObjectBase):
-    """Describes the layout of a pipeline, as a list of `GPUBindGroupLayout` objects.
+    """Describes the bind group layouts (and immediate data size) that a pipeline uses.
 
-    Create a pipeline layout using `GPUDevice.create_pipeline_layout()`.
+    Pipeline layouts are created with `GPUDevice.create_pipeline_layout()`, or derived automatically using `enums.AutoLayoutMode.auto`.
     """
 
     pass
 
 
 class GPUShaderModule(GPUObjectBase):
-    """Represents a programmable shader.
+    """A compiled piece of shader code (WGSL), containing one or more entry points.
 
-    Create a shader module using `GPUDevice.create_shader_module()`.
+    Shader modules are created with `GPUDevice.create_shader_module()` and used in pipeline descriptors (see `structs.ProgrammableStage`).
     """
 
     def get_compilation_info_sync(self) -> GPUCompilationInfo:
-        """Sync version of `get_compilation_info_async()`.
-
-        Provided by wgpu-py, but not compatible with WebGPU.
-        """
+        """The synchronous variant of get_compilation_info_async()."""
         promise = self.get_compilation_info_async()
         return promise.sync_wait()
 
     def get_compilation_info_async(self) -> GPUPromise[GPUCompilationInfo]:
-        """Get shader compilation info. Always resolves to an empty list at the moment."""
+        """Get diagnostic messages (errors, warnings, info) produced when compiling the shader.
+
+        The locations, order and contents of the messages are implementation-defined; in particular, they are not necessarily ordered by line number.
+
+        Returns a `GPUCompilationInfo` (awaitable) with the list of messages.
+        """
         # How can this return shader errors if one cannot create a
         # shader module when the shader source has errors?
         raise NotImplementedError()
 
 
 class GPUPipelineBase:
-    """A mixin class for render and compute pipelines."""
+    """The mixin class for `GPUComputePipeline` and `GPURenderPipeline`.
+
+    It provides access to the bind group layouts of the pipeline.
+    """
 
     def get_bind_group_layout(self, index: int) -> GPUBindGroupLayout:
-        """Get the bind group layout at the given index."""
+        """Get the `GPUBindGroupLayout` of the pipeline for the given bind group index.
+
+        This is especially useful for pipelines created with `enums.AutoLayoutMode.auto`, where the layouts are derived from the shader.
+
+        Arguments:
+            index (int): The index of the bind group (the @group number in the shader).
+        """
         raise NotImplementedError()
 
 
 class GPUComputePipeline(GPUPipelineBase, GPUObjectBase):
-    """Represents a single pipeline for computations (no rendering).
+    """A pipeline that describes a compute shader and its resources.
 
-    Create a compute pipeline using `GPUDevice.create_compute_pipeline()`.
+    Created with `GPUDevice.create_compute_pipeline()`. It is used in a compute pass with `GPUComputePassEncoder.set_pipeline()`.
     """
 
 
 class GPURenderPipeline(GPUPipelineBase, GPUObjectBase):
-    """Represents a single pipeline to draw something.
+    """A pipeline that describes the complete graphics pipeline state: shaders, vertex layout, rasterization, depth/stencil and blending.
 
-    The rendering typically involves a vertex and fragment stage, though
-    the latter is optional.
-    The render target can come from a window on the screen or from an
-    in-memory texture (off-screen rendering).
-
-    Create a render pipeline using `GPUDevice.create_render_pipeline()`.
+    Created with `GPUDevice.create_render_pipeline()`. It is used in a render pass with `GPURenderCommandsMixin.set_pipeline()`.
     """
 
 
 class GPUCommandBuffer(GPUObjectBase):
-    """Stores a series of commands generated by a `GPUCommandEncoder`.
+    """A recorded list of GPU commands, ready to be submitted.
 
-    The buffered commands can subsequently be submitted to a `GPUQueue`.
-
-    Command buffers are single use, you must only submit them once and
-    submitting them destroys them. Use render bundles to re-use commands.
-
-    Create a command buffer using `GPUCommandEncoder.finish()`.
+    Obtained from `GPUCommandEncoder.finish()` and submitted with `GPUQueue.submit()`. A command buffer can only be submitted once.
     """
 
 
 class GPUCommandsMixin:
-    """Mixin for classes that encode commands."""
+    """A mixin class for objects that record commands: `GPUCommandEncoder`, `GPUComputePassEncoder`, `GPURenderPassEncoder` and `GPURenderBundleEncoder`.
+
+    It has no methods of its own in the current version of the API.
+    """
 
     pass
 
 
 class GPUBindingCommandsMixin:
-    """Mixin for classes that defines bindings."""
+    """A mixin class for pass encoders that can bind resources: `GPUComputePassEncoder`, `GPURenderPassEncoder` and `GPURenderBundleEncoder`.
+
+    It provides methods to set bind groups and immediate data.
+    """
 
     def set_bind_group(
         self,
@@ -1618,15 +1456,18 @@ class GPUBindingCommandsMixin:
         dynamic_offsets_data_start: int | None = None,
         dynamic_offsets_data_length: int | None = None,
     ) -> None:
-        """Associate the given bind group (i.e. group or resources) with the
-        given slot/index.
+        """Set a `GPUBindGroup` for the given bind group index, to be used by subsequent draw or dispatch commands.
+
+        The bind group must be compatible with the layout of the pipeline. If the layout has entries with
+        dynamic offsets (see the has_dynamic_offset field of `structs.BufferBindingLayout`), offsets must be provided.
+        The dynamic offsets can be given as a list, or as a range of an array (using the start and length arguments).
 
         Arguments:
-            index (int): The slot to bind at.
-            bind_group (GPUBindGroup): The bind group to bind.
-            dynamic_offsets_data (list of int): A list of offsets (one for each entry in bind group marked as ``buffer.has_dynamic_offset``). Default ``[]``.
-            dynamic_offsets_data_start (int): Offset in elements into dynamic_offsets_data where the buffer offset data begins. Default None.
-            dynamic_offsets_data_length (int): Number of buffer offsets to read from dynamic_offsets_data. Default None.
+            index (int): The index of the bind group (the @group number in the shader).
+            bind_group (GPUBindGroup): The `GPUBindGroup` to set, or None to unset it.
+            dynamic_offsets_data (Sequence[int]): A list or array of offsets in bytes, one for each dynamic buffer binding, in order of binding number. Defaults to ().
+            dynamic_offsets_data_start (int | None): If dynamic_offsets_data is an array, the index of the first offset to use. Defaults to None.
+            dynamic_offsets_data_length (int | None): If dynamic_offsets_data is an array, the number of offsets to use. Defaults to None.
         """
         raise NotImplementedError()
 
@@ -1637,40 +1478,58 @@ class GPUBindingCommandsMixin:
         data_offset: int = 0,
         data_size: int | None = None,
     ) -> None:
-        """Set immediate data for subsequent draw calls.
-
-        Writes ``data_size`` bytes from ``data`` to immediate storage,
-        starting at the specified offset. These bytes are visible to all stages.
+        """Set immediate data: a small amount of data (typically a few hundred bytes at most) that is passed to shaders directly without a buffer.
 
         Requires the "immediates" feature to be enabled.
+        The size of the immediate data is determined by the immediate_size field of `structs.PipelineLayoutDescriptor`.
+
+        Arguments:
+            range_offset (int): The offset in bytes in the immediate data range where the data is written. Must be a multiple of 4.
+            data (ArrayLike): The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array).
+            data_offset (int): The offset in the data (in elements of the data type, or bytes) where reading starts. Defaults to 0.
+            data_size (int | None): The amount of data to write (in elements of the data type, or bytes). Defaults to the remainder of the data after data_offset.
         """
         raise NotImplementedError()
 
 
 class GPUDebugCommandsMixin:
-    """Mixin for classes that support debug groups and markers."""
+    """A mixin class for objects that record commands and support debug labeling: `GPUCommandEncoder`, `GPUComputePassEncoder`, `GPURenderPassEncoder` and `GPURenderBundleEncoder`.
+
+    Debug groups and markers show up in debugging tools and in error messages.
+    """
 
     def push_debug_group(self, group_label: str) -> None:
-        """Push a named debug group into the command stream."""
+        """Begin a labeled debug group. Every call must be matched with a call to pop_debug_group().
+
+        Arguments:
+            group_label (str): The label of the debug group.
+        """
         raise NotImplementedError()
 
     def pop_debug_group(self) -> None:
-        """Pop the active debug group."""
+        """End the most recent debug group that was started with push_debug_group()."""
         raise NotImplementedError()
 
     def insert_debug_marker(self, marker_label: str) -> None:
-        """Insert the given message into the debug message queue."""
+        """Insert a single labeled marker into the command stream.
+
+        Arguments:
+            marker_label (str): The label of the marker.
+        """
         raise NotImplementedError()
 
 
 class GPURenderCommandsMixin:
-    """Mixin for classes that provide rendering commands."""
+    """A mixin class for objects that record render commands: `GPURenderPassEncoder` and `GPURenderBundleEncoder`.
+
+    It provides methods to set the pipeline, vertex and index buffers, and to draw.
+    """
 
     def set_pipeline(self, pipeline: GPURenderPipeline) -> None:
-        """Set the pipeline for this render pass.
+        """Set the `GPURenderPipeline` to use for subsequent draw commands.
 
         Arguments:
-            pipeline (GPURenderPipeline): The pipeline to use.
+            pipeline (GPURenderPipeline): The `GPURenderPipeline` to use.
         """
         raise NotImplementedError()
 
@@ -1681,32 +1540,30 @@ class GPURenderCommandsMixin:
         offset: int = 0,
         size: int | None = None,
     ) -> None:
-        """Set the index buffer for this render pass.
+        """Set the index buffer to use for subsequent indexed draw commands.
+
+        The buffer needs `flags.BufferUsage.INDEX`.
 
         Arguments:
-            buffer (GPUBuffer): The buffer that contains the indices.
-            index_format (GPUIndexFormat): The format of the index data
-                contained in buffer. If `strip_index_format` is given in the
-                call to `GPUDevice.create_render_pipeline()`, it must match.
-            offset (int): The byte offset in the buffer. Default 0.
-            size (int): The number of bytes to use. If zero, the remaining size
-                (after offset) of the buffer is used. Default 0.
+            buffer (GPUBuffer): The `GPUBuffer` that contains the indices.
+            index_format (enums.IndexFormat): The data type of the indices, see `enums.IndexFormat`.
+            offset (int): The offset in bytes in the buffer where the indices start. Defaults to 0.
+            size (int | None): The size in bytes of the range to use. Defaults to the remainder of the buffer after offset.
         """
         raise NotImplementedError()
 
     def set_vertex_buffer(
         self, slot: int, buffer: GPUBuffer, offset: int = 0, size: int | None = None
     ) -> None:
-        """Associate a vertex buffer with a bind slot.
+        """Set a vertex buffer for the given slot, to be used by subsequent draw commands.
+
+        The buffer needs `flags.BufferUsage.VERTEX`. The layout is defined by the buffers field of `structs.VertexState`.
 
         Arguments:
-            slot (int): The binding slot for the vertex buffer.
-            buffer (GPUBuffer): The buffer that contains the vertex data.
-            offset (int): The byte offset in the buffer. Default 0.
-            size (int): The number of bytes to use. If zero, the remaining size
-                (after offset) of the buffer is used. Default 0.
-
-        Alignment: the offset must be a multiple of 4.
+            slot (int): The index of the vertex buffer slot, matching the index in the buffers field of `structs.VertexState`.
+            buffer (GPUBuffer): The `GPUBuffer` that contains the vertex data, or None to unset the slot.
+            offset (int): The offset in bytes in the buffer where the vertex data starts. Must be a multiple of 4. Defaults to 0.
+            size (int | None): The size in bytes of the range to use. Defaults to the remainder of the buffer after offset.
         """
         raise NotImplementedError()
 
@@ -1717,24 +1574,26 @@ class GPURenderCommandsMixin:
         first_vertex: int = 0,
         first_instance: int = 0,
     ) -> None:
-        """Run the render pipeline without an index buffer.
+        """Draw primitives using the current pipeline and vertex buffers.
 
         Arguments:
             vertex_count (int): The number of vertices to draw.
-            instance_count (int):  The number of instances to draw. Default 1.
-            first_vertex (int): The vertex offset. Default 0.
-            first_instance (int):  The instance offset. Default 0.
+            instance_count (int): The number of instances to draw. Defaults to 1.
+            first_vertex (int): The index of the first vertex to draw (the offset into the vertex buffers, in vertices). Defaults to 0.
+            first_instance (int): The instance index of the first instance to draw. Defaults to 0.
         """
         raise NotImplementedError()
 
     def draw_indirect(self, indirect_buffer: GPUBuffer, indirect_offset: int) -> None:
-        """Like `draw()`, but the function arguments are in a buffer.
+        """Like draw(), but the parameters are read from a `GPUBuffer`.
+
+        The buffer must have `flags.BufferUsage.INDIRECT`, and contain a tightly packed block of four 32-bit unsigned integers (16 bytes)
+        at the given offset: vertex_count, instance_count, first_vertex and first_instance.
+        A non-zero first_instance requires `enums.FeatureName.indirect_first_instance`.
 
         Arguments:
-            indirect_buffer (GPUBuffer): The buffer that contains the arguments.
-            indirect_offset (int): The byte offset at which the arguments are.
-
-        Alignment: the indirect offset must be a multiple of 4.
+            indirect_buffer (GPUBuffer): The `GPUBuffer` that contains the draw parameters.
+            indirect_offset (int): The offset in bytes in the buffer where the parameters start. Must be a multiple of 4.
         """
         raise NotImplementedError()
 
@@ -1746,38 +1605,38 @@ class GPURenderCommandsMixin:
         base_vertex: int = 0,
         first_instance: int = 0,
     ) -> None:
-        """Run the render pipeline using an index buffer.
+        """Draw primitives using the current pipeline, vertex buffers and index buffer (see set_index_buffer()).
 
         Arguments:
             index_count (int): The number of indices to draw.
-            instance_count (int): The number of instances to draw. Default 1.
-            first_index (int):  The index offset. Default 0.
-            base_vertex (int):  A number added to each index in the index buffer. Default 0.
-            first_instance (int): The instance offset. Default 0.
-
-        Alignment: the indirect offset must be a multiple of 4.
+            instance_count (int): The number of instances to draw. Defaults to 1.
+            first_index (int): The position in the index buffer (in indices, not bytes) where drawing starts. Defaults to 0.
+            base_vertex (int): A value added to each index before looking up the vertex. Defaults to 0.
+            first_instance (int): The instance index of the first instance to draw. Defaults to 0.
         """
         raise NotImplementedError()
 
     def draw_indexed_indirect(
         self, indirect_buffer: GPUBuffer, indirect_offset: int
     ) -> None:
-        """
-        Like `draw_indexed()`, but the function arguments are in a buffer.
+        """Like draw_indexed(), but the parameters are read from a `GPUBuffer`.
+
+        The buffer must have `flags.BufferUsage.INDIRECT`, and contain a tightly packed block of five 32-bit values (20 bytes) at the given offset:
+        index_count, instance_count, first_index, base_vertex and first_instance.
+        A non-zero first_instance requires `enums.FeatureName.indirect_first_instance`.
 
         Arguments:
-            indirect_buffer (GPUBuffer): The buffer that contains the arguments.
-            indirect_offset (int): The byte offset at which the arguments are.
+            indirect_buffer (GPUBuffer): The `GPUBuffer` that contains the draw parameters.
+            indirect_offset (int): The offset in bytes in the buffer where the parameters start. Must be a multiple of 4.
         """
         raise NotImplementedError()
 
 
 class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
-    """Object to record a series of commands.
+    """Records GPU commands (render passes, compute passes and copy operations) into a `GPUCommandBuffer`.
 
-    When done, call `finish()` to obtain a `GPUCommandBuffer` object.
-
-    Create a command encoder using `GPUDevice.create_command_encoder()`.
+    Create one with `GPUDevice.create_command_encoder()`. Call finish() to obtain the command buffer, and submit it with `GPUQueue.submit()`.
+    Only one pass can be active at a time; end the pass (using the end() method of the pass encoder) before recording other commands.
     """
 
     def begin_compute_pass(
@@ -1786,11 +1645,13 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
         label: str = "",
         timestamp_writes: types.ComputePassTimestampWrites | None = None,
     ) -> GPUComputePassEncoder:
-        """Record the beginning of a compute pass. Returns a `GPUComputePassEncoder` object.
+        """Begin a compute pass, returning a `GPUComputePassEncoder` to record dispatch commands with.
+
+        The pass must be ended with `GPUComputePassEncoder.end()` before the encoder can be used again.
 
         Arguments:
-            label (str): A human-readable label. Optional.
-            timestamp_writes: unused
+            label (str): A human-readable label for the compute pass, used in debugging and error messages. Defaults to "".
+            timestamp_writes (structs.ComputePassTimestampWrites | None): An optional `structs.ComputePassTimestampWrites` for recording timestamps of the pass. Defaults to None.
         """
         raise NotImplementedError()
 
@@ -1804,28 +1665,31 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
         timestamp_writes: types.RenderPassTimestampWrites | None = None,
         max_draw_count: int = 50000000,
     ) -> GPURenderPassEncoder:
-        """Record the beginning of a render pass. Returns a `GPURenderPassEncoder` object.
+        """Begin a render pass, returning a `GPURenderPassEncoder` to record draw commands with.
+
+        The pass must be ended with `GPURenderPassEncoder.end()` before the encoder can be used again.
 
         Arguments:
-            label (str): A human-readable label. Optional.
-            color_attachments (list): List of `structs.RenderPassColorAttachment` dicts.
-            depth_stencil_attachment (structs.RenderPassDepthStencilAttachment): Describes the depth stencil attachment. Default None.
-            occlusion_query_set (GPUQuerySet): Default None.
-            timestamp_writes: unused
+            label (str): A human-readable label for the render pass, used in debugging and error messages. Defaults to "".
+            color_attachments (Sequence[structs.RenderPassColorAttachment]): A list of `structs.RenderPassColorAttachment` (or None for unused slots) that the pass renders to. Attachments may not alias each other or any resource used inside the pass.
+            depth_stencil_attachment (structs.RenderPassDepthStencilAttachment | None): An optional `structs.RenderPassDepthStencilAttachment` for depth and stencil. Defaults to None.
+            occlusion_query_set (GPUQuerySet | None): An optional `GPUQuerySet` of type `enums.QueryType.occlusion`, to store occlusion query results in. Defaults to None.
+            timestamp_writes (structs.RenderPassTimestampWrites | None): An optional `structs.RenderPassTimestampWrites` for recording timestamps of the pass. Defaults to None.
+            max_draw_count (int): A hint for the maximum number of draw calls in the pass, used by some implementations to size internal work. The default is fine unless more draws are expected. Defaults to 50000000.
         """
         raise NotImplementedError()
 
     def clear_buffer(
         self, buffer: GPUBuffer, offset: int = 0, size: int | None = None
     ) -> None:
-        """Set (part of) the given buffer to zeros.
+        """Fill (a part of) a `GPUBuffer` with zeros.
+
+        The buffer needs `flags.BufferUsage.COPY_DST`.
 
         Arguments:
-            buffer (GPUBuffer): The buffer to clear.
-            offset (int): The byte offset.
-            size (int, optional): The size to clear in bytes. If None, the effective size is the full size minus the offset.
-
-        Alignment: both offset and size must be a multiple of 4.
+            buffer (GPUBuffer): The `GPUBuffer` to clear.
+            offset (int): The offset in bytes where the clearing starts. Must be a multiple of 4. Defaults to 0.
+            size (int | None): The number of bytes to clear. Must be a multiple of 4. Defaults to the remainder of the buffer after offset.
         """
         raise NotImplementedError()
 
@@ -1837,16 +1701,17 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
         destination_offset: int,
         size: int | None = None,
     ) -> None:
-        """Copy the contents of a buffer to another buffer.
+        """Copy data from one `GPUBuffer` to another.
+
+        The source needs `flags.BufferUsage.COPY_SRC` and the destination `flags.BufferUsage.COPY_DST`.
+        Offsets and size must be multiples of 4, and the ranges must not overlap if the buffers are the same.
 
         Arguments:
-            source (GPUBuffer): The source buffer.
-            source_offset (int): The byte offset.
-            destination (GPUBuffer): The target buffer.
-            destination_offset (int): The byte offset in the destination buffer.
-            size (int, optional): The number of bytes to copy. If None, copy all bytes until the end.
-
-        Alignment: the size, source offset, and destination offset must all be a multiple of 4.
+            source (GPUBuffer): The `GPUBuffer` to copy from.
+            source_offset (int): The offset in bytes in the source buffer where the copy starts.
+            destination (GPUBuffer): The `GPUBuffer` to copy to.
+            destination_offset (int): The offset in bytes in the destination buffer where the data is written.
+            size (int | None): The number of bytes to copy. Defaults to the size of the source buffer minus the source_offset argument of this method.
         """
         raise NotImplementedError()
 
@@ -1856,14 +1721,15 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
         destination: types.TexelCopyTextureInfo,
         copy_size: tuple[int, int, int],
     ) -> None:
-        """Copy the contents of a buffer to a texture (view).
+        """Copy data from a `GPUBuffer` to a `GPUTexture`.
+
+        The source buffer needs `flags.BufferUsage.COPY_SRC` and the texture `flags.TextureUsage.COPY_DST`.
+        The ``bytes_per_row`` must be a multiple of 256.
 
         Arguments:
-            source (GPUBuffer): A dict with fields: buffer, offset, bytes_per_row, rows_per_image.
-            destination (GPUTexture): A dict with fields: texture, mip_level, origin.
-            copy_size (int): The number of bytes to copy.
-
-        Alignment: the ``bytes_per_row`` must be a multiple of 256.
+            source (structs.TexelCopyBufferInfo): A `structs.TexelCopyBufferInfo` describing the buffer and the layout of the data in it.
+            destination (structs.TexelCopyTextureInfo): A `structs.TexelCopyTextureInfo` describing the part of the texture to copy to.
+            copy_size (tuple[int, int, int]): A tuple with the size of the region to copy, in texels.
         """
         raise NotImplementedError()
 
@@ -1873,14 +1739,15 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
         destination: types.TexelCopyBufferInfo,
         copy_size: tuple[int, int, int],
     ) -> None:
-        """Copy the contents of a texture (view) to a buffer.
+        """Copy data from a `GPUTexture` to a `GPUBuffer`.
+
+        The texture needs `flags.TextureUsage.COPY_SRC` and the destination buffer `flags.BufferUsage.COPY_DST`.
+        The ``bytes_per_row`` must be a multiple of 256.
 
         Arguments:
-            source (GPUTexture): A dict with fields: texture, mip_level, origin.
-            destination (GPUBuffer):  A dict with fields: buffer, offset, bytes_per_row, rows_per_image.
-            copy_size (int): The number of bytes to copy.
-
-        Alignment: the ``bytes_per_row`` must be a multiple of 256.
+            source (structs.TexelCopyTextureInfo): A `structs.TexelCopyTextureInfo` describing the part of the texture to copy from.
+            destination (structs.TexelCopyBufferInfo): A `structs.TexelCopyBufferInfo` describing the buffer and the layout of the data in it.
+            copy_size (tuple[int, int, int]): A tuple with the size of the region to copy, in texels.
         """
         raise NotImplementedError()
 
@@ -1890,20 +1757,25 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
         destination: types.TexelCopyTextureInfo,
         copy_size: tuple[int, int, int],
     ) -> None:
-        """Copy the contents of a texture (view) to another texture (view).
+        """Copy data from one `GPUTexture` to another.
+
+        The source needs `flags.TextureUsage.COPY_SRC` and the destination `flags.TextureUsage.COPY_DST`.
+        The formats must be compatible, and the sample counts equal.
 
         Arguments:
-            source (GPUTexture): A dict with fields: texture, mip_level, origin.
-            destination (GPUTexture):  A dict with fields: texture, mip_level, origin.
-            copy_size (int): The number of bytes to copy.
+            source (structs.TexelCopyTextureInfo): A `structs.TexelCopyTextureInfo` describing the part of the texture to copy from.
+            destination (structs.TexelCopyTextureInfo): A `structs.TexelCopyTextureInfo` describing the part of the texture to copy to.
+            copy_size (tuple[int, int, int]): A tuple with the size of the region to copy, in texels.
         """
         raise NotImplementedError()
 
     def finish(self, *, label: str = "") -> GPUCommandBuffer:
-        """Finish recording. Returns a `GPUCommandBuffer` to submit to a `GPUQueue`.
+        """Finish recording and return a `GPUCommandBuffer`.
+
+        The command buffer can be submitted with `GPUQueue.submit()`. The encoder cannot be used after this call.
 
         Arguments:
-            label (str): A human-readable label. Optional.
+            label (str): A human-readable label for the command buffer, used in debugging and error messages. Defaults to "".
         """
         raise NotImplementedError()
 
@@ -1915,17 +1787,16 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
         destination: GPUBuffer,
         destination_offset: int,
     ) -> None:
-        """
-        Resolves query results from a ``GPUQuerySet`` out into a range of a ``GPUBuffer``.
+        """Resolve the results of queries in a `GPUQuerySet` into a `GPUBuffer`.
+
+        The destination buffer needs `flags.BufferUsage.QUERY_RESOLVE`. Each result is written as a 64-bit unsigned integer.
 
         Arguments:
-            query_set (GPUQuerySet): The source query set.
-            first_query (int): The first query to resolve.
-            query_count (int): The amount of queries to resolve.
-            destination (GPUBuffer): The buffer to write the results to.
-            destination_offset (int): The byte offset in the buffer.
-
-        Alignment: the destination offset must be a multiple of 256.
+            query_set (GPUQuerySet): The `GPUQuerySet` to read results from.
+            first_query (int): The index of the first query to resolve.
+            query_count (int): The number of queries to resolve.
+            destination (GPUBuffer): The `GPUBuffer` to write the results to.
+            destination_offset (int): The offset in bytes in the destination buffer where the results are written. Must be a multiple of 256.
         """
         raise NotImplementedError()
 
@@ -1933,16 +1804,17 @@ class GPUCommandEncoder(GPUCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase):
 class GPUComputePassEncoder(
     GPUCommandsMixin, GPUDebugCommandsMixin, GPUBindingCommandsMixin, GPUObjectBase
 ):
-    """Object to records commands for a compute pass.
+    """Records the commands of a compute pass.
 
-    Create a compute pass encoder using `GPUCommandEncoder.begin_compute_pass()`.
+    Created with `GPUCommandEncoder.begin_compute_pass()`. Set a pipeline and bind groups, dispatch work,
+    and finally call end(). Also has the methods of `GPUBindingCommandsMixin` and `GPUDebugCommandsMixin`.
     """
 
     def set_pipeline(self, pipeline: GPUComputePipeline) -> None:
-        """Set the pipeline for this compute pass.
+        """Set the `GPUComputePipeline` to use for subsequent dispatch commands.
 
         Arguments:
-            pipeline (GPUComputePipeline): The pipeline to use.
+            pipeline (GPUComputePipeline): The `GPUComputePipeline` to use.
         """
         raise NotImplementedError()
 
@@ -1952,28 +1824,32 @@ class GPUComputePassEncoder(
         workgroup_count_y: int = 1,
         workgroup_count_z: int = 1,
     ) -> None:
-        """Run the compute shader.
+        """Run the compute shader of the current pipeline for a grid of workgroups.
+
+        The total number of invocations is the number of workgroups times the workgroup size defined in the shader.
 
         Arguments:
-            x (int): The number of cycles in index x.
-            y (int): The number of cycles in index y. Default 1.
-            z (int): The number of cycles in index z. Default 1.
+            workgroup_count_x (int): The number of workgroups in the x dimension.
+            workgroup_count_y (int): The number of workgroups in the y dimension. Defaults to 1.
+            workgroup_count_z (int): The number of workgroups in the z dimension. Defaults to 1.
         """
         raise NotImplementedError()
 
     def dispatch_workgroups_indirect(
         self, indirect_buffer: GPUBuffer, indirect_offset: int
     ) -> None:
-        """Like `dispatch_workgroups()`, but the function arguments are in a buffer.
+        """Like dispatch_workgroups(), but the workgroup counts are read from a `GPUBuffer`.
+
+        The buffer must have `flags.BufferUsage.INDIRECT`, and contain three consecutive 32-bit unsigned integers (x, y, z) at the given offset.
 
         Arguments:
-            indirect_buffer (GPUBuffer): The buffer that contains the arguments.
-            indirect_offset (int): The byte offset at which the arguments are.
+            indirect_buffer (GPUBuffer): The `GPUBuffer` that contains the workgroup counts.
+            indirect_offset (int): The offset in bytes in the buffer where the counts start. Must be a multiple of 4.
         """
         raise NotImplementedError()
 
     def end(self) -> None:
-        """Record the end of the compute pass."""
+        """End the compute pass. The encoder can no longer be used afterwards."""
         raise NotImplementedError()
 
 
@@ -1984,9 +1860,10 @@ class GPURenderPassEncoder(
     GPURenderCommandsMixin,
     GPUObjectBase,
 ):
-    """Object to records commands for a render pass.
+    """Records the commands of a render pass.
 
-    Create a render pass encoder using `GPUCommandEncoder.begin_render_pass`.
+    Created with `GPUCommandEncoder.begin_render_pass()`. Set a pipeline, bind groups and vertex/index buffers,
+    draw, and finally call end(). Also has the methods of `GPUBindingCommandsMixin`, `GPUDebugCommandsMixin` and `GPURenderCommandsMixin`.
     """
 
     def set_viewport(
@@ -1998,79 +1875,90 @@ class GPURenderPassEncoder(
         min_depth: float,
         max_depth: float,
     ) -> None:
-        """Set the viewport for this render pass. The whole scene is rendered
-        to this sub-rectangle.
+        """Set the viewport: the region of the attachments that the clip-space output is mapped to.
+
+        Defaults to the full size of the attachments.
 
         Arguments:
-            x (int): Horizontal coordinate.
-            y (int): Vertical coordinate.
-            width (int): Horizontal size.
-            height (int): Vertical size.
-            min_depth (int): Clipping in depth.
-            max_depth (int): Clipping in depth.
-
+            x (float): The x coordinate of the top-left corner of the viewport, in pixels.
+            y (float): The y coordinate of the top-left corner of the viewport, in pixels.
+            width (float): The width of the viewport, in pixels.
+            height (float): The height of the viewport, in pixels.
+            min_depth (float): The minimum depth value of the viewport (between 0 and 1).
+            max_depth (float): The maximum depth value of the viewport (between 0 and 1).
         """
         raise NotImplementedError()
 
     def set_scissor_rect(self, x: int, y: int, width: int, height: int) -> None:
-        """Set the scissor rectangle for this render pass. The scene
-        is rendered as usual, but is only applied to this sub-rectangle.
+        """Set the scissor rectangle: fragments outside of this rectangle are discarded.
+
+        Defaults to the full size of the attachments.
 
         Arguments:
-            x (int): Horizontal coordinate.
-            y (int): Vertical coordinate.
-            width (int): Horizontal size.
-            height (int): Vertical size.
+            x (int): The x coordinate of the top-left corner of the rectangle, in pixels.
+            y (int): The y coordinate of the top-left corner of the rectangle, in pixels.
+            width (int): The width of the rectangle, in pixels.
+            height (int): The height of the rectangle, in pixels.
         """
         raise NotImplementedError()
 
     def set_blend_constant(self, color: tuple[float, float, float, float]) -> None:
-        """Set the blend color for the render pass.
+        """Set the blend constant color, used by blend factors `enums.BlendFactor.constant` and `enums.BlendFactor.one_minus_constant`.
+
+        Defaults to transparent black (0, 0, 0, 0).
 
         Arguments:
-            color (tuple or dict): A color with fields (r, g, b, a).
+            color (tuple[float, float, float, float]): The color, as a tuple (r, g, b, a).
         """
         raise NotImplementedError()
 
     def set_stencil_reference(self, reference: int) -> None:
-        """Set the reference stencil value for this render pass.
+        """Set the stencil reference value, used in stencil comparisons and by `enums.StencilOperation.replace`.
+
+        If not set, the stencil reference is zero.
 
         Arguments:
-            reference (int): The reference value.
+            reference (int): The stencil reference value (an unsigned integer).
         """
         raise NotImplementedError()
 
     def execute_bundles(self, bundles: Sequence[GPURenderBundle]) -> None:
-        """Executes commands previously recorded into the render bundles
-          as part of this render pass.
+        """Execute pre-recorded `GPURenderBundle` objects as part of this pass.
+
+        Bundles do not inherit the pipeline, bind groups or vertex/index buffers of the pass. After executing bundles (even zero of them),
+        that state is cleared, not restored, so it needs to be set again.
 
         Arguments:
-            bundles (Sequence[GPURenderBundle]): A sequence of Render Bundle objects.
+            bundles (Sequence[GPURenderBundle]): A list of `GPURenderBundle` objects to execute, in order.
         """
         raise NotImplementedError()
 
     def end(self) -> None:
-        """Record the end of the render pass."""
+        """End the render pass. The encoder can no longer be used afterwards."""
         raise NotImplementedError()
 
     def begin_occlusion_query(self, query_index: int) -> None:
-        """Begins an occlusion query.
+        """Begin an occlusion query, which counts the samples that pass the depth and stencil tests.
+
+        The result is stored in the occlusion_query_set of the pass (see `structs.RenderPassDescriptor`).
+        End the query with end_occlusion_query().
 
         Arguments:
-            query_index (int): The index in the GPUQuerySet at which to write the
-                result of the occlusion query. The Query Set is specified as the
-                occlusion_query_set argument in begin_render_pass().
+            query_index (int): The index in the query set where the result is stored.
         """
 
         raise NotImplementedError()
 
     def end_occlusion_query(self) -> None:
-        """Ends an occlusion query."""
+        """End the occlusion query that was started with begin_occlusion_query()."""
         raise NotImplementedError()
 
 
 class GPURenderBundle(GPUObjectBase):
-    """A reusable bundle of render commands."""
+    """A pre-recorded sequence of render commands that can be executed in render passes.
+
+    Obtained from `GPURenderBundleEncoder.finish()` and executed with `GPURenderPassEncoder.execute_bundles()`.
+    """
 
     pass
 
@@ -2082,28 +1970,37 @@ class GPURenderBundleEncoder(
     GPURenderCommandsMixin,
     GPUObjectBase,
 ):
-    """Encodes a series of render commands into a reusable render bundle."""
+    """Records render commands into a `GPURenderBundle`, which can be replayed in multiple render passes.
+
+    Created with `GPUDevice.create_render_bundle_encoder()`. Also has the methods of `GPUBindingCommandsMixin`,
+    `GPUDebugCommandsMixin` and `GPURenderCommandsMixin`.
+    """
 
     def finish(self, *, label: str = "") -> GPURenderBundle:
         """Finish recording and return a `GPURenderBundle`.
 
+        The encoder cannot be used after this call.
+
         Arguments:
-            label (str): A human-readable label. Optional.
+            label (str): A human-readable label for the render bundle, used in debugging and error messages. Defaults to "".
         """
         raise NotImplementedError()
 
 
 class GPUQueue(GPUObjectBase):
-    """Object to submit command buffers to.
+    """The queue on which work is submitted to the GPU.
 
-    You can obtain a queue object via the :attr:`GPUDevice.queue` property.
+    Each `GPUDevice` has a default queue, available via the `GPUDevice.queue` property.
+    It is used to submit command buffers and to upload data to buffers and textures.
     """
 
     def submit(self, command_buffers: Sequence[GPUCommandBuffer]) -> None:
-        """Submit a `GPUCommandBuffer` to the queue.
+        """Submit a list of command buffers for execution on the GPU.
+
+        Each command buffer can only be submitted once.
 
         Arguments:
-            command_buffers (list): The `GPUCommandBuffer` objects to add.
+            command_buffers (Sequence[GPUCommandBuffer]): A list of `GPUCommandBuffer` objects, executed in order.
         """
         raise NotImplementedError()
 
@@ -2115,45 +2012,40 @@ class GPUQueue(GPUObjectBase):
         data_offset: int = 0,
         size: int | None = None,
     ) -> None:
-        """Takes the data contents and schedules a write operation to the buffer.
+        """Write data to a `GPUBuffer`.
 
-        Changes to the data after this function is called don't affect
-        the buffer contents.
+        This is a convenient way to upload data. The buffer needs `flags.BufferUsage.COPY_DST`.
+        The size of the data to write and the offset must be multiples of 4.
 
-        Arguments:
-            buffer: The `GPUBuffer` object to write to.
-            buffer_offset (int): The offset in the buffer to start writing at.
-            data: The data to write to the buffer. Must be an object that supports
-                the buffer protocol, e.g. bytes, memoryview, numpy array, etc.
-                Must be contiguous.
-            data_offset: The offset in the data, in elements. Default 0.
-            size: The number of bytes to write. Default all minus offset.
-
-        This maps the data to a temporary buffer and then copies that buffer
-        to the given buffer. The given buffer's usage must include COPY_DST.
-
-        Alignment: the buffer offset must be a multiple of 4, the total size to write must be a multiple of 4 bytes.
+        This maps the data to a temporary buffer and then copies that buffer to the given buffer.
+        Changes to the data after this function is called don't affect the buffer contents.
 
         Also see `GPUBuffer.map_sync()` and `GPUBuffer.map_async()`.
 
+        Arguments:
+            buffer (GPUBuffer): The `GPUBuffer` to write to.
+            buffer_offset (int): The offset in bytes in the buffer where the data is written.
+            data (ArrayLike): The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array). Must be contiguous.
+            data_offset (int): The offset in the data (in elements of the data type, or bytes) where reading starts. Defaults to 0.
+            size (int | None): The amount of data to write (in elements of the data type, or bytes). Defaults to the remainder of the data after data_offset.
         """
         raise NotImplementedError()
 
     def read_buffer(
         self, buffer: GPUBuffer, buffer_offset: int = 0, size: int | None = None
     ) -> ArrayLike:
-        """Takes the data contents of the buffer and return them as a memoryview.
-
-        Arguments:
-            buffer: The `GPUBuffer` object to read from.
-            buffer_offset (int, None): The offset in the buffer to start reading from.
-            size: The number of bytes to read. Default all minus offset.
+        """Read the contents of the buffer and return them as a memoryview.
 
         This copies the data in the given buffer to a temporary buffer
         and then maps that buffer to read the data. The given buffer's
         usage must include COPY_SRC.
 
         Also see `GPUBuffer._sync()` and `GPUBuffer._async()`.
+
+        Arguments:
+            buffer (GPUBuffer): The `GPUBuffer` object to read from.
+            buffer_offset (int): The offset in the buffer to start reading from. Defaults to 0.
+            size (int | None): The number of bytes to read. Default all minus offset.
         """
         raise NotImplementedError()
 
@@ -2164,23 +2056,16 @@ class GPUQueue(GPUObjectBase):
         data_layout: types.TexelCopyBufferLayout,
         size: tuple[int, int, int],
     ) -> None:
-        """Takes the data contents and schedules a write operation of
-        these contents to the destination texture in the queue. A
-        snapshot of the data is taken; any changes to the data after
-        this function is called do not affect the texture contents.
+        """Write data to a `GPUTexture`.
+
+        This is a convenient way to upload texture data. The texture needs `flags.TextureUsage.COPY_DST`.
+        Unlike `GPUCommandEncoder.copyBufferToTexture()`, there is no alignment requirement on `bytes_per_row`.
 
         Arguments:
-            destination: A dict with fields: "texture" (a texture object),
-                "origin" (a 3-tuple), "mip_level" (an int, default 0).
-            data: The data to write to the texture. Must be an object that supports
-                the buffer protocol, e.g. bytes, memoryview, numpy array, etc.
-                Must be contiguous.
-            data_layout: A dict with fields: "offset" (an int, default 0),
-                "bytes_per_row" (an int), "rows_per_image" (an int, default 0).
-            size: A 3-tuple of ints specifying the size to write.
-
-        Unlike `GPUCommandEncoder.copyBufferToTexture()`, there is
-        no alignment requirement on `bytes_per_row`.
+            destination (structs.TexelCopyTextureInfo): A `structs.TexelCopyTextureInfo` describing the part of the texture to write to.
+            data (ArrayLike): The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array). Must be contiguous.
+            data_layout (structs.TexelCopyBufferLayout): A `structs.TexelCopyBufferLayout` describing the layout of the texel data in data.
+            size (tuple[int, int, int]): A tuple with the size of the region to write, in texels.
         """
         raise NotImplementedError()
 
@@ -2192,31 +2077,31 @@ class GPUQueue(GPUObjectBase):
     ) -> GPUTexture:
         """Reads the contents of the texture and return them as a memoryview.
 
-        Arguments:
-            source: A dict with fields: "texture" (a texture object),
-                "origin" (a 3-tuple), "mip_level" (an int, default 0).
-            data_layout: A dict with fields: "offset" (an int, default 0),
-                "bytes_per_row" (an int), "rows_per_image" (an int, default 0).
-            size: A 3-tuple of ints specifying the size to write.
-
         Unlike `GPUCommandEncoder.copyBufferToTexture()`, there is
         no alignment requirement on `bytes_per_row`, although in the
         current implementation there will be a performance penalty if
         ``bytes_per_row`` is not a multiple of 256 (because we'll be
         copying data row-by-row in Python).
+
+        Arguments:
+            source (structs.TexelCopyTextureInfo): A dict with fields: 'texture' (a texture object), 'origin' (a 3-tuple), 'mip_level' (an int, default 0).
+            data_layout (structs.TexelCopyBufferLayout): A dict with fields: 'offset' (an int, default 0), 'bytes_per_row' (an int), 'rows_per_image' (an int, default 0).
+            size (tuple[int, int, int]): A 3-tuple of ints specifying the size to write.
         """
         raise NotImplementedError()
 
     def on_submitted_work_done_sync(self) -> None:
-        """Sync version of `on_submitted_work_done_async()`.
-
-        Provided by wgpu-py, but not compatible with WebGPU.
-        """
+        """The synchronous variant of on_submitted_work_done_async()."""
         promise = self.on_submitted_work_done_async()
         return promise.sync_wait()
 
     def on_submitted_work_done_async(self) -> GPUPromise[None]:
-        """TODO"""
+        """Wait until all work that was submitted so far has been completed by the GPU.
+
+        Resolving also implies completion of earlier `GPUBuffer.map_async()` calls on buffers last used exclusively on this queue.
+
+        Returns an awaitable; resolves when the submitted work is done.
+        """
         raise NotImplementedError()
 
 
@@ -2224,7 +2109,10 @@ class GPUQueue(GPUObjectBase):
 
 
 class GPUDeviceLostInfo:
-    """An object that contains information about the device being lost."""
+    """Information about why a `GPUDevice` was lost.
+
+    Available via the lost property of `GPUDevice`.
+    """
 
     # Not used at the moment, see device.lost prop
 
@@ -2234,12 +2122,12 @@ class GPUDeviceLostInfo:
 
     @property
     def message(self) -> str:
-        """The error message specifying the reason for the device being lost."""
+        """A human-readable message with details about why the device was lost."""
         return self._message
 
     @property
     def reason(self) -> types.DeviceLostReason:
-        """The reason (enums.GPUDeviceLostReason) for the device getting lost. Can be None."""
+        """The reason the device was lost, see `enums.DeviceLostReason`."""
         return self._reason
 
 
@@ -2250,52 +2138,93 @@ class DrawCancelled(Exception):
 
 
 class GPUError(Exception):
-    """A generic GPU error."""
+    """The base class of errors that are generated by the GPU API.
+
+    Subclasses are `GPUValidationError`, `GPUOutOfMemoryError` and `GPUInternalError`.
+    Errors are obtained via error scopes (see GPUDevice.push_error_scope()) or the onuncapturederror property of `GPUDevice`.
+    """
 
     def __init__(self, message):
         super().__init__(message)
 
     @property
     def message(self) -> str:
-        """The error message."""
+        """A human-readable description of the error, meant for developers (debugging, bug reports) and not for end users. Do not try to parse it."""
         return self.args[0]
 
 
 class GPUOutOfMemoryError(GPUError, MemoryError):
-    """An error raised when the GPU is out of memory."""
+    """An error that signals that there was not enough memory to complete an operation.
+
+    Captured by error scopes with `enums.ErrorFilter.out_of_memory`.
+    """
 
     def __init__(self, message: str):
+        """Create a `GPUOutOfMemoryError`.
+
+        Normally these are created by the implementation rather than by user code.
+
+        Arguments:
+            message (str): The human-readable error message.
+        """
         super().__init__(message or "GPU is out of memory.")
 
 
 class GPUValidationError(GPUError):
-    """An error raised when the pipeline could not be validated."""
+    """An error that signals that an operation did not satisfy the validation rules of the API, i.e. incorrect usage.
+
+    Captured by error scopes with `enums.ErrorFilter.validation`.
+    """
 
     def __init__(self, message: str):
+        """Create a `GPUValidationError`.
+
+        Normally these are created by the implementation rather than by user code.
+
+        Arguments:
+            message (str): The human-readable error message.
+        """
         super().__init__(message)
 
 
 class GPUPipelineError(Exception):
-    """An error raised when a pipeline could not be created."""
+    """The error that is raised when asynchronous pipeline creation fails.
+
+    Raised by `GPUDevice.create_compute_pipeline_async()` and `GPUDevice.create_render_pipeline_async()`.
+    """
 
     def __init__(self, message: str, options: types.PipelineErrorInit):
+        """Create a `GPUPipelineError`.
+
+        Normally these are created by the implementation rather than by user code.
+
+        Arguments:
+            message (str): The human-readable error message.
+            options (structs.PipelineErrorInit): A `structs.PipelineErrorInit` with the reason of the error.
+        """
         super().__init__(message or "")
         self._options = options
 
     @property
     def reason(self) -> types.PipelineErrorReason:
-        """The reason for the failure."""
+        """The reason for the failure, see `enums.PipelineErrorReason`."""
         return self.args[0]
 
 
 class GPUInternalError(GPUError):
-    """An error raised for implementation-specific reasons.
+    """An error that signals that an operation failed for a reason that is not caused by incorrect usage, e.g. an implementation-specific limit.
 
-    An operation failed for a system or implementation-specific
-    reason even when all validation requirements have been satisfied.
+    Captured by error scopes with `enums.ErrorFilter.internal`.
     """
 
     def __init__(self, message: str):
+        """Create a `GPUInternalError`.
+
+        Normally these are created by the implementation rather than by user code.
+
+        Arguments:
+            message (str): The human-readable error message.
+        """
         super().__init__(message)
 
 
@@ -2303,41 +2232,47 @@ class GPUInternalError(GPUError):
 
 
 class GPUCompilationMessage:
-    """An object that contains information about a problem with shader compilation."""
+    """A single diagnostic message produced when compiling a shader module.
+
+    The messages are available via the messages property of `GPUCompilationInfo`.
+    """
 
     @property
     def message(self) -> str:
-        """The warning/error message."""
+        """The human-readable text of the message."""
         raise NotSupportedError()
 
     @property
     def type(self) -> types.CompilationMessageType:
-        """The type of warning/problem."""
+        """The severity of the message, see `enums.CompilationMessageType`."""
         raise NotSupportedError()
 
     @property
     def line_num(self) -> int:
-        """The corresponding line number in the shader source."""
+        """The 1-based line number in the shader code that the message refers to, or 0 if it does not apply to a line."""
         raise NotSupportedError()
 
     @property
     def line_pos(self) -> int:
-        """The position on the line in the shader source."""
+        """The 1-based position in the line (in UTF-16 code units) that the message refers to, or 0 if it does not apply to a position."""
         raise NotSupportedError()
 
     @property
     def offset(self) -> int:
-        """Offset of ..."""
+        """The offset in the shader code (in UTF-16 code units) that the message refers to."""
         raise NotSupportedError()
 
     @property
     def length(self) -> int:
-        """The length of the line?"""
+        """The length (in UTF-16 code units) of the span in the shader code that the message refers to."""
         raise NotSupportedError()
 
 
 class GPUCompilationInfo:
-    """TODO"""
+    """The diagnostic messages produced when compiling a shader module.
+
+    Obtained from GPUShaderModule.get_compilation_info().
+    """
 
     @property
     def messages(self) -> Sequence[GPUCompilationMessage]:
@@ -2346,9 +2281,10 @@ class GPUCompilationInfo:
 
 
 class GPUQuerySet(GPUObjectBase):
-    """An object to store the results of queries on passes.
+    """A set of queries that hold results such as occlusion counts or timestamps.
 
-    You can obtain a query set object via :attr:`GPUDevice.create_query_set`.
+    Created with `GPUDevice.create_query_set()`. Results are written during passes and can be read by resolving
+    them into a buffer with `GPUCommandEncoder.resolve_query_set()`.
     """
 
     def __init__(self, label, internal, device, type, count):
@@ -2358,22 +2294,20 @@ class GPUQuerySet(GPUObjectBase):
 
     @property
     def type(self) -> types.QueryType:
-        """The type of the queries managed by this queryset."""
+        """The type of queries in the set, see `enums.QueryType`."""
         return self._type
 
     @property
     def count(self) -> int:
-        """The number of the queries managed by this queryset."""
+        """The number of queries in the set."""
         return self._count
 
     def destroy(self) -> None:
-        """Destroy the QuerySet.
+        """Destroy the query set and free its resources.
 
-        This cleans up all its resources and puts it in an unusable state.
-        Note that all objects get cleaned up properly automatically; this
-        is only intended to support explicit destroying.
-
-        NOTE: not yet implemented; for the moment this does nothing.
+        The query set can no longer be used. Calling this multiple times is allowed.
+        Explicitly destroying is optional; the garbage collector will automatically destroy when
+        the object has no more references to it.
         """
         raise NotImplementedError()
 

@@ -35,6 +35,7 @@ def patch_backend_wgpu_native():
     # Get API dict
     api_base = read_definition_file("wgpu_api.toml")
     diff_wgpu_native = read_definition_file("diff_backend_wgpu_native.toml")
+
     api = dict_deep_merge(api_base, diff_wgpu_native)
     print(f"Found {len(api['classes'])} classes in the wgpu_native backend API")
 
@@ -50,10 +51,10 @@ def patch_backend_wgpu_native():
     write_enum_mappings(api["enums"], hp)
 
     # The api patch itself
-    patch_backend_api(api, hp)
+    patch_backend_api(api_base, api, hp)
 
 
-def patch_backend_api(api, hp):
+def patch_backend_api(api_base, api, hp):
     implemented = detect_implemented_properties_and_methods(
         read_file("wgpu", "_classes.py")
     )
@@ -63,7 +64,7 @@ def patch_backend_api(api, hp):
 
     for patcher in [
         CommentRemover(("# FIXME: unknown C", "# FIXME: invalid C", "# H:")),
-        ApiPatcher(api, True, implemented),
+        ApiPatcher(api, True, implemented, base_dict=api_base),
         StructValidationChecker(api),
         CStructPatcher(hp),
         FunctionPatcher(hp),

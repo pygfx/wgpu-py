@@ -2173,16 +2173,8 @@
           "default": "()",
           "doc": "Additional `enums.TextureFormat` values that views of the canvas texture may use."
         },
-        "color_space": {
-          "type": "str",
-          "default": "\"srgb\"",
-          "doc": "The color space of the canvas, e.g. 'srgb' or 'display-p3'. Defaults to 'srgb'."
-        },
-        "tone_mapping": {
-          "type": "structs.CanvasToneMapping | None",
-          "default": "None",
-          "doc": "A `structs.CanvasToneMapping` that describes how the canvas content is tone mapped. May not be supported everywhere; detect support with `GPUCanvasContext.get_configuration()`."
-        },
+        "color_space": { "type": "str", "default": "\"srgb\"", "doc": "Not yet supported." },
+        "tone_mapping": { "type": "structs.CanvasToneMapping | None", "default": "None", "doc": "Not yet supported." },
         "alpha_mode": {
           "type": "enums.CanvasAlphaMode",
           "default": "\"opaque\"",
@@ -2278,7 +2270,7 @@
         "get_preferred_canvas_format": {
           "return_type": "enums.TextureFormat",
           "args": {  },
-          "doc": "Get the preferred texture format for presenting to a canvas.\n\nUsing this format for the format field of `structs.CanvasConfiguration` avoids a conversion when presenting.\n\nReturns an `enums.TextureFormat`, either rgba8unorm or bgra8unorm."
+          "doc": "Not implemented in wgpu-py; use `GPUCanvasContext.get_preferred_format()` instead.\n\nThe WebGPU spec defines this function, but in wgpu there are different\nkinds of canvases which may each prefer/support a different format.\n"
         },
         "enumerate_adapters_async": {
           "doc": "Get a list of adapter objects available on the current system.\n\nAn adapter can then be selected (e.g. using its summary), and a device\nthen created from it.\n\nOn some backends (e.g. Pyodide/WebGPU) it may return only one adapter,\nor only the low-power and high-performance adapters.\n\nOtherwise, the order of the devices is such that Vulkan adapters go first, then\nMetal, then D3D12, then OpenGL. Within each category, the order as\nprovided by the particular backend is maintained. Note that the same\ndevice may be present via multiple backends (e.g. vulkan/opengl).\n\nWe cannot make guarantees about whether the order of the adapters\nmatches the order as reported by e.g. ``nvidia-smi``. We have found that\non a Linux multi-gpu cluster, the order does match, but we cannot\npromise that this is always the case. If you want to make sure, do some\ntesting by allocating big buffers and checking memory usage using\n``nvidia-smi``.\n\nSee https://github.com/pygfx/wgpu-py/issues/482 for more details.\n",
@@ -3565,7 +3557,7 @@
           "args": {  }
         }
       },
-      "doc": "The connection between a canvas (or window) and the GPU, used to present rendered images.\n\nConfigure it with configure(), then each frame obtain a texture with get_current_texture(),\nrender to it, and submit the work. The result is presented when the frame ends.\n"
+      "doc": "The connection between a canvas and the GPU, used to present rendered images.\n\nCan be obtained with ``wgpu.gpu.get_canvas_context()``.\nConfigure it with ``configure()``, then each frame obtain a texture with ``get_current_texture()``,\nrender to it, and submit the work. The result is presented when the frame ends.\n\nWhen ``rendercanvas`` is used, it will automatically wrap a\n`GPUCanvasContex`` if necessary. From the perspective of ``rendercanvas``, this\nimplements the 'screen' present method.\n\nThe purpose of the canvas-context is to connecting the wgpu API to the\nGUI/window/canvas layer, in a way that allows the GUI to be agnostic about\nwgpu, and wgpu to remain agnostic about a canvas. It combines (and checks)\nthe user's preferences with the capabilities and preferences of the canvas.\n"
     },
     "GPUDeviceLostInfo": {
       "bases": [  ],

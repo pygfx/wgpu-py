@@ -9,6 +9,7 @@ from codegen_utils import (
     write_file,
 )
 from codegen_defs import read_definition_file
+from codegen_patcher import get_signature_and_docstring_from_arg_dict
 
 
 def write_api():
@@ -119,55 +120,18 @@ def write_structs(structs_dict):
     for name, struct_dict in structs_dict.items():
         fields = struct_dict.get("fields", {})
 
+        # Get doc and signature
+        doc = struct_dict.get("doc", "")
+        sig_line, doc_line = get_signature_and_docstring_from_arg_dict(
+            "struct", name, f"types.{name}", doc, fields, True
+        )
+
+        # Write class and docs
         pylines.append(f"class {name}(StructDict):")
+        pylines.append(doc_line)
 
-        # The docstring
-        doc = struct_dict.get("doc", "").strip()
-        doclines = [f"    {line}" if line.strip() else "" for line in doc.splitlines()]
-        if not doclines:
-            doclines.append("")
-        doclines[0] = '    """' + doclines[0].lstrip()
-
-        # Add docs for args
-        doclines += ["", "    Arguments:"]
-        for field_name, field_dict in fields.items():
-            field_type = field_dict["type"]
-            field_doc = field_dict.get("doc", "").strip() or "-"
-            field_default = field_dict.get("default", "")
-            # Auto-mention the default value, so the field doc does not have to.
-            if field_default and "default" not in field_doc.lower():
-                field_doc += f" Default {field_default}."
-            doclines.append(f"        {field_name} ({field_type}): {field_doc}")
-
-        # Wrap up the docstring
-        doclines += [
-            "",
-            f"    Returns a (subclass of) dict that implements the TypedDict ``types.{name}``.",
-        ]
-        doclines += ['    """']
-        pylines += doclines
-
-        # Produce the constructor signature
-        arglines = ["cls", "*"]
-        for field_name, field_dict in fields.items():
-            code_type = to_runtime_type(field_dict["type"]).replace(
-                "GPU", "classes.GPU"
-            )
-            default = field_dict["default"]
-            if default == "[]":
-                default = "()"
-            elif default == "{}":
-                default = "None"  # no mutable defaults
-            if default == "None" and "None" not in code_type:
-                code_type += " | None"
-            if default:
-                arglines.append(f"{field_name}: {code_type} = {default}")
-            else:  # no default means the field is required
-                arglines.append(f"{field_name}: {code_type}")
-        sig = ",\n    ".join(arglines)
-
-        # The constructor
-        pylines.append(f"    def __new__(\n    {sig},\n) -> types.{name}:")
+        # The body
+        pylines.append(sig_line)
         pylines.append("        d = super().__new__(cls)")
         pylines.append("        d.update(")
         for field_name in fields.keys():
