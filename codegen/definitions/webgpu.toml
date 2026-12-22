@@ -1532,7 +1532,7 @@ type = 'GPU'
 bases = []
 
 [classes.GPU.properties.wgsl_language_features]
-type = 'set'
+type = 'set[str]'
 
 [classes.GPU.methods.request_adapter]
 return_type = 'GPUPromise[GPUAdapter]'
@@ -1549,10 +1549,10 @@ args = {}
 bases = []
 
 [classes.GPUAdapter.properties.features]
-type = 'set'
+type = 'set[enums.FeatureName]'
 
 [classes.GPUAdapter.properties.limits]
-type = 'dict'
+type = 'dict[str, int]'
 
 [classes.GPUAdapter.properties.info]
 type = 'GPUAdapterInfo'
@@ -1568,10 +1568,10 @@ args.descriptor.default = 'None'
 bases = ['GPUObjectBase']
 
 [classes.GPUDevice.properties.features]
-type = 'set'
+type = 'set[enums.FeatureName]'
 
 [classes.GPUDevice.properties.limits]
-type = 'dict'
+type = 'dict[str, int]'
 
 [classes.GPUDevice.properties.adapter_info]
 type = 'GPUAdapterInfo'

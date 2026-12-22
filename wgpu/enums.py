@@ -137,7 +137,7 @@ class BufferMapState(Enum):
     unmapped: types.BufferMapState = "unmapped"
     #: A `GPUBuffer.map_async()` call is in progress but has not yet completed.
     pending: types.BufferMapState = "pending"
-    #: The buffer is mapped and its memory can be accessed using GPUBuffer.get_mapped_range().
+    #: The buffer is mapped and its memory can be accessed using `GPUBuffer.read_mapped()` and `GPUBuffer.write_mapped()`.
     mapped: types.BufferMapState = "mapped"
 
 
