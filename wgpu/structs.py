@@ -36,7 +36,10 @@ if TYPE_CHECKING:
     from . import _classes as classes
 
 
-WARNED_ABOUT_STRUCT_DICT_ATTR_ACCESS = False
+WARNED_FOR_ATTR_ACCESS = False
+ERROR_ON_ATTR_ACCESS = (
+    False  # downstream code can set this to true to investigate cases
+)
 
 
 class StructDict(dict):
@@ -59,11 +62,17 @@ class StructDict(dict):
     # Backwards compatibility. Deprecate this in a few months/releases from jan 2027.
 
     def _maybe_warn(self):
-        global WARNED_ABOUT_STRUCT_DICT_ATTR_ACCESS
-        if not WARNED_ABOUT_STRUCT_DICT_ATTR_ACCESS:
-            WARNED_ABOUT_STRUCT_DICT_ATTR_ACCESS = True
+        global WARNED_FOR_ATTR_ACCESS
+
+        if ERROR_ON_ATTR_ACCESS:
+            raise RuntimeError(
+                "wgpu struct objects are to be used as dictionaries, use `struct[xyz]` instead of `struct.xyz`."
+            )
+        if not WARNED_FOR_ATTR_ACCESS:
+            WARNED_FOR_ATTR_ACCESS = True
             logger.warning(
                 "wgpu struct objects are to be used as dictionaries, use `struct[xyz]` instead of `struct.xyz`."
+                " Set `wgpu.structs.ERROR_ON_ATTR_ACCESS = True` to raise instead of warn, to detect where your code needs a change."
             )
 
     def __getattr__(self, key):
