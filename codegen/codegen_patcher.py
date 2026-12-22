@@ -553,7 +553,6 @@ class ApiPatcher(Patcher):
         return sig_line, doc_line
 
     def _get_method_def(self, method_name, method_dict) -> tuple[str, str]:
-
         args = ["self"]
         args_dict = method_dict["args"]
         all_kwonly = False

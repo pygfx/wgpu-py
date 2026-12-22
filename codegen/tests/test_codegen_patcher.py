@@ -30,16 +30,17 @@ def test_get_signature_and_docstring_from_arg_dict_method():
         "format: types.TextureFormat, *, size: int | None = None) -> GPUTexture:"
     )
 
-    # The docstring has an Arguments section, missing docs become a dash,
-    # and the default value is auto-mentioned unless the doc already does.
-    # Blank lines carry the indent (format_code strips it later).
+    # The docstring has an Arguments section, missing docs become empty
+    # (and produce a print), and the default value is auto-mentioned
+    # (" Defaults to ...") unless the doc already does. Blank lines carry
+    # the indent (format_code strips it later).
     assert doc == (
         '        """Create a texture.\n'
         "        \n"
         "        Arguments:\n"
-        '            label (str): A label. Default "".\n'
-        "            format (enums.TextureFormat): -\n"
-        "            size (int | None): - Default None.\n"
+        '            label (str): A label. Defaults to "".\n'
+        "            format (enums.TextureFormat): \n"
+        "            size (int | None):  Defaults to None.\n"
         '        """'
     )
 
@@ -84,24 +85,27 @@ def test_get_signature_and_docstring_from_arg_dict_struct():
         True,
     )
 
-    # No self, class types get the classes. prefix, mutable defaults are
-    # rewritten ({} -> None), and the empty trailing piece allows a
-    # trailing comma when joining
+    # Structs become classes with a __new__: cls comes first, then a star
+    # (structs are all-kwonly), class types get the classes. prefix, and
+    # mutable defaults are rewritten ({} -> None).
     assert sig == (
-        "def ImageCopyTexture(*, view: classes.GPUTextureView | None = None, "
-        "size: tuple[int, int, int] = (), aspects: types.TextureAspect | None = None, )"
+        "    def __new__(cls, *, view: classes.GPUTextureView | None = None, "
+        "size: tuple[int, int, int] = (), aspects: types.TextureAspect | None = None)"
         " -> types.ImageCopyTexture:"
     )
 
-    # Docstring is indented at module level. Note that the auto-mentioned
-    # default is the raw value from the arg dict, not the rewritten one.
+    # Docstring at method-level indent. Missing docs become empty (with a
+    # print), the auto-mentioned default is the raw value from the arg dict,
+    # and a note about the TypedDict is appended.
     assert doc == (
         '    """Make a dict.\n'
         "    \n"
         "    Arguments:\n"
-        "        view (GPUTextureView): The view to copy. Default None.\n"
-        "        size (tuple[int, int, int]): - Default ().\n"
-        "        aspects (flags.TextureAspect): - Default {}.\n"
+        "        view (GPUTextureView): The view to copy. Defaults to None.\n"
+        "        size (tuple[int, int, int]):  Defaults to ().\n"
+        "        aspects (flags.TextureAspect):  Defaults to {}.\n"
+        "    \n"
+        "    Returns a (subclass of) dict that implements the TypedDict ``types.ImageCopyTexture``.\n"
         '    """'
     )
 
@@ -114,9 +118,10 @@ def test_get_signature_and_docstring_from_arg_dict_defaults():
     sig, _doc = get_signature_and_docstring_from_arg_dict(
         "struct", "foo", "types.Foo", "", args, True
     )
-    # list/dict defaults become immutable
+    # list/dict defaults become immutable, and the method is a __new__
     assert sig == (
-        "def foo(*, a: list[int] = (), b: dict[str, int] | None = None, ) -> types.Foo:"
+        "    def __new__(cls, *, a: list[int] = (), b: dict[str, int] | None = None)"
+        " -> types.Foo:"
     )
 
 
