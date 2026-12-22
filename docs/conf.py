@@ -156,7 +156,7 @@ PREFIXES_TO_BOUNDS = {
     "classes.GPU": (1, 3),  # For "classes.GPU" we remove the "classes." prefix.
     "flags.": (0, 2),  # The xref is to the flag itself (not the field).
     "enums.": (0, 2),  # The xref is to the enum itself (not the field).
-    "structs.": (0, 2),  # The xref is to the structs; struct objects are factory funcs.
+    "structs.": (0, 2),  # The xref is to the structs; structs are a subclass of dict.
 }
 PREFIXES = tuple(PREFIXES_TO_BOUNDS)
 

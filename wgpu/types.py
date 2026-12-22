@@ -7,8 +7,8 @@ values, which means that both the string values and the enum members
 (e.g. ``wgpu.enums.TextureFormat.rgba8unorm``) can be used
 interchangeably in typed code. Flags are integer bitmasks that can also
 be written as a string, so their alias is simply ``int | str``. A struct
-is a ``TypedDict`` of its fields; the ``wgpu.structs`` module provides a
-factory function for each struct that produces such a dict.
+is a ``TypedDict`` of its fields; the ``wgpu.structs`` module provides
+dict subclases that implement the matching ``TypedDict``.
 """
 
 from __future__ import annotations
