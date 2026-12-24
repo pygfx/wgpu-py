@@ -867,7 +867,7 @@ Options for requesting an adapter.
 
 Used as the options argument of the GPU.request_adapter() method.
 '''
-fields.feature_level.doc = "The feature level to request: 'core' (default) or 'compatibility'. Core implies the default limits and `enums.FeatureName.core_features_and_limits`; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned."
+fields.feature_level.doc = "The feature level to request: 'core' or 'compatibility'. Core implies the default limits and `enums.FeatureName.core_features_and_limits`; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned."
 
 fields.power_preference.doc = 'Hint for the kind of adapter to select, see `enums.PowerPreference`. It may influence which adapter is chosen (mainly in multi-GPU systems), but never whether an adapter is returned.'
 
@@ -1449,7 +1449,7 @@ fields.occlusion_query_set.doc = 'An optional `GPUQuerySet` of type `enums.Query
 
 fields.timestamp_writes.doc = 'An optional `structs.RenderPassTimestampWrites` for recording timestamps of the pass.'
 
-fields.max_draw_count.doc = 'A hint for the maximum number of draw calls in the pass, used by some implementations to size internal work. The default is fine unless more draws are expected. Defaults to 50000000.'
+fields.max_draw_count.doc = 'A hint for the maximum number of draw calls in the pass, used by some implementations to size internal work. The default is fine unless more draws are expected.'
 
 [structs.RenderPassColorAttachment]
 doc = '''

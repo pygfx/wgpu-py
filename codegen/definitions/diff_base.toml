@@ -199,7 +199,7 @@ args.buffer_offset.doc = 'The offset in the buffer to start reading from.'
 args.buffer_offset.type = 'int'
 args.buffer_offset.default = '0'
 
-args.size.doc = 'The number of bytes to read. Default all minus offset.'
+args.size.doc = 'The number of bytes to read. Defaults to all minus offset.'
 args.size.type = 'int | None'
 args.size.default = 'None'
 
@@ -279,11 +279,11 @@ become invalid when the buffer is ummapped).
 Also see `GPUBuffer.write_mapped()`, `GPUQueue.read_buffer()` and `GPUQueue.write_buffer()`.
 '''
 return_type = 'ArrayLike'
-args.buffer_offset.doc = 'the buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. The default is the offset of the mapped range.'
+args.buffer_offset.doc = 'the buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. Defaults to the offset of the mapped range.'
 args.buffer_offset.type = 'int | None'
 args.buffer_offset.default = 'None'
 
-args.size.doc = 'The resulting range must fit into the range specified in ``map()``. The default is as large as the mapped range allows.'
+args.size.doc = 'The resulting range must fit into the range specified in ``map()``. Defaults to as large as the mapped range allows.'
 args.size.type = 'int | None'
 args.size.default = 'None'
 
@@ -322,8 +322,7 @@ args.data.default = ''
 
 args.buffer_offset.doc = '''
 The buffer offset in bytes.
-Must be at least as large as the offset specified in ``map()``. The default
-is the offset of the mapped range.
+Must be at least as large as the offset specified in ``map()``. Defaults to the offset of the mapped range.
 '''
 args.buffer_offset.type = 'int | None'
 args.buffer_offset.default = 'None'

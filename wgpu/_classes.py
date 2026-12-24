@@ -102,7 +102,7 @@ class GPU:
         """The synchronous variant of request_adapter_async().
 
         Arguments:
-            feature_level (str): The feature level to request: 'core' (default) or 'compatibility'. Core implies the default limits and `enums.FeatureName.core_features_and_limits`; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned.
+            feature_level (str): The feature level to request: 'core' or 'compatibility'. Core implies the default limits and `enums.FeatureName.core_features_and_limits`; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned. Defaults to "core".
             power_preference (enums.PowerPreference | None): Hint for the kind of adapter to select, see `enums.PowerPreference`. It may influence which adapter is chosen (mainly in multi-GPU systems), but never whether an adapter is returned. Defaults to None.
             force_fallback_adapter (bool): If true, only a fallback adapter may be returned (no adapter if unsupported). If false, a fallback adapter may still be returned; check the is_fallback_adapter property of `GPUAdapterInfo` to avoid it. Defaults to False.
             canvas (CanvasLike | None): The canvas or context that the adapter should be able to render to. This can typically be left to None. If given, it must be a `GPUCanvasContext` or `RenderCanvas`. Defaults to None.
@@ -129,7 +129,7 @@ class GPU:
         and to request a `GPUDevice`. If no suitable adapter is available, None is returned.
 
         Arguments:
-            feature_level (str): The feature level to request: 'core' (default) or 'compatibility'. Core implies the default limits and `enums.FeatureName.core_features_and_limits`; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned.
+            feature_level (str): The feature level to request: 'core' or 'compatibility'. Core implies the default limits and `enums.FeatureName.core_features_and_limits`; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned. Defaults to "core".
             power_preference (enums.PowerPreference | None): Hint for the kind of adapter to select, see `enums.PowerPreference`. It may influence which adapter is chosen (mainly in multi-GPU systems), but never whether an adapter is returned. Defaults to None.
             force_fallback_adapter (bool): If true, only a fallback adapter may be returned (no adapter if unsupported). If false, a fallback adapter may still be returned; check the is_fallback_adapter property of `GPUAdapterInfo` to avoid it. Defaults to False.
             canvas (CanvasLike | None): The canvas or context that the adapter should be able to render to. This can typically be left to None. If given, it must be a `GPUCanvasContext` or `RenderCanvas`. Defaults to None.
@@ -570,8 +570,8 @@ class GPUAdapter:
         Arguments:
             label (str): A human-readable label for the device, used in debugging and error messages. Defaults to "".
             required_features (Sequence[enums.FeatureName]): A set of `enums.FeatureName` that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device. Defaults to ().
-            required_limits (dict[str, int | None] | None): A dict that maps limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter.
-            default_queue (structs.QueueDescriptor | None): A `structs.QueueDescriptor` with options for the default queue of the device.
+            required_limits (dict[str, int | None] | None): A dict that maps limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter. Defaults to None.
+            default_queue (structs.QueueDescriptor | None): A `structs.QueueDescriptor` with options for the default queue of the device. Defaults to None.
         """
         promise = self.request_device_async(
             label=label,
@@ -598,8 +598,8 @@ class GPUAdapter:
         Arguments:
             label (str): A human-readable label for the device, used in debugging and error messages. Defaults to "".
             required_features (Sequence[enums.FeatureName]): A set of `enums.FeatureName` that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device. Defaults to ().
-            required_limits (dict[str, int | None] | None): A dict that maps limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter.
-            default_queue (structs.QueueDescriptor | None): A `structs.QueueDescriptor` with options for the default queue of the device.
+            required_limits (dict[str, int | None] | None): A dict that maps limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter. Defaults to None.
+            default_queue (structs.QueueDescriptor | None): A `structs.QueueDescriptor` with options for the default queue of the device. Defaults to None.
         """
         raise NotImplementedError()
 
@@ -807,7 +807,7 @@ class GPUDevice(GPUObjectBase):
             format (enums.TextureFormat): The pixel format of the texture, see `enums.TextureFormat`.
             usage (flags.TextureUsage): The allowed usages of the texture, a combination of `flags.TextureUsage`.
             view_formats (Sequence[enums.TextureFormat]): Additional `enums.TextureFormat` values that views of this texture may use in `GPUTexture.create_view()`. They must be view-compatible with the texture format: equal, or (on devices with `enums.FeatureName.core_features_and_limits`) differing only in sRGB-ness. Adding formats can hurt performance on some systems, so only add what is needed. Defaults to ().
-            texture_binding_view_dimension (enums.TextureViewDimension | None): Compatibility mode only: on devices without `enums.FeatureName.core_features_and_limits`, views of this texture must have this `enums.TextureViewDimension`. A default is chosen if omitted. Ignored on core devices.
+            texture_binding_view_dimension (enums.TextureViewDimension | None): Compatibility mode only: on devices without `enums.FeatureName.core_features_and_limits`, views of this texture must have this `enums.TextureViewDimension`. A default is chosen if omitted. Ignored on core devices. Defaults to None.
         """
         raise NotImplementedError()
 
@@ -912,7 +912,7 @@ class GPUDevice(GPUObjectBase):
         Arguments:
             label (str): A human-readable label for the shader module, used in debugging and error messages. Defaults to "".
             code (str): The shader source code, in WGSL.
-            compilation_hints (Sequence[structs.ShaderModuleCompilationHint]): An optional list of `structs.ShaderModuleCompilationHint` that may help the implementation compile early. Hints only affect performance, are not validated, and only apply to the entry points they name (there is no default entry point).
+            compilation_hints (Sequence[structs.ShaderModuleCompilationHint]): An optional list of `structs.ShaderModuleCompilationHint` that may help the implementation compile early. Hints only affect performance, are not validated, and only apply to the entry points they name (there is no default entry point). Defaults to ().
         """
         # Noe: compilation_hints has been removed: https://github.com/webgpu-native/webgpu-headers/pull/337
         raise NotImplementedError()
@@ -1160,8 +1160,8 @@ class GPUBuffer(GPUObjectBase):
         Also see `GPUBuffer.write_mapped()`, `GPUQueue.read_buffer()` and `GPUQueue.write_buffer()`.
 
         Arguments:
-            buffer_offset (int | None): the buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. The default is the offset of the mapped range.
-            size (int | None): The resulting range must fit into the range specified in ``map()``. The default is as large as the mapped range allows.
+            buffer_offset (int | None): the buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. Defaults to the offset of the mapped range.
+            size (int | None): The resulting range must fit into the range specified in ``map()``. Defaults to as large as the mapped range allows.
             copy (bool): whether a copy of the data is given. If False, the returned memoryview represents the mapped data directly, and is released when the buffer is unmapped. WARNING: views of the returned data (e.g. memoryview objects or numpy arrays) can still be used after the base memory is released, which can result in corrupted data and segfaults. Therefore, when setting copy to False, make *very* sure the memory is not accessed after the buffer is unmapped. Defaults to True.
         """
         raise NotImplementedError()
@@ -1176,7 +1176,7 @@ class GPUBuffer(GPUObjectBase):
 
         Arguments:
             data (ArrayLike): The data to write to the buffer. Must be an object that supports the buffer protocol, e.g. bytes, memoryview, numpy array, etc. Does not have to be contiguous, since the data is copied anyway. "
-            buffer_offset (int | None): The buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. The default is the offset of the mapped range.
+            buffer_offset (int | None): The buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. Defaults to the offset of the mapped range.
         """
         raise NotImplementedError()
 
@@ -2045,7 +2045,7 @@ class GPUQueue(GPUObjectBase):
         Arguments:
             buffer (GPUBuffer): The `GPUBuffer` object to read from.
             buffer_offset (int): The offset in the buffer to start reading from. Defaults to 0.
-            size (int | None): The number of bytes to read. Default all minus offset.
+            size (int | None): The number of bytes to read. Defaults to all minus offset.
         """
         raise NotImplementedError()
 

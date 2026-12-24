@@ -966,7 +966,7 @@
         "feature_level": {
           "type": "str",
           "default": "\"core\"",
-          "doc": "The feature level to request: 'core' (default) or 'compatibility'. Core implies the default limits and `enums.FeatureName.core_features_and_limits`; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned."
+          "doc": "The feature level to request: 'core' or 'compatibility'. Core implies the default limits and `enums.FeatureName.core_features_and_limits`; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned."
         },
         "power_preference": {
           "type": "enums.PowerPreference | None",
@@ -1927,7 +1927,7 @@
         "max_draw_count": {
           "type": "int",
           "default": "50000000",
-          "doc": "A hint for the maximum number of draw calls in the pass, used by some implementations to size internal work. The default is fine unless more draws are expected. Defaults to 50000000."
+          "doc": "A hint for the maximum number of draw calls in the pass, used by some implementations to size internal work. The default is fine unless more draws are expected."
         }
       },
       "doc": "Descriptor for beginning a render pass.\n\nUsed as the descriptor argument of the `GPUCommandEncoder.begin_render_pass()` method.\n"
@@ -2577,12 +2577,12 @@
           "return_type": "ArrayLike",
           "args": {
             "buffer_offset": {
-              "doc": "the buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. The default is the offset of the mapped range.",
+              "doc": "the buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. Defaults to the offset of the mapped range.",
               "type": "int | None",
               "default": "None"
             },
             "size": {
-              "doc": "The resulting range must fit into the range specified in ``map()``. The default is as large as the mapped range allows.",
+              "doc": "The resulting range must fit into the range specified in ``map()``. Defaults to as large as the mapped range allows.",
               "type": "int | None",
               "default": "None"
             },
@@ -2604,7 +2604,7 @@
               "default": ""
             },
             "buffer_offset": {
-              "doc": "The buffer offset in bytes.\nMust be at least as large as the offset specified in ``map()``. The default\nis the offset of the mapped range.\n",
+              "doc": "The buffer offset in bytes.\nMust be at least as large as the offset specified in ``map()``. Defaults to the offset of the mapped range.\n",
               "type": "int | None",
               "default": "None"
             }
@@ -3411,7 +3411,7 @@
             "buffer": { "doc": "The `GPUBuffer` object to read from.", "type": "GPUBuffer", "default": "" },
             "buffer_offset": { "doc": "The offset in the buffer to start reading from.", "type": "int", "default": "0" },
             "size": {
-              "doc": "The number of bytes to read. Default all minus offset.",
+              "doc": "The number of bytes to read. Defaults to all minus offset.",
               "type": "int | None",
               "default": "None"
             }

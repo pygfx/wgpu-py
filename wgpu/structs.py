@@ -152,7 +152,7 @@ class RequestAdapterOptions(StructDict):
     Used as the options argument of the GPU.request_adapter() method.
 
     Arguments:
-        feature_level (str): The feature level to request: 'core' (default) or 'compatibility'. Core implies the default limits and `enums.FeatureName.core_features_and_limits`; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned.
+        feature_level (str): The feature level to request: 'core' or 'compatibility'. Core implies the default limits and `enums.FeatureName.core_features_and_limits`; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned. Defaults to "core".
         power_preference (enums.PowerPreference | None): Hint for the kind of adapter to select, see `enums.PowerPreference`. It may influence which adapter is chosen (mainly in multi-GPU systems), but never whether an adapter is returned. Defaults to None.
         force_fallback_adapter (bool): If true, only a fallback adapter may be returned (no adapter if unsupported). If false, a fallback adapter may still be returned; check the is_fallback_adapter property of `GPUAdapterInfo` to avoid it. Defaults to False.
         canvas (CanvasLike | None): The canvas or context that the adapter should be able to render to. This can typically be left to None. If given, it must be a `GPUCanvasContext` or `RenderCanvas`. Defaults to None.
@@ -186,8 +186,8 @@ class DeviceDescriptor(StructDict):
     Arguments:
         label (str): A human-readable label for the device, used in debugging and error messages. Defaults to "".
         required_features (Sequence[enums.FeatureName]): A set of `enums.FeatureName` that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device. Defaults to ().
-        required_limits (dict[str, int | None] | None): A dict that maps limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter.
-        default_queue (structs.QueueDescriptor | None): A `structs.QueueDescriptor` with options for the default queue of the device.
+        required_limits (dict[str, int | None] | None): A dict that maps limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter. Defaults to None.
+        default_queue (structs.QueueDescriptor | None): A `structs.QueueDescriptor` with options for the default queue of the device. Defaults to None.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.DeviceDescriptor``.
     """
@@ -256,7 +256,7 @@ class TextureDescriptor(StructDict):
         format (enums.TextureFormat): The pixel format of the texture, see `enums.TextureFormat`.
         usage (flags.TextureUsage): The allowed usages of the texture, a combination of `flags.TextureUsage`.
         view_formats (Sequence[enums.TextureFormat]): Additional `enums.TextureFormat` values that views of this texture may use in `GPUTexture.create_view()`. They must be view-compatible with the texture format: equal, or (on devices with `enums.FeatureName.core_features_and_limits`) differing only in sRGB-ness. Adding formats can hurt performance on some systems, so only add what is needed. Defaults to ().
-        texture_binding_view_dimension (enums.TextureViewDimension | None): Compatibility mode only: on devices without `enums.FeatureName.core_features_and_limits`, views of this texture must have this `enums.TextureViewDimension`. A default is chosen if omitted. Ignored on core devices.
+        texture_binding_view_dimension (enums.TextureViewDimension | None): Compatibility mode only: on devices without `enums.FeatureName.core_features_and_limits`, views of this texture must have this `enums.TextureViewDimension`. A default is chosen if omitted. Ignored on core devices. Defaults to None.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.TextureDescriptor``.
     """
@@ -710,7 +710,7 @@ class ShaderModuleDescriptor(StructDict):
     Arguments:
         label (str): A human-readable label for the shader module, used in debugging and error messages. Defaults to "".
         code (str): The shader source code, in WGSL.
-        compilation_hints (Sequence[structs.ShaderModuleCompilationHint]): An optional list of `structs.ShaderModuleCompilationHint` that may help the implementation compile early. Hints only affect performance, are not validated, and only apply to the entry points they name (there is no default entry point).
+        compilation_hints (Sequence[structs.ShaderModuleCompilationHint]): An optional list of `structs.ShaderModuleCompilationHint` that may help the implementation compile early. Hints only affect performance, are not validated, and only apply to the entry points they name (there is no default entry point). Defaults to ().
 
     Returns a (subclass of) dict that implements the TypedDict ``types.ShaderModuleDescriptor``.
     """
@@ -739,7 +739,7 @@ class ShaderModuleCompilationHint(StructDict):
 
     Arguments:
         entry_point (str): The name of the shader entry point that the hint applies to.
-        layout (GPUPipelineLayout | enums.AutoLayoutMode | None): The `GPUPipelineLayout` that the entry point will be used with, or `enums.AutoLayoutMode.auto` (the default pipeline layout for that entry point).
+        layout (GPUPipelineLayout | enums.AutoLayoutMode | None): The `GPUPipelineLayout` that the entry point will be used with, or `enums.AutoLayoutMode.auto` (the default pipeline layout for that entry point). Defaults to None.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.ShaderModuleCompilationHint``.
     """
