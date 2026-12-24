@@ -571,7 +571,7 @@ class GPUAdapter:
             label (str): A human-readable label for the device, used in debugging and error messages. Defaults to "".
             required_features (Sequence[enums.FeatureName]): A set of `enums.FeatureName` that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device. Defaults to ().
             required_limits (dict[str, int | None] | None): A dict that maps limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter. Defaults to None.
-            default_queue (structs.QueueDescriptor | None): A `structs.QueueDescriptor` with options for the default queue of the device. Defaults to None.
+            default_queue (structs.QueueDescriptor | None): A `structs.QueueDescriptor` with options for the default queue of the device. Defaults to a `structs.QueueDescriptor` with default values.
         """
         promise = self.request_device_async(
             label=label,
@@ -599,7 +599,7 @@ class GPUAdapter:
             label (str): A human-readable label for the device, used in debugging and error messages. Defaults to "".
             required_features (Sequence[enums.FeatureName]): A set of `enums.FeatureName` that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device. Defaults to ().
             required_limits (dict[str, int | None] | None): A dict that maps limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter. Defaults to None.
-            default_queue (structs.QueueDescriptor | None): A `structs.QueueDescriptor` with options for the default queue of the device. Defaults to None.
+            default_queue (structs.QueueDescriptor | None): A `structs.QueueDescriptor` with options for the default queue of the device. Defaults to a `structs.QueueDescriptor` with default values.
         """
         raise NotImplementedError()
 
@@ -807,7 +807,7 @@ class GPUDevice(GPUObjectBase):
             format (enums.TextureFormat): The pixel format of the texture, see `enums.TextureFormat`.
             usage (flags.TextureUsage): The allowed usages of the texture, a combination of `flags.TextureUsage`.
             view_formats (Sequence[enums.TextureFormat]): Additional `enums.TextureFormat` values that views of this texture may use in `GPUTexture.create_view()`. They must be view-compatible with the texture format: equal, or (on devices with `enums.FeatureName.core_features_and_limits`) differing only in sRGB-ness. Adding formats can hurt performance on some systems, so only add what is needed. Defaults to ().
-            texture_binding_view_dimension (enums.TextureViewDimension | None): Compatibility mode only: on devices without `enums.FeatureName.core_features_and_limits`, views of this texture must have this `enums.TextureViewDimension`. A default is chosen if omitted. Ignored on core devices. Defaults to None.
+            texture_binding_view_dimension (enums.TextureViewDimension | None): Compatibility mode only: on devices without `enums.FeatureName.core_features_and_limits`, views of this texture must have this `enums.TextureViewDimension`. Defaults to a value chosen by the implementation. Ignored on core devices.
         """
         raise NotImplementedError()
 
@@ -973,9 +973,9 @@ class GPUDevice(GPUObjectBase):
             label (str): A human-readable label for the pipeline, used in debugging and error messages. Defaults to "".
             layout (GPUPipelineLayout | enums.AutoLayoutMode): The `GPUPipelineLayout` for the pipeline, or `enums.AutoLayoutMode.auto` to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.
             vertex (structs.VertexState): A `structs.VertexState` describing the vertex shader and vertex buffers.
-            primitive (structs.PrimitiveState | None): A `structs.PrimitiveState` describing how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values `[1, 2, 65535, 4, 5, 6]`` of type "uint16" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to "line" or "point". To do so, the primitive state must be given as a dict, and the the device must be requested with the native-only features "polygon-mode-line" or "polygon-mode-point". Defaults to None.
+            primitive (structs.PrimitiveState | None): A `structs.PrimitiveState` describing how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values `[1, 2, 65535, 4, 5, 6]`` of type "uint16" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to "line" or "point". To do so, the primitive state must be given as a dict, and the the device must be requested with the native-only features "polygon-mode-line" or "polygon-mode-point". Defaults to a `structs.PrimitiveState` with default values.
             depth_stencil (structs.DepthStencilState | None): An optional `structs.DepthStencilState`. If omitted, the pipeline does not use a depth-stencil attachment. Defaults to None.
-            multisample (structs.MultisampleState | None): A `structs.MultisampleState` describing multisampling. Defaults to None.
+            multisample (structs.MultisampleState | None): A `structs.MultisampleState` describing multisampling. Defaults to a `structs.MultisampleState` with default values.
             fragment (structs.FragmentState | None): An optional `structs.FragmentState` describing the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes). It still performs rasterization and produces depth values based on the vertex position output. The depth testing and stencil operations can still be used. Defaults to None.
         """
         raise NotImplementedError()
@@ -1000,9 +1000,9 @@ class GPUDevice(GPUObjectBase):
             label (str): A human-readable label for the pipeline, used in debugging and error messages. Defaults to "".
             layout (GPUPipelineLayout | enums.AutoLayoutMode): The `GPUPipelineLayout` for the pipeline, or `enums.AutoLayoutMode.auto` to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.
             vertex (structs.VertexState): A `structs.VertexState` describing the vertex shader and vertex buffers.
-            primitive (structs.PrimitiveState | None): A `structs.PrimitiveState` describing how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values `[1, 2, 65535, 4, 5, 6]`` of type "uint16" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to "line" or "point". To do so, the primitive state must be given as a dict, and the the device must be requested with the native-only features "polygon-mode-line" or "polygon-mode-point". Defaults to None.
+            primitive (structs.PrimitiveState | None): A `structs.PrimitiveState` describing how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values `[1, 2, 65535, 4, 5, 6]`` of type "uint16" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to "line" or "point". To do so, the primitive state must be given as a dict, and the the device must be requested with the native-only features "polygon-mode-line" or "polygon-mode-point". Defaults to a `structs.PrimitiveState` with default values.
             depth_stencil (structs.DepthStencilState | None): An optional `structs.DepthStencilState`. If omitted, the pipeline does not use a depth-stencil attachment. Defaults to None.
-            multisample (structs.MultisampleState | None): A `structs.MultisampleState` describing multisampling. Defaults to None.
+            multisample (structs.MultisampleState | None): A `structs.MultisampleState` describing multisampling. Defaults to a `structs.MultisampleState` with default values.
             fragment (structs.FragmentState | None): An optional `structs.FragmentState` describing the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes). It still performs rasterization and produces depth values based on the vertex position output. The depth testing and stencil operations can still be used. Defaults to None.
         """
         raise NotImplementedError()
@@ -1466,8 +1466,8 @@ class GPUBindingCommandsMixin:
             index (int): The index of the bind group (the @group number in the shader).
             bind_group (GPUBindGroup): The `GPUBindGroup` to set, or None to unset it.
             dynamic_offsets_data (Sequence[int]): A list or array of offsets in bytes, one for each dynamic buffer binding, in order of binding number. Defaults to ().
-            dynamic_offsets_data_start (int | None): If dynamic_offsets_data is an array, the index of the first offset to use. Defaults to None.
-            dynamic_offsets_data_length (int | None): If dynamic_offsets_data is an array, the number of offsets to use. Defaults to None.
+            dynamic_offsets_data_start (int | None): If dynamic_offsets_data is an array, the index of the first offset to use. Defaults to 0.
+            dynamic_offsets_data_length (int | None): If dynamic_offsets_data is an array, the number of offsets to use. Defaults to all offsets.
         """
         raise NotImplementedError()
 

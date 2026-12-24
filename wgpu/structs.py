@@ -187,7 +187,7 @@ class DeviceDescriptor(StructDict):
         label (str): A human-readable label for the device, used in debugging and error messages. Defaults to "".
         required_features (Sequence[enums.FeatureName]): A set of `enums.FeatureName` that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device. Defaults to ().
         required_limits (dict[str, int | None] | None): A dict that maps limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter. Defaults to None.
-        default_queue (structs.QueueDescriptor | None): A `structs.QueueDescriptor` with options for the default queue of the device. Defaults to None.
+        default_queue (structs.QueueDescriptor | None): A `structs.QueueDescriptor` with options for the default queue of the device. Defaults to a `structs.QueueDescriptor` with default values.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.DeviceDescriptor``.
     """
@@ -256,7 +256,7 @@ class TextureDescriptor(StructDict):
         format (enums.TextureFormat): The pixel format of the texture, see `enums.TextureFormat`.
         usage (flags.TextureUsage): The allowed usages of the texture, a combination of `flags.TextureUsage`.
         view_formats (Sequence[enums.TextureFormat]): Additional `enums.TextureFormat` values that views of this texture may use in `GPUTexture.create_view()`. They must be view-compatible with the texture format: equal, or (on devices with `enums.FeatureName.core_features_and_limits`) differing only in sRGB-ness. Adding formats can hurt performance on some systems, so only add what is needed. Defaults to ().
-        texture_binding_view_dimension (enums.TextureViewDimension | None): Compatibility mode only: on devices without `enums.FeatureName.core_features_and_limits`, views of this texture must have this `enums.TextureViewDimension`. A default is chosen if omitted. Ignored on core devices. Defaults to None.
+        texture_binding_view_dimension (enums.TextureViewDimension | None): Compatibility mode only: on devices without `enums.FeatureName.core_features_and_limits`, views of this texture must have this `enums.TextureViewDimension`. Defaults to a value chosen by the implementation. Ignored on core devices.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.TextureDescriptor``.
     """
@@ -739,7 +739,7 @@ class ShaderModuleCompilationHint(StructDict):
 
     Arguments:
         entry_point (str): The name of the shader entry point that the hint applies to.
-        layout (GPUPipelineLayout | enums.AutoLayoutMode | None): The `GPUPipelineLayout` that the entry point will be used with, or `enums.AutoLayoutMode.auto` (the default pipeline layout for that entry point). Defaults to None.
+        layout (GPUPipelineLayout | enums.AutoLayoutMode | None): The `GPUPipelineLayout` that the entry point will be used with. Defaults to the auto pipeline layout for that entry point (`enums.AutoLayoutMode.auto`).
 
     Returns a (subclass of) dict that implements the TypedDict ``types.ShaderModuleCompilationHint``.
     """
@@ -785,7 +785,7 @@ class ProgrammableStage(StructDict):
 
     Arguments:
         module (GPUShaderModule): The `GPUShaderModule` containing the shader code.
-        entry_point (str | None): The name of the entry point function in the shader. Optional if the module has only one entry point for this stage. Defaults to None.
+        entry_point (str | None): The name of the entry point function in the shader. Defaults to the only entry point for this stage, if the shader has exactly one.
         constants (dict[str, float] | None): A dict that maps the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error. Defaults to None.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.ProgrammableStage``.
@@ -845,9 +845,9 @@ class RenderPipelineDescriptor(StructDict):
         label (str): A human-readable label for the pipeline, used in debugging and error messages. Defaults to "".
         layout (GPUPipelineLayout | enums.AutoLayoutMode): The `GPUPipelineLayout` for the pipeline, or `enums.AutoLayoutMode.auto` to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.
         vertex (structs.VertexState): A `structs.VertexState` describing the vertex shader and vertex buffers.
-        primitive (structs.PrimitiveState | None): A `structs.PrimitiveState` describing how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values `[1, 2, 65535, 4, 5, 6]`` of type "uint16" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to "line" or "point". To do so, the primitive state must be given as a dict, and the the device must be requested with the native-only features "polygon-mode-line" or "polygon-mode-point". Defaults to None.
+        primitive (structs.PrimitiveState | None): A `structs.PrimitiveState` describing how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values `[1, 2, 65535, 4, 5, 6]`` of type "uint16" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to "line" or "point". To do so, the primitive state must be given as a dict, and the the device must be requested with the native-only features "polygon-mode-line" or "polygon-mode-point". Defaults to a `structs.PrimitiveState` with default values.
         depth_stencil (structs.DepthStencilState | None): An optional `structs.DepthStencilState`. If omitted, the pipeline does not use a depth-stencil attachment. Defaults to None.
-        multisample (structs.MultisampleState | None): A `structs.MultisampleState` describing multisampling. Defaults to None.
+        multisample (structs.MultisampleState | None): A `structs.MultisampleState` describing multisampling. Defaults to a `structs.MultisampleState` with default values.
         fragment (structs.FragmentState | None): An optional `structs.FragmentState` describing the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes). It still performs rasterization and produces depth values based on the vertex position output. The depth testing and stencil operations can still be used. Defaults to None.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.RenderPipelineDescriptor``.
@@ -948,7 +948,7 @@ class FragmentState(StructDict):
 
     Arguments:
         module (GPUShaderModule): The `GPUShaderModule` containing the fragment shader code.
-        entry_point (str | None): The name of the fragment entry point in the shader. Optional if the module has only one fragment entry point. Defaults to None.
+        entry_point (str | None): The name of the fragment entry point in the shader. Defaults to the only fragment entry point, if the shader has exactly one.
         constants (dict[str, float] | None): A dict that maps the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error. Defaults to None.
         targets (Sequence[structs.ColorTargetState]): A list of `structs.ColorTargetState` (or None for unused slots), one for each color attachment.
 
@@ -1061,10 +1061,10 @@ class DepthStencilState(StructDict):
 
     Arguments:
         format (enums.TextureFormat): The `enums.TextureFormat` of the depth-stencil attachment that this pipeline is compatible with.
-        depth_write_enabled (bool | None): If true, depth values of fragments that pass the depth test are written to the attachment. Defaults to None.
-        depth_compare (enums.CompareFunction | None): The `enums.CompareFunction` used for the depth test. Defaults to None.
-        stencil_front (structs.StencilFaceState | None): A `structs.StencilFaceState` for front-facing primitives. Defaults to None.
-        stencil_back (structs.StencilFaceState | None): A `structs.StencilFaceState` for back-facing primitives. Defaults to None.
+        depth_write_enabled (bool | None): If true, depth values of fragments that pass the depth test are written to the attachment. Defaults to false.
+        depth_compare (enums.CompareFunction | None): The `enums.CompareFunction` used for the depth test. Defaults to `enums.CompareFunction.always`.
+        stencil_front (structs.StencilFaceState | None): A `structs.StencilFaceState` for front-facing primitives. Defaults to a `structs.StencilFaceState` with default values.
+        stencil_back (structs.StencilFaceState | None): A `structs.StencilFaceState` for back-facing primitives. Defaults to a `structs.StencilFaceState` with default values.
         stencil_read_mask (int): Bitmask applied to the stencil values before comparison. Defaults to 0xFFFFFFFF.
         stencil_write_mask (int): Bitmask that determines which bits of the stencil buffer are written. Defaults to 0xFFFFFFFF.
         depth_bias (int): A constant depth value added to each fragment. Defaults to 0.
@@ -1143,7 +1143,7 @@ class VertexState(StructDict):
 
     Arguments:
         module (GPUShaderModule): The `GPUShaderModule` containing the vertex shader code.
-        entry_point (str | None): The name of the vertex entry point in the shader. Optional if the module has only one vertex entry point. Defaults to None.
+        entry_point (str | None): The name of the vertex entry point in the shader. Defaults to the only vertex entry point, if the shader has exactly one.
         constants (dict[str, float] | None): A dict that maps the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error. Defaults to None.
         buffers (Sequence[structs.VertexBufferLayout]): A list of `structs.VertexBufferLayout` (or None for unused slots) describing the vertex buffers. Defaults to ().
 
@@ -1230,7 +1230,7 @@ class TexelCopyBufferLayout(StructDict):
     Arguments:
         offset (int): The offset in bytes into the data where the texel data starts. Defaults to 0.
         bytes_per_row (int | None): The stride in bytes between the start of consecutive rows of texel blocks. Required if the copy has more than one row of texel blocks. Must be a multiple of 256 for buffer copies (not for `GPUQueue.write_texture()`). Defaults to None.
-        rows_per_image (int | None): The number of rows of texel blocks per image (layer or slice); times bytes_per_row it is the stride between images. Required if the copy has more than one image. Defaults to None.
+        rows_per_image (int | None): The number of rows of texel blocks per image (layer or slice); times bytes_per_row it is the stride between images. Required if the copy has more than one image. Defaults to the height of the copy.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.TexelCopyBufferLayout``.
     """
@@ -1260,7 +1260,7 @@ class TexelCopyBufferInfo(StructDict):
     Arguments:
         offset (int): The offset in bytes into the buffer where the texel data starts. Defaults to 0.
         bytes_per_row (int | None): The stride in bytes between the start of consecutive rows of texel blocks. Required if the copy has more than one row. Must be a multiple of 256. Defaults to None.
-        rows_per_image (int | None): The number of rows of texel blocks per image (layer or slice). Required if the copy has more than one image. Defaults to None.
+        rows_per_image (int | None): The number of rows of texel blocks per image (layer or slice). Required if the copy has more than one image. Defaults to the height of the copy.
         buffer (GPUBuffer): The `GPUBuffer` that contains (or will contain) the texel data.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.TexelCopyBufferInfo``.
@@ -1522,7 +1522,7 @@ class RenderPassDepthStencilAttachment(StructDict):
 
     Arguments:
         view (GPUTexture | GPUTextureView): The `GPUTextureView` to use as depth-stencil attachment. Its texture must have `flags.TextureUsage.RENDER_ATTACHMENT`.
-        depth_clear_value (float | None): The value to clear the depth aspect to if depth_load_op is clear. Must be between 0 and 1. Defaults to None.
+        depth_clear_value (float | None): The value to clear the depth aspect to if depth_load_op is clear. Must be between 0 and 1. Defaults to 0.
         depth_load_op (enums.LoadOp | None): What to do with the existing depth values at the start of the pass, see `enums.LoadOp`. Required unless depth_read_only is true. Defaults to None.
         depth_store_op (enums.StoreOp | None): What to do with the depth values at the end of the pass, see `enums.StoreOp`. Required unless depth_read_only is true. Defaults to None.
         depth_read_only (bool): If true, the depth aspect is read-only in the pass (it is not written to). Defaults to False.

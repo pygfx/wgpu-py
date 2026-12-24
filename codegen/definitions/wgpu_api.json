@@ -1006,7 +1006,7 @@
         "default_queue": {
           "type": "structs.QueueDescriptor | None",
           "default": "None",
-          "doc": "A `structs.QueueDescriptor` with options for the default queue of the device."
+          "doc": "A `structs.QueueDescriptor` with options for the default queue of the device. Defaults to a `structs.QueueDescriptor` with default values."
         }
       },
       "doc": "Descriptor for requesting a device.\n\nUsed as the descriptor argument of the GPUAdapter.request_device() method.\n"
@@ -1073,7 +1073,7 @@
         "texture_binding_view_dimension": {
           "type": "enums.TextureViewDimension | None",
           "default": "None",
-          "doc": "Compatibility mode only: on devices without `enums.FeatureName.core_features_and_limits`, views of this texture must have this `enums.TextureViewDimension`. A default is chosen if omitted. Ignored on core devices."
+          "doc": "Compatibility mode only: on devices without `enums.FeatureName.core_features_and_limits`, views of this texture must have this `enums.TextureViewDimension`. Defaults to a value chosen by the implementation. Ignored on core devices."
         }
       },
       "doc": "Descriptor for creating a `GPUTexture`.\n\nUsed as the descriptor argument of the `GPUDevice.create_texture()` method.\n"
@@ -1402,7 +1402,7 @@
         "layout": {
           "type": "GPUPipelineLayout | enums.AutoLayoutMode | None",
           "default": "None",
-          "doc": "The `GPUPipelineLayout` that the entry point will be used with, or `enums.AutoLayoutMode.auto` (the default pipeline layout for that entry point)."
+          "doc": "The `GPUPipelineLayout` that the entry point will be used with. Defaults to the auto pipeline layout for that entry point (`enums.AutoLayoutMode.auto`)."
         }
       },
       "doc": "A hint for the compilation of a shader module.\n\nUsed in the compilation_hints field of `structs.ShaderModuleDescriptor`. These are optional and only\naffect performance, not behavior.\n"
@@ -1427,7 +1427,7 @@
         "entry_point": {
           "type": "str | None",
           "default": "None",
-          "doc": "The name of the entry point function in the shader. Optional if the module has only one entry point for this stage."
+          "doc": "The name of the entry point function in the shader. Defaults to the only entry point for this stage, if the shader has exactly one."
         },
         "constants": {
           "type": "dict[str, float] | None",
@@ -1477,7 +1477,7 @@
         "primitive": {
           "type": "structs.PrimitiveState | None",
           "default": "None",
-          "doc": "A `structs.PrimitiveState` describing how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values `[1, 2, 65535, 4, 5, 6]`` of type \"uint16\" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to \"line\" or \"point\". To do so, the primitive state must be given as a dict, and the the device must be requested with the native-only features \"polygon-mode-line\" or \"polygon-mode-point\"."
+          "doc": "A `structs.PrimitiveState` describing how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values `[1, 2, 65535, 4, 5, 6]`` of type \"uint16\" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to \"line\" or \"point\". To do so, the primitive state must be given as a dict, and the the device must be requested with the native-only features \"polygon-mode-line\" or \"polygon-mode-point\". Defaults to a `structs.PrimitiveState` with default values."
         },
         "depth_stencil": {
           "type": "structs.DepthStencilState | None",
@@ -1487,7 +1487,7 @@
         "multisample": {
           "type": "structs.MultisampleState | None",
           "default": "None",
-          "doc": "A `structs.MultisampleState` describing multisampling."
+          "doc": "A `structs.MultisampleState` describing multisampling. Defaults to a `structs.MultisampleState` with default values."
         },
         "fragment": {
           "type": "structs.FragmentState | None",
@@ -1557,7 +1557,7 @@
         "entry_point": {
           "type": "str | None",
           "default": "None",
-          "doc": "The name of the fragment entry point in the shader. Optional if the module has only one fragment entry point."
+          "doc": "The name of the fragment entry point in the shader. Defaults to the only fragment entry point, if the shader has exactly one."
         },
         "constants": {
           "type": "dict[str, float] | None",
@@ -1637,22 +1637,22 @@
         "depth_write_enabled": {
           "type": "bool | None",
           "default": "None",
-          "doc": "If true, depth values of fragments that pass the depth test are written to the attachment."
+          "doc": "If true, depth values of fragments that pass the depth test are written to the attachment. Defaults to false."
         },
         "depth_compare": {
           "type": "enums.CompareFunction | None",
           "default": "None",
-          "doc": "The `enums.CompareFunction` used for the depth test."
+          "doc": "The `enums.CompareFunction` used for the depth test. Defaults to `enums.CompareFunction.always`."
         },
         "stencil_front": {
           "type": "structs.StencilFaceState | None",
           "default": "None",
-          "doc": "A `structs.StencilFaceState` for front-facing primitives."
+          "doc": "A `structs.StencilFaceState` for front-facing primitives. Defaults to a `structs.StencilFaceState` with default values."
         },
         "stencil_back": {
           "type": "structs.StencilFaceState | None",
           "default": "None",
-          "doc": "A `structs.StencilFaceState` for back-facing primitives."
+          "doc": "A `structs.StencilFaceState` for back-facing primitives. Defaults to a `structs.StencilFaceState` with default values."
         },
         "stencil_read_mask": {
           "type": "int",
@@ -1709,7 +1709,7 @@
         "entry_point": {
           "type": "str | None",
           "default": "None",
-          "doc": "The name of the vertex entry point in the shader. Optional if the module has only one vertex entry point."
+          "doc": "The name of the vertex entry point in the shader. Defaults to the only vertex entry point, if the shader has exactly one."
         },
         "constants": {
           "type": "dict[str, float] | None",
@@ -1775,7 +1775,7 @@
         "rows_per_image": {
           "type": "int | None",
           "default": "None",
-          "doc": "The number of rows of texel blocks per image (layer or slice); times bytes_per_row it is the stride between images. Required if the copy has more than one image."
+          "doc": "The number of rows of texel blocks per image (layer or slice); times bytes_per_row it is the stride between images. Required if the copy has more than one image. Defaults to the height of the copy."
         }
       },
       "doc": "Describes the layout of texel data in a buffer or in a block of memory.\n\nUsed as the data_layout argument of the `GPUQueue.write_texture()` method. Also see `structs.TexelCopyBufferInfo`.\n"
@@ -1795,7 +1795,7 @@
         "rows_per_image": {
           "type": "int | None",
           "default": "None",
-          "doc": "The number of rows of texel blocks per image (layer or slice). Required if the copy has more than one image."
+          "doc": "The number of rows of texel blocks per image (layer or slice). Required if the copy has more than one image. Defaults to the height of the copy."
         },
         "buffer": {
           "type": "GPUBuffer",
@@ -1977,7 +1977,7 @@
         "depth_clear_value": {
           "type": "float | None",
           "default": "None",
-          "doc": "The value to clear the depth aspect to if depth_load_op is clear. Must be between 0 and 1."
+          "doc": "The value to clear the depth aspect to if depth_load_op is clear. Must be between 0 and 1. Defaults to 0."
         },
         "depth_load_op": {
           "type": "enums.LoadOp | None",
@@ -2219,7 +2219,7 @@
             "options": {
               "type": "structs.RequestAdapterOptions | None",
               "default": "None",
-              "doc": "A `structs.RequestAdapterOptions` with options for selecting the adapter."
+              "doc": "A `structs.RequestAdapterOptions` with options for selecting the adapter. Defaults to a `structs.RequestAdapterOptions` with default values."
             }
           },
           "doc": "Request a `GPUAdapter`, which represents a physical GPU (or a software equivalent).\n\nThe adapter can be used to inspect the capabilities (features and limits) of the GPU,\nand to request a `GPUDevice`. If no suitable adapter is available, None is returned.\n"
@@ -2230,7 +2230,7 @@
             "options": {
               "type": "structs.RequestAdapterOptions | None",
               "default": "None",
-              "doc": "A `structs.RequestAdapterOptions` with options for selecting the adapter."
+              "doc": "A `structs.RequestAdapterOptions` with options for selecting the adapter. Defaults to a `structs.RequestAdapterOptions` with default values."
             }
           },
           "doc": "The synchronous variant of request_adapter_async()."
@@ -2287,7 +2287,7 @@
             "descriptor": {
               "type": "structs.DeviceDescriptor | None",
               "default": "None",
-              "doc": "A `structs.DeviceDescriptor` with the required features and limits."
+              "doc": "A `structs.DeviceDescriptor` with the required features and limits. Defaults to a `structs.DeviceDescriptor` with default values."
             }
           },
           "doc": "Request a `GPUDevice` from the adapter.\n\nThe device is the main object used to create resources and to submit work. An adapter can\nonly provide a single device; if it was already used, or if the requested features or limits\nare not supported, the request fails.\n"
@@ -2298,7 +2298,7 @@
             "descriptor": {
               "type": "structs.DeviceDescriptor | None",
               "default": "None",
-              "doc": "A `structs.DeviceDescriptor` with the required features and limits."
+              "doc": "A `structs.DeviceDescriptor` with the required features and limits. Defaults to a `structs.DeviceDescriptor` with default values."
             }
           },
           "doc": "The synchronous variant of request_device_async()."
@@ -2358,7 +2358,7 @@
             "descriptor": {
               "type": "structs.SamplerDescriptor | None",
               "default": "None",
-              "doc": "A `structs.SamplerDescriptor` describing the sampler. If omitted, the defaults are used."
+              "doc": "A `structs.SamplerDescriptor` describing the sampler. Defaults to a `structs.SamplerDescriptor` with default values."
             }
           },
           "doc": "Create a `GPUSampler`, which defines how a texture is sampled (filtering and addressing) in a shader.\n"
@@ -2457,7 +2457,7 @@
             "descriptor": {
               "type": "structs.CommandEncoderDescriptor | None",
               "default": "None",
-              "doc": "A `structs.CommandEncoderDescriptor`. Optional."
+              "doc": "A `structs.CommandEncoderDescriptor`. Defaults to a `structs.CommandEncoderDescriptor` with default values."
             }
           },
           "doc": "Create a `GPUCommandEncoder`, used to record GPU commands (passes and copies).\n\nFinish the encoder with `GPUCommandEncoder.finish()` and submit the result with `GPUQueue.submit()`.\n"
@@ -2643,7 +2643,7 @@
             "descriptor": {
               "type": "structs.TextureViewDescriptor | None",
               "default": "None",
-              "doc": "A `structs.TextureViewDescriptor`. If omitted, a view of the whole texture is created."
+              "doc": "A `structs.TextureViewDescriptor`. Defaults to a view of the whole texture."
             }
           },
           "doc": "Create a `GPUTextureView`, a specific view of (part of) the texture.\n\nThe view is what gets bound to shaders or used as a render attachment.\nIf no arguments are given, a default view is given, with the\nsame format and dimension as the texture.\n"
@@ -2829,7 +2829,7 @@
             "descriptor": {
               "type": "structs.ComputePassDescriptor | None",
               "default": "None",
-              "doc": "A `structs.ComputePassDescriptor`. Optional."
+              "doc": "A `structs.ComputePassDescriptor`. Defaults to a `structs.ComputePassDescriptor` with default values."
             }
           },
           "doc": "Begin a compute pass, returning a `GPUComputePassEncoder` to record dispatch commands with.\n\nThe pass must be ended with `GPUComputePassEncoder.end()` before the encoder can be used again.\n"
@@ -2958,7 +2958,7 @@
             "descriptor": {
               "type": "structs.CommandBufferDescriptor | None",
               "default": "None",
-              "doc": "A `structs.CommandBufferDescriptor`. Optional."
+              "doc": "A `structs.CommandBufferDescriptor`. Defaults to a `structs.CommandBufferDescriptor` with default values."
             }
           },
           "doc": "Finish recording and return a `GPUCommandBuffer`.\n\nThe command buffer can be submitted with `GPUQueue.submit()`. The encoder cannot be used after this call.\n"
@@ -2987,12 +2987,12 @@
             "dynamic_offsets_data_start": {
               "type": "int | None",
               "default": "None",
-              "doc": "If dynamic_offsets_data is an array, the index of the first offset to use."
+              "doc": "If dynamic_offsets_data is an array, the index of the first offset to use. Defaults to 0."
             },
             "dynamic_offsets_data_length": {
               "type": "int | None",
               "default": "None",
-              "doc": "If dynamic_offsets_data is an array, the number of offsets to use."
+              "doc": "If dynamic_offsets_data is an array, the number of offsets to use. Defaults to all offsets."
             }
           },
           "doc": "Set a `GPUBindGroup` for the given bind group index, to be used by subsequent draw or dispatch commands.\n\nThe bind group must be compatible with the layout of the pipeline. If the layout has entries with\ndynamic offsets (see the has_dynamic_offset field of `structs.BufferBindingLayout`), offsets must be provided.\nThe dynamic offsets can be given as a list, or as a range of an array (using the start and length arguments).\n"
@@ -3322,7 +3322,7 @@
             "descriptor": {
               "type": "structs.RenderBundleDescriptor | None",
               "default": "None",
-              "doc": "A `structs.RenderBundleDescriptor`. Optional."
+              "doc": "A `structs.RenderBundleDescriptor`. Defaults to a `structs.RenderBundleDescriptor` with default values."
             }
           },
           "doc": "Finish recording and return a `GPURenderBundle`.\n\nThe encoder cannot be used after this call.\n"
