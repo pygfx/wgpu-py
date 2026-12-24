@@ -138,7 +138,7 @@ def test_get_signature_and_docstring_from_arg_dict_default_mention():
         },
         "size": {"type": "int", "default": "100", "doc": "The size."},
     }
-    sig, doc = get_signature_and_docstring_from_arg_dict(
+    _sig, doc = get_signature_and_docstring_from_arg_dict(
         "method", "foo", "None", "", args, False
     )
     assert "queue (str): The default queue. Defaults to None." in doc
