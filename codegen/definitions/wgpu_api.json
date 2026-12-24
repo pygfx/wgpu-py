@@ -1044,16 +1044,16 @@
           "default": "",
           "doc": "The size of the texture as a tuple of (width, height, depth_or_array_layers). Height and depth default to 1."
         },
-        "mip_level_count": { "type": "int", "default": "1", "doc": "The number of mip levels. Defaults to 1." },
+        "mip_level_count": { "type": "int", "default": "1", "doc": "The number of mip levels." },
         "sample_count": {
           "type": "int",
           "default": "1",
-          "doc": "The number of samples per pixel, for multisampled textures. Must be 1 or 4. Defaults to 1."
+          "doc": "The number of samples per pixel, for multisampled textures. Must be 1 or 4."
         },
         "dimension": {
           "type": "enums.TextureDimension",
           "default": "\"2d\"",
-          "doc": "The dimensionality of the texture, see `enums.TextureDimension`. Defaults to d2."
+          "doc": "The dimensionality of the texture, see `enums.TextureDimension`."
         },
         "format": {
           "type": "enums.TextureFormat",
@@ -1103,19 +1103,15 @@
         "aspect": {
           "type": "enums.TextureAspect",
           "default": "\"all\"",
-          "doc": "Which aspect of the texture the view refers to, see `enums.TextureAspect`. Defaults to all."
+          "doc": "Which aspect of the texture the view refers to, see `enums.TextureAspect`."
         },
-        "base_mip_level": { "type": "int", "default": "0", "doc": "The first mip level accessible via the view. Defaults to 0." },
+        "base_mip_level": { "type": "int", "default": "0", "doc": "The first mip level accessible via the view." },
         "mip_level_count": {
           "type": "int | None",
           "default": "None",
           "doc": "The number of mip levels accessible via the view. Defaults to all levels from base_mip_level."
         },
-        "base_array_layer": {
-          "type": "int",
-          "default": "0",
-          "doc": "The first array layer accessible via the view. Defaults to 0."
-        },
+        "base_array_layer": { "type": "int", "default": "0", "doc": "The first array layer accessible via the view." },
         "array_layer_count": {
           "type": "int | None",
           "default": "None",
@@ -1124,7 +1120,7 @@
         "swizzle": {
           "type": "str",
           "default": "\"rgba\"",
-          "doc": "A string of four characters (default 'rgba') that defines how the components of the view are mapped, e.g. 'bgra'. Allowed characters are r, g, b, a, 0 and 1. Requires `enums.FeatureName.texture_component_swizzle`."
+          "doc": "A string of four characters that defines how the components of the view are mapped, e.g. 'bgra'. Allowed characters are r, g, b, a, 0 and 1. Requires `enums.FeatureName.texture_component_swizzle`."
         }
       },
       "doc": "Descriptor for creating a `GPUTextureView`.\n\nUsed as the descriptor argument of the `GPUTexture.create_view()` method. Unspecified fields\nget a default derived from the texture, so by default the view covers the whole texture.\n"
@@ -1141,11 +1137,7 @@
           "default": "",
           "doc": "The source of the image data, e.g. a video element or video frame. Only meaningful in browser environments."
         },
-        "color_space": {
-          "type": "str",
-          "default": "\"srgb\"",
-          "doc": "The color space of the source image, e.g. 'srgb'. Defaults to 'srgb'."
-        }
+        "color_space": { "type": "str", "default": "\"srgb\"", "doc": "The color space of the source image, e.g. 'srgb'." }
       },
       "doc": "Descriptor for importing an external texture, such as a video frame.\n\nUsed as the descriptor argument of the GPUDevice.import_external_texture() method.\n"
     },
@@ -1159,43 +1151,35 @@
         "address_mode_u": {
           "type": "enums.AddressMode",
           "default": "\"clamp-to-edge\"",
-          "doc": "How to handle texture coordinates outside 0..1 along the u (x) axis, see `enums.AddressMode`. Defaults to clamp_to_edge."
+          "doc": "How to handle texture coordinates outside 0..1 along the u (x) axis, see `enums.AddressMode`."
         },
         "address_mode_v": {
           "type": "enums.AddressMode",
           "default": "\"clamp-to-edge\"",
-          "doc": "How to handle texture coordinates outside 0..1 along the v (y) axis, see `enums.AddressMode`. Defaults to clamp_to_edge."
+          "doc": "How to handle texture coordinates outside 0..1 along the v (y) axis, see `enums.AddressMode`."
         },
         "address_mode_w": {
           "type": "enums.AddressMode",
           "default": "\"clamp-to-edge\"",
-          "doc": "How to handle texture coordinates outside 0..1 along the w (z) axis, see `enums.AddressMode`. Defaults to clamp_to_edge."
+          "doc": "How to handle texture coordinates outside 0..1 along the w (z) axis, see `enums.AddressMode`."
         },
         "mag_filter": {
           "type": "enums.FilterMode",
           "default": "\"nearest\"",
-          "doc": "The filter used when the sampled area is smaller than or equal to one texel (magnification), see `enums.FilterMode`. Defaults to nearest."
+          "doc": "The filter used when the sampled area is smaller than or equal to one texel (magnification), see `enums.FilterMode`."
         },
         "min_filter": {
           "type": "enums.FilterMode",
           "default": "\"nearest\"",
-          "doc": "The filter used when the sampled area is larger than one texel (minification), see `enums.FilterMode`. Defaults to nearest."
+          "doc": "The filter used when the sampled area is larger than one texel (minification), see `enums.FilterMode`."
         },
         "mipmap_filter": {
           "type": "enums.MipmapFilterMode",
           "default": "\"nearest\"",
-          "doc": "How to filter between mip levels, see `enums.MipmapFilterMode`. Defaults to nearest."
+          "doc": "How to filter between mip levels, see `enums.MipmapFilterMode`."
         },
-        "lod_min_clamp": {
-          "type": "float",
-          "default": "0",
-          "doc": "The minimum level of detail used when sampling. Defaults to 0."
-        },
-        "lod_max_clamp": {
-          "type": "float",
-          "default": "32",
-          "doc": "The maximum level of detail used when sampling. Defaults to 32."
-        },
+        "lod_min_clamp": { "type": "float", "default": "0", "doc": "The minimum level of detail used when sampling." },
+        "lod_max_clamp": { "type": "float", "default": "32", "doc": "The maximum level of detail used when sampling." },
         "compare": {
           "type": "enums.CompareFunction | None",
           "default": "None",
@@ -1204,7 +1188,7 @@
         "max_anisotropy": {
           "type": "int",
           "default": "1",
-          "doc": "The maximum anisotropy for anisotropic filtering: 1 (default) disables it. Values above 1 require all filters to be linear. The value is clamped to the platform maximum (typically 16)."
+          "doc": "The maximum anisotropy for anisotropic filtering: 1 disables it. Values above 1 require all filters to be linear. The value is clamped to the platform maximum (typically 16)."
         }
       },
       "doc": "Descriptor for creating a `GPUSampler`.\n\nUsed as the descriptor argument of the `GPUDevice.create_sampler()` method.\n"
@@ -1264,17 +1248,17 @@
         "type": {
           "type": "enums.BufferBindingType",
           "default": "\"uniform\"",
-          "doc": "The type of buffer binding, see `enums.BufferBindingType`. Defaults to uniform."
+          "doc": "The type of buffer binding, see `enums.BufferBindingType`."
         },
         "has_dynamic_offset": {
           "type": "bool",
           "default": "False",
-          "doc": "If true, an offset can be given in `GPUBindingCommandsMixin.set_bind_group()` when binding. Defaults to false."
+          "doc": "If true, an offset can be given in `GPUBindingCommandsMixin.set_bind_group()` when binding."
         },
         "min_binding_size": {
           "type": "int",
           "default": "0",
-          "doc": "The minimum size in bytes of a buffer bound to this entry; bindings are always validated against it in `GPUDevice.create_bind_group()`. If non-zero, pipeline creation also checks it against the minimum binding size of the shader variable. If 0 (default), that check is skipped at pipeline creation and done at draw/dispatch time instead."
+          "doc": "The minimum size in bytes of a buffer bound to this entry; bindings are always validated against it in `GPUDevice.create_bind_group()`. If non-zero, pipeline creation also checks it against the minimum binding size of the shader variable. If 0, that check is skipped at pipeline creation and done at draw/dispatch time instead."
         }
       },
       "doc": "Describes the layout of a buffer binding.\n\nUsed in the buffer field of `structs.BindGroupLayoutEntry`.\n"
@@ -1284,7 +1268,7 @@
         "type": {
           "type": "enums.SamplerBindingType",
           "default": "\"filtering\"",
-          "doc": "The type of sampler binding, see `enums.SamplerBindingType`. Defaults to filtering."
+          "doc": "The type of sampler binding, see `enums.SamplerBindingType`."
         }
       },
       "doc": "Describes the layout of a sampler binding.\n\nUsed in the sampler field of `structs.BindGroupLayoutEntry`.\n"
@@ -1294,18 +1278,14 @@
         "sample_type": {
           "type": "enums.TextureSampleType",
           "default": "\"float\"",
-          "doc": "The type of values returned when sampling, see `enums.TextureSampleType`. Defaults to float."
+          "doc": "The type of values returned when sampling, see `enums.TextureSampleType`."
         },
         "view_dimension": {
           "type": "enums.TextureViewDimension",
           "default": "\"2d\"",
-          "doc": "The dimension of texture views that can be bound, see `enums.TextureViewDimension`. Defaults to d2."
+          "doc": "The dimension of texture views that can be bound, see `enums.TextureViewDimension`."
         },
-        "multisampled": {
-          "type": "bool",
-          "default": "False",
-          "doc": "If true, the bound texture must be multisampled. Defaults to false."
-        }
+        "multisampled": { "type": "bool", "default": "False", "doc": "If true, the bound texture must be multisampled." }
       },
       "doc": "Describes the layout of a sampled texture binding.\n\nUsed in the texture field of `structs.BindGroupLayoutEntry`.\n"
     },
@@ -1314,7 +1294,7 @@
         "access": {
           "type": "enums.StorageTextureAccess",
           "default": "\"write-only\"",
-          "doc": "How the shader can access the texture, see `enums.StorageTextureAccess`. Defaults to write_only."
+          "doc": "How the shader can access the texture, see `enums.StorageTextureAccess`."
         },
         "format": {
           "type": "enums.TextureFormat",
@@ -1324,7 +1304,7 @@
         "view_dimension": {
           "type": "enums.TextureViewDimension",
           "default": "\"2d\"",
-          "doc": "The dimension of texture views that can be bound, see `enums.TextureViewDimension`. Defaults to d2."
+          "doc": "The dimension of texture views that can be bound, see `enums.TextureViewDimension`."
         }
       },
       "doc": "Describes the layout of a storage texture binding.\n\nUsed in the storage_texture field of `structs.BindGroupLayoutEntry`.\n"
@@ -1370,7 +1350,7 @@
         "offset": {
           "type": "int",
           "default": "0",
-          "doc": "The offset in bytes into the buffer where the binding starts. Defaults to 0."
+          "doc": "The offset in bytes into the buffer where the binding starts."
         },
         "size": {
           "type": "int | None",
@@ -1395,7 +1375,7 @@
         "immediate_size": {
           "type": "int",
           "default": "0",
-          "doc": "The size in bytes of the immediate data (small data set with `GPUBindingCommandsMixin.set_immediates()`). Defaults to 0."
+          "doc": "The size in bytes of the immediate data (small data set with `GPUBindingCommandsMixin.set_immediates()`)."
         }
       },
       "doc": "Descriptor for creating a `GPUPipelineLayout`.\n\nUsed as the descriptor argument of the `GPUDevice.create_pipeline_layout()` method.\n"
@@ -1522,7 +1502,7 @@
         "topology": {
           "type": "enums.PrimitiveTopology",
           "default": "\"triangle-list\"",
-          "doc": "How vertices are assembled into primitives, see `enums.PrimitiveTopology`. Defaults to triangle_list."
+          "doc": "How vertices are assembled into primitives, see `enums.PrimitiveTopology`."
         },
         "strip_index_format": {
           "type": "enums.IndexFormat | None",
@@ -1532,12 +1512,12 @@
         "front_face": {
           "type": "enums.FrontFace",
           "default": "\"ccw\"",
-          "doc": "Which winding order is front-facing, see `enums.FrontFace`. Defaults to ccw."
+          "doc": "Which winding order is front-facing, see `enums.FrontFace`."
         },
         "cull_mode": {
           "type": "enums.CullMode",
           "default": "\"none\"",
-          "doc": "Which faces to cull, see `enums.CullMode`. Defaults to none."
+          "doc": "Which faces to cull, see `enums.CullMode`."
         },
         "unclipped_depth": {
           "type": "bool",
@@ -1552,17 +1532,17 @@
         "count": {
           "type": "int",
           "default": "1",
-          "doc": "The number of samples per pixel. Must be 1 or 4. The pipeline is only compatible with attachments that have a matching sample count. Defaults to 1."
+          "doc": "The number of samples per pixel. Must be 1 or 4. The pipeline is only compatible with attachments that have a matching sample count."
         },
         "mask": {
           "type": "int",
           "default": "0xFFFFFFFF",
-          "doc": "A bitmask that determines which samples are written to. Defaults to 0xFFFFFFFF."
+          "doc": "A bitmask that determines which samples are written to."
         },
         "alpha_to_coverage_enabled": {
           "type": "bool",
           "default": "False",
-          "doc": "If true, the alpha output of the fragment shader is used to generate a coverage mask. Defaults to false."
+          "doc": "If true, the alpha output of the fragment shader is used to generate a coverage mask."
         }
       },
       "doc": "Describes the multisampling of a render pipeline.\n\nUsed in the multisample field of `structs.RenderPipelineDescriptor`.\n"
@@ -1607,7 +1587,7 @@
         "write_mask": {
           "type": "flags.ColorWrite",
           "default": "0xF",
-          "doc": "Which channels are written, a combination of `flags.ColorWrite`. Defaults to ALL."
+          "doc": "Which channels are written, a combination of `flags.ColorWrite`."
         }
       },
       "doc": "Describes a color render target of a render pipeline.\n\nUsed in the targets field of `structs.FragmentState`.\n"
@@ -1632,17 +1612,17 @@
         "operation": {
           "type": "enums.BlendOperation",
           "default": "\"add\"",
-          "doc": "The `enums.BlendOperation` used to combine the scaled values. Defaults to add."
+          "doc": "The `enums.BlendOperation` used to combine the scaled values."
         },
         "src_factor": {
           "type": "enums.BlendFactor",
           "default": "\"one\"",
-          "doc": "The `enums.BlendFactor` applied to the source (fragment shader output). Defaults to one."
+          "doc": "The `enums.BlendFactor` applied to the source (fragment shader output)."
         },
         "dst_factor": {
           "type": "enums.BlendFactor",
           "default": "\"zero\"",
-          "doc": "The `enums.BlendFactor` applied to the destination (existing target value). Defaults to zero."
+          "doc": "The `enums.BlendFactor` applied to the destination (existing target value)."
         }
       },
       "doc": "Describes how the blending of a single component (color or alpha) is performed.\n\nThe result is: operation(src * src_factor, dst * dst_factor).\n"
@@ -1677,27 +1657,19 @@
         "stencil_read_mask": {
           "type": "int",
           "default": "0xFFFFFFFF",
-          "doc": "Bitmask applied to the stencil values before comparison. Defaults to 0xFFFFFFFF."
+          "doc": "Bitmask applied to the stencil values before comparison."
         },
         "stencil_write_mask": {
           "type": "int",
           "default": "0xFFFFFFFF",
-          "doc": "Bitmask that determines which bits of the stencil buffer are written. Defaults to 0xFFFFFFFF."
+          "doc": "Bitmask that determines which bits of the stencil buffer are written."
         },
-        "depth_bias": {
-          "type": "int",
-          "default": "0",
-          "doc": "A constant depth value added to each fragment. Defaults to 0."
-        },
-        "depth_bias_slope_scale": {
-          "type": "float",
-          "default": "0",
-          "doc": "A depth bias that scales with the slope of the primitive. Defaults to 0."
-        },
+        "depth_bias": { "type": "int", "default": "0", "doc": "A constant depth value added to each fragment." },
+        "depth_bias_slope_scale": { "type": "float", "default": "0", "doc": "A depth bias that scales with the slope of the primitive." },
         "depth_bias_clamp": {
           "type": "float",
           "default": "0",
-          "doc": "The maximum (or minimum, if negative) depth bias of a fragment. Defaults to 0."
+          "doc": "The maximum (or minimum, if negative) depth bias of a fragment."
         }
       },
       "doc": "Describes the depth and stencil state of a render pipeline.\n\nUsed in the depth_stencil field of `structs.RenderPipelineDescriptor`.\n"
@@ -1707,22 +1679,22 @@
         "compare": {
           "type": "enums.CompareFunction",
           "default": "\"always\"",
-          "doc": "The `enums.CompareFunction` used to compare the stencil reference with the stencil value. Defaults to always."
+          "doc": "The `enums.CompareFunction` used to compare the stencil reference with the stencil value."
         },
         "fail_op": {
           "type": "enums.StencilOperation",
           "default": "\"keep\"",
-          "doc": "The `enums.StencilOperation` performed if the stencil test fails. Defaults to keep."
+          "doc": "The `enums.StencilOperation` performed if the stencil test fails."
         },
         "depth_fail_op": {
           "type": "enums.StencilOperation",
           "default": "\"keep\"",
-          "doc": "The `enums.StencilOperation` performed if the stencil test passes but the depth test fails. Defaults to keep."
+          "doc": "The `enums.StencilOperation` performed if the stencil test passes but the depth test fails."
         },
         "pass_op": {
           "type": "enums.StencilOperation",
           "default": "\"keep\"",
-          "doc": "The `enums.StencilOperation` performed if both the stencil and depth tests pass. Defaults to keep."
+          "doc": "The `enums.StencilOperation` performed if both the stencil and depth tests pass."
         }
       },
       "doc": "Describes the stencil operations for one face (front or back) of primitives.\n\nUsed in the stencil_front and stencil_back fields of `structs.DepthStencilState`.\n"
@@ -1762,7 +1734,7 @@
         "step_mode": {
           "type": "enums.VertexStepMode",
           "default": "\"vertex\"",
-          "doc": "How often the buffer is advanced, see `enums.VertexStepMode`. Defaults to vertex."
+          "doc": "How often the buffer is advanced, see `enums.VertexStepMode`."
         },
         "attributes": {
           "type": "Sequence[structs.VertexAttribute]",
@@ -1793,7 +1765,7 @@
         "offset": {
           "type": "int",
           "default": "0",
-          "doc": "The offset in bytes into the data where the texel data starts. Defaults to 0."
+          "doc": "The offset in bytes into the data where the texel data starts."
         },
         "bytes_per_row": {
           "type": "int | None",
@@ -1813,7 +1785,7 @@
         "offset": {
           "type": "int",
           "default": "0",
-          "doc": "The offset in bytes into the buffer where the texel data starts. Defaults to 0."
+          "doc": "The offset in bytes into the buffer where the texel data starts."
         },
         "bytes_per_row": {
           "type": "int | None",
@@ -1836,7 +1808,7 @@
     "TexelCopyTextureInfo": {
       "fields": {
         "texture": { "type": "GPUTexture", "default": "", "doc": "The `GPUTexture` to copy to or from." },
-        "mip_level": { "type": "int", "default": "0", "doc": "The mip level to copy to or from. Defaults to 0." },
+        "mip_level": { "type": "int", "default": "0", "doc": "The mip level to copy to or from." },
         "origin": {
           "type": "tuple[int, int, int] | None",
           "default": "None",
@@ -1845,7 +1817,7 @@
         "aspect": {
           "type": "enums.TextureAspect",
           "default": "\"all\"",
-          "doc": "Which aspect of the texture to copy, see `enums.TextureAspect`. Defaults to all."
+          "doc": "Which aspect of the texture to copy, see `enums.TextureAspect`."
         }
       },
       "doc": "Describes a texture and the part of it that is the source or destination of a copy.\n\nUsed in `GPUCommandEncoder.copy_buffer_to_texture()`, `GPUCommandEncoder.copy_texture_to_buffer()`,\n`GPUCommandEncoder.copy_texture_to_texture()` and `GPUQueue.write_texture()`.\n"
@@ -2020,12 +1992,12 @@
         "depth_read_only": {
           "type": "bool",
           "default": "False",
-          "doc": "If true, the depth aspect is read-only in the pass (it is not written to). Defaults to false."
+          "doc": "If true, the depth aspect is read-only in the pass (it is not written to)."
         },
         "stencil_clear_value": {
           "type": "int",
           "default": "0",
-          "doc": "The value to clear the stencil aspect to if stencil_load_op is clear. Truncated to the bit size of the stencil aspect (the least significant bits are kept). Defaults to 0."
+          "doc": "The value to clear the stencil aspect to if stencil_load_op is clear. Truncated to the bit size of the stencil aspect (the least significant bits are kept)."
         },
         "stencil_load_op": {
           "type": "enums.LoadOp | None",
@@ -2040,7 +2012,7 @@
         "stencil_read_only": {
           "type": "bool",
           "default": "False",
-          "doc": "If true, the stencil aspect is read-only in the pass (it is not written to). Defaults to false."
+          "doc": "If true, the stencil aspect is read-only in the pass (it is not written to)."
         }
       },
       "doc": "Describes the depth-stencil attachment of a render pass.\n\nUsed in the depth_stencil_attachment field of `structs.RenderPassDescriptor`.\n"
@@ -2062,11 +2034,7 @@
           "default": "None",
           "doc": "The `enums.TextureFormat` of the depth-stencil attachment, if any."
         },
-        "sample_count": {
-          "type": "int",
-          "default": "1",
-          "doc": "The number of samples per pixel of the attachments. Defaults to 1."
-        }
+        "sample_count": { "type": "int", "default": "1", "doc": "The number of samples per pixel of the attachments." }
       },
       "doc": "Describes the attachment formats of a render pass or render bundle.\n\nThis is the base of `structs.RenderBundleEncoderDescriptor`. A render pipeline can only be used with\npasses (or bundles) whose layout is compatible with the pipeline.\n"
     },
@@ -2100,17 +2068,17 @@
         "sample_count": {
           "type": "int",
           "default": "1",
-          "doc": "The number of samples per pixel of the attachments the bundle will be used with. Defaults to 1."
+          "doc": "The number of samples per pixel of the attachments the bundle will be used with."
         },
         "depth_read_only": {
           "type": "bool",
           "default": "False",
-          "doc": "If true, the bundle does not write to the depth aspect. Defaults to false."
+          "doc": "If true, the bundle does not write to the depth aspect."
         },
         "stencil_read_only": {
           "type": "bool",
           "default": "False",
-          "doc": "If true, the bundle does not write to the stencil aspect. Defaults to false."
+          "doc": "If true, the bundle does not write to the stencil aspect."
         }
       },
       "doc": "Descriptor for creating a `GPURenderBundleEncoder`.\n\nUsed as the descriptor argument of the `GPUDevice.create_render_bundle_encoder()` method.\nExtends `structs.RenderPassLayout`.\n"
@@ -2146,7 +2114,7 @@
         "mode": {
           "type": "enums.CanvasToneMappingMode",
           "default": "\"standard\"",
-          "doc": "The tone mapping mode, see `enums.CanvasToneMappingMode`. Defaults to standard."
+          "doc": "The tone mapping mode, see `enums.CanvasToneMappingMode`."
         }
       },
       "doc": "Describes the tone mapping of a canvas.\n\nUsed in the tone_mapping field of `structs.CanvasConfiguration`.\n"
@@ -2178,7 +2146,7 @@
         "alpha_mode": {
           "type": "enums.CanvasAlphaMode",
           "default": "\"opaque\"",
-          "doc": "How the alpha channel of the canvas is interpreted, see `enums.CanvasAlphaMode`. Defaults to opaque."
+          "doc": "How the alpha channel of the canvas is interpreted, see `enums.CanvasAlphaMode`."
         }
       },
       "doc": "Configuration for a `GPUCanvasContext`.\n\nUsed as the configuration argument of the `GPUCanvasContext.configure()` method.\n"
@@ -2563,7 +2531,7 @@
             "offset": {
               "type": "int",
               "default": "0",
-              "doc": "The offset in bytes of the range to map. Must be a multiple of 8. Defaults to 0."
+              "doc": "The offset in bytes of the range to map. Must be a multiple of 8."
             },
             "size": {
               "type": "int | None",
@@ -2584,7 +2552,7 @@
             "offset": {
               "type": "int",
               "default": "0",
-              "doc": "The offset in bytes of the range to map. Must be a multiple of 8. Defaults to 0."
+              "doc": "The offset in bytes of the range to map. Must be a multiple of 8."
             },
             "size": {
               "type": "int | None",
@@ -2619,7 +2587,7 @@
               "default": "None"
             },
             "copy": {
-              "doc": "whether a copy of the data is given. Default True.\nIf False, the returned memoryview represents the mapped data\ndirectly, and is released when the buffer is unmapped.\nWARNING: views of the returned data (e.g. memoryview objects or\nnumpy arrays) can still be used after the base memory is released,\nwhich can result in corrupted data and segfaults. Therefore, when\nsetting copy to False, make *very* sure the memory is not accessed\nafter the buffer is unmapped.\n",
+              "doc": "whether a copy of the data is given.\nIf False, the returned memoryview represents the mapped data\ndirectly, and is released when the buffer is unmapped.\nWARNING: views of the returned data (e.g. memoryview objects or\nnumpy arrays) can still be used after the base memory is released,\nwhich can result in corrupted data and segfaults. Therefore, when\nsetting copy to False, make *very* sure the memory is not accessed\nafter the buffer is unmapped.\n",
               "type": "bool",
               "default": "True",
               "kwonly": true
@@ -2959,7 +2927,7 @@
             "offset": {
               "type": "int",
               "default": "0",
-              "doc": "The offset in bytes where the clearing starts. Must be a multiple of 4. Defaults to 0."
+              "doc": "The offset in bytes where the clearing starts. Must be a multiple of 4."
             },
             "size": {
               "type": "int | None",
@@ -3045,7 +3013,7 @@
             "data_offset": {
               "type": "int",
               "default": "0",
-              "doc": "The offset in the data (in elements of the data type, or bytes) where reading starts. Defaults to 0."
+              "doc": "The offset in the data (in elements of the data type, or bytes) where reading starts."
             },
             "data_size": {
               "type": "int | None",
@@ -3099,8 +3067,8 @@
           "return_type": "None",
           "args": {
             "workgroup_count_x": { "type": "int", "default": "", "doc": "The number of workgroups in the x dimension." },
-            "workgroup_count_y": { "type": "int", "default": "1", "doc": "The number of workgroups in the y dimension. Defaults to 1." },
-            "workgroup_count_z": { "type": "int", "default": "1", "doc": "The number of workgroups in the z dimension. Defaults to 1." }
+            "workgroup_count_y": { "type": "int", "default": "1", "doc": "The number of workgroups in the y dimension." },
+            "workgroup_count_z": { "type": "int", "default": "1", "doc": "The number of workgroups in the z dimension." }
           },
           "doc": "Run the compute shader of the current pipeline for a grid of workgroups.\n\nThe total number of invocations is the number of workgroups times the workgroup size defined in the shader.\n"
         },
@@ -3241,11 +3209,7 @@
               "default": "",
               "doc": "The data type of the indices, see `enums.IndexFormat`."
             },
-            "offset": {
-              "type": "int",
-              "default": "0",
-              "doc": "The offset in bytes in the buffer where the indices start. Defaults to 0."
-            },
+            "offset": { "type": "int", "default": "0", "doc": "The offset in bytes in the buffer where the indices start." },
             "size": {
               "type": "int | None",
               "default": "None",
@@ -3270,7 +3234,7 @@
             "offset": {
               "type": "int",
               "default": "0",
-              "doc": "The offset in bytes in the buffer where the vertex data starts. Must be a multiple of 4. Defaults to 0."
+              "doc": "The offset in bytes in the buffer where the vertex data starts. Must be a multiple of 4."
             },
             "size": {
               "type": "int | None",
@@ -3284,17 +3248,13 @@
           "return_type": "None",
           "args": {
             "vertex_count": { "type": "int", "default": "", "doc": "The number of vertices to draw." },
-            "instance_count": { "type": "int", "default": "1", "doc": "The number of instances to draw. Defaults to 1." },
+            "instance_count": { "type": "int", "default": "1", "doc": "The number of instances to draw." },
             "first_vertex": {
               "type": "int",
               "default": "0",
-              "doc": "The index of the first vertex to draw (the offset into the vertex buffers, in vertices). Defaults to 0."
+              "doc": "The index of the first vertex to draw (the offset into the vertex buffers, in vertices)."
             },
-            "first_instance": {
-              "type": "int",
-              "default": "0",
-              "doc": "The instance index of the first instance to draw. Defaults to 0."
-            }
+            "first_instance": { "type": "int", "default": "0", "doc": "The instance index of the first instance to draw." }
           },
           "doc": "Draw primitives using the current pipeline and vertex buffers.\n"
         },
@@ -3302,22 +3262,14 @@
           "return_type": "None",
           "args": {
             "index_count": { "type": "int", "default": "", "doc": "The number of indices to draw." },
-            "instance_count": { "type": "int", "default": "1", "doc": "The number of instances to draw. Defaults to 1." },
+            "instance_count": { "type": "int", "default": "1", "doc": "The number of instances to draw." },
             "first_index": {
               "type": "int",
               "default": "0",
-              "doc": "The position in the index buffer (in indices, not bytes) where drawing starts. Defaults to 0."
+              "doc": "The position in the index buffer (in indices, not bytes) where drawing starts."
             },
-            "base_vertex": {
-              "type": "int",
-              "default": "0",
-              "doc": "A value added to each index before looking up the vertex. Defaults to 0."
-            },
-            "first_instance": {
-              "type": "int",
-              "default": "0",
-              "doc": "The instance index of the first instance to draw. Defaults to 0."
-            }
+            "base_vertex": { "type": "int", "default": "0", "doc": "A value added to each index before looking up the vertex." },
+            "first_instance": { "type": "int", "default": "0", "doc": "The instance index of the first instance to draw." }
           },
           "doc": "Draw primitives using the current pipeline, vertex buffers and index buffer (see set_index_buffer()).\n"
         },
@@ -3416,7 +3368,7 @@
             "data_offset": {
               "type": "int",
               "default": "0",
-              "doc": "The offset in the data (in elements of the data type, or bytes) where reading starts. Defaults to 0."
+              "doc": "The offset in the data (in elements of the data type, or bytes) where reading starts."
             },
             "size": {
               "type": "int | None",
@@ -3470,12 +3422,12 @@
           "return_type": "GPUTexture",
           "args": {
             "source": {
-              "doc": "A dict with fields: 'texture' (a texture object), 'origin' (a 3-tuple), 'mip_level' (an int, default 0).",
+              "doc": "A dict with fields: 'texture' (a texture object), 'origin' (a 3-tuple), 'mip_level' (an int).",
               "type": "structs.TexelCopyTextureInfo",
               "default": ""
             },
             "data_layout": {
-              "doc": "A dict with fields: 'offset' (an int, default 0), 'bytes_per_row' (an int), 'rows_per_image' (an int, default 0).",
+              "doc": "A dict with fields: 'offset' (an int), 'bytes_per_row' (an int), 'rows_per_image' (an int).",
               "type": "structs.TexelCopyBufferLayout",
               "default": ""
             },

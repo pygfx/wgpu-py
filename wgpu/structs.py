@@ -252,7 +252,7 @@ class TextureDescriptor(StructDict):
         size (tuple[int, int, int]): The size of the texture as a tuple of (width, height, depth_or_array_layers). Height and depth default to 1.
         mip_level_count (int): The number of mip levels. Defaults to 1.
         sample_count (int): The number of samples per pixel, for multisampled textures. Must be 1 or 4. Defaults to 1.
-        dimension (enums.TextureDimension): The dimensionality of the texture, see `enums.TextureDimension`. Defaults to d2.
+        dimension (enums.TextureDimension): The dimensionality of the texture, see `enums.TextureDimension`. Defaults to "2d".
         format (enums.TextureFormat): The pixel format of the texture, see `enums.TextureFormat`.
         usage (flags.TextureUsage): The allowed usages of the texture, a combination of `flags.TextureUsage`.
         view_formats (Sequence[enums.TextureFormat]): Additional `enums.TextureFormat` values that views of this texture may use in `GPUTexture.create_view()`. They must be view-compatible with the texture format: equal, or (on devices with `enums.FeatureName.core_features_and_limits`) differing only in sRGB-ness. Adding formats can hurt performance on some systems, so only add what is needed. Defaults to ().
@@ -300,12 +300,12 @@ class TextureViewDescriptor(StructDict):
         format (enums.TextureFormat | None): The format of the view, see `enums.TextureFormat`. Must be the texture format or one of its view_formats. Defaults to the texture format.
         dimension (enums.TextureViewDimension | None): The dimensionality of the view, see `enums.TextureViewDimension`. Defaults to a dimension matching the texture.
         usage (flags.TextureUsage): The usages the view will be used for, a subset of the usage of the texture (see `flags.TextureUsage`). If 0 or omitted, defaults to all usages of the texture; this fails if the view format does not support all of them, in which case set it explicitly.
-        aspect (enums.TextureAspect): Which aspect of the texture the view refers to, see `enums.TextureAspect`. Defaults to all.
+        aspect (enums.TextureAspect): Which aspect of the texture the view refers to, see `enums.TextureAspect`. Defaults to "all".
         base_mip_level (int): The first mip level accessible via the view. Defaults to 0.
         mip_level_count (int | None): The number of mip levels accessible via the view. Defaults to all levels from base_mip_level.
         base_array_layer (int): The first array layer accessible via the view. Defaults to 0.
         array_layer_count (int | None): The number of array layers accessible via the view. Defaults to all layers from base_array_layer.
-        swizzle (str): A string of four characters (default 'rgba') that defines how the components of the view are mapped, e.g. 'bgra'. Allowed characters are r, g, b, a, 0 and 1. Requires `enums.FeatureName.texture_component_swizzle`.
+        swizzle (str): A string of four characters that defines how the components of the view are mapped, e.g. 'bgra'. Allowed characters are r, g, b, a, 0 and 1. Requires `enums.FeatureName.texture_component_swizzle`. Defaults to "rgba".
 
     Returns a (subclass of) dict that implements the TypedDict ``types.TextureViewDescriptor``.
     """
@@ -348,7 +348,7 @@ class ExternalTextureDescriptor(StructDict):
     Arguments:
         label (str): A human-readable label for the external texture, used in debugging and error messages. Defaults to "".
         source (ArrayLike | object): The source of the image data, e.g. a video element or video frame. Only meaningful in browser environments.
-        color_space (str): The color space of the source image, e.g. 'srgb'. Defaults to 'srgb'.
+        color_space (str): The color space of the source image, e.g. 'srgb'. Defaults to "srgb".
 
     Returns a (subclass of) dict that implements the TypedDict ``types.ExternalTextureDescriptor``.
     """
@@ -372,16 +372,16 @@ class SamplerDescriptor(StructDict):
 
     Arguments:
         label (str): A human-readable label for the sampler, used in debugging and error messages. Defaults to "".
-        address_mode_u (enums.AddressMode): How to handle texture coordinates outside 0..1 along the u (x) axis, see `enums.AddressMode`. Defaults to clamp_to_edge.
-        address_mode_v (enums.AddressMode): How to handle texture coordinates outside 0..1 along the v (y) axis, see `enums.AddressMode`. Defaults to clamp_to_edge.
-        address_mode_w (enums.AddressMode): How to handle texture coordinates outside 0..1 along the w (z) axis, see `enums.AddressMode`. Defaults to clamp_to_edge.
-        mag_filter (enums.FilterMode): The filter used when the sampled area is smaller than or equal to one texel (magnification), see `enums.FilterMode`. Defaults to nearest.
-        min_filter (enums.FilterMode): The filter used when the sampled area is larger than one texel (minification), see `enums.FilterMode`. Defaults to nearest.
-        mipmap_filter (enums.MipmapFilterMode): How to filter between mip levels, see `enums.MipmapFilterMode`. Defaults to nearest.
+        address_mode_u (enums.AddressMode): How to handle texture coordinates outside 0..1 along the u (x) axis, see `enums.AddressMode`. Defaults to "clamp-to-edge".
+        address_mode_v (enums.AddressMode): How to handle texture coordinates outside 0..1 along the v (y) axis, see `enums.AddressMode`. Defaults to "clamp-to-edge".
+        address_mode_w (enums.AddressMode): How to handle texture coordinates outside 0..1 along the w (z) axis, see `enums.AddressMode`. Defaults to "clamp-to-edge".
+        mag_filter (enums.FilterMode): The filter used when the sampled area is smaller than or equal to one texel (magnification), see `enums.FilterMode`. Defaults to "nearest".
+        min_filter (enums.FilterMode): The filter used when the sampled area is larger than one texel (minification), see `enums.FilterMode`. Defaults to "nearest".
+        mipmap_filter (enums.MipmapFilterMode): How to filter between mip levels, see `enums.MipmapFilterMode`. Defaults to "nearest".
         lod_min_clamp (float): The minimum level of detail used when sampling. Defaults to 0.
         lod_max_clamp (float): The maximum level of detail used when sampling. Defaults to 32.
         compare (enums.CompareFunction | None): If set, makes this a comparison sampler using this `enums.CompareFunction`. Used for sampling depth textures. Filtering results of comparison samplers are implementation-dependent. Defaults to None.
-        max_anisotropy (int): The maximum anisotropy for anisotropic filtering: 1 (default) disables it. Values above 1 require all filters to be linear. The value is clamped to the platform maximum (typically 16).
+        max_anisotropy (int): The maximum anisotropy for anisotropic filtering: 1 disables it. Values above 1 require all filters to be linear. The value is clamped to the platform maximum (typically 16). Defaults to 1.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.SamplerDescriptor``.
     """
@@ -486,9 +486,9 @@ class BufferBindingLayout(StructDict):
     Used in the buffer field of `structs.BindGroupLayoutEntry`.
 
     Arguments:
-        type (enums.BufferBindingType): The type of buffer binding, see `enums.BufferBindingType`. Defaults to uniform.
-        has_dynamic_offset (bool): If true, an offset can be given in `GPUBindingCommandsMixin.set_bind_group()` when binding. Defaults to false.
-        min_binding_size (int): The minimum size in bytes of a buffer bound to this entry; bindings are always validated against it in `GPUDevice.create_bind_group()`. If non-zero, pipeline creation also checks it against the minimum binding size of the shader variable. If 0 (default), that check is skipped at pipeline creation and done at draw/dispatch time instead.
+        type (enums.BufferBindingType): The type of buffer binding, see `enums.BufferBindingType`. Defaults to "uniform".
+        has_dynamic_offset (bool): If true, an offset can be given in `GPUBindingCommandsMixin.set_bind_group()` when binding. Defaults to False.
+        min_binding_size (int): The minimum size in bytes of a buffer bound to this entry; bindings are always validated against it in `GPUDevice.create_bind_group()`. If non-zero, pipeline creation also checks it against the minimum binding size of the shader variable. If 0, that check is skipped at pipeline creation and done at draw/dispatch time instead. Defaults to 0.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.BufferBindingLayout``.
     """
@@ -515,7 +515,7 @@ class SamplerBindingLayout(StructDict):
     Used in the sampler field of `structs.BindGroupLayoutEntry`.
 
     Arguments:
-        type (enums.SamplerBindingType): The type of sampler binding, see `enums.SamplerBindingType`. Defaults to filtering.
+        type (enums.SamplerBindingType): The type of sampler binding, see `enums.SamplerBindingType`. Defaults to "filtering".
 
     Returns a (subclass of) dict that implements the TypedDict ``types.SamplerBindingLayout``.
     """
@@ -536,9 +536,9 @@ class TextureBindingLayout(StructDict):
     Used in the texture field of `structs.BindGroupLayoutEntry`.
 
     Arguments:
-        sample_type (enums.TextureSampleType): The type of values returned when sampling, see `enums.TextureSampleType`. Defaults to float.
-        view_dimension (enums.TextureViewDimension): The dimension of texture views that can be bound, see `enums.TextureViewDimension`. Defaults to d2.
-        multisampled (bool): If true, the bound texture must be multisampled. Defaults to false.
+        sample_type (enums.TextureSampleType): The type of values returned when sampling, see `enums.TextureSampleType`. Defaults to "float".
+        view_dimension (enums.TextureViewDimension): The dimension of texture views that can be bound, see `enums.TextureViewDimension`. Defaults to "2d".
+        multisampled (bool): If true, the bound texture must be multisampled. Defaults to False.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.TextureBindingLayout``.
     """
@@ -565,9 +565,9 @@ class StorageTextureBindingLayout(StructDict):
     Used in the storage_texture field of `structs.BindGroupLayoutEntry`.
 
     Arguments:
-        access (enums.StorageTextureAccess): How the shader can access the texture, see `enums.StorageTextureAccess`. Defaults to write_only.
+        access (enums.StorageTextureAccess): How the shader can access the texture, see `enums.StorageTextureAccess`. Defaults to "write-only".
         format (enums.TextureFormat): The `enums.TextureFormat` that the bound texture view must have.
-        view_dimension (enums.TextureViewDimension): The dimension of texture views that can be bound, see `enums.TextureViewDimension`. Defaults to d2.
+        view_dimension (enums.TextureViewDimension): The dimension of texture views that can be bound, see `enums.TextureViewDimension`. Defaults to "2d".
 
     Returns a (subclass of) dict that implements the TypedDict ``types.StorageTextureBindingLayout``.
     """
@@ -883,10 +883,10 @@ class PrimitiveState(StructDict):
     Used in the primitive field of `structs.RenderPipelineDescriptor`.
 
     Arguments:
-        topology (enums.PrimitiveTopology): How vertices are assembled into primitives, see `enums.PrimitiveTopology`. Defaults to triangle_list.
+        topology (enums.PrimitiveTopology): How vertices are assembled into primitives, see `enums.PrimitiveTopology`. Defaults to "triangle-list".
         strip_index_format (enums.IndexFormat | None): The `enums.IndexFormat` of the index buffer, which sets the primitive restart value (0xFFFF for uint16, 0xFFFFFFFF for uint32). Only allowed for strip topologies, where it is required for indexed draws and must match the format given to `GPURenderCommandsMixin.set_index_buffer()`. Defaults to None.
-        front_face (enums.FrontFace): Which winding order is front-facing, see `enums.FrontFace`. Defaults to ccw.
-        cull_mode (enums.CullMode): Which faces to cull, see `enums.CullMode`. Defaults to none.
+        front_face (enums.FrontFace): Which winding order is front-facing, see `enums.FrontFace`. Defaults to "ccw".
+        cull_mode (enums.CullMode): Which faces to cull, see `enums.CullMode`. Defaults to "none".
         unclipped_depth (bool): If true, primitives are not clipped by the near and far planes. Requires `enums.FeatureName.depth_clip_control`. Defaults to False.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.PrimitiveState``.
@@ -920,7 +920,7 @@ class MultisampleState(StructDict):
     Arguments:
         count (int): The number of samples per pixel. Must be 1 or 4. The pipeline is only compatible with attachments that have a matching sample count. Defaults to 1.
         mask (int): A bitmask that determines which samples are written to. Defaults to 0xFFFFFFFF.
-        alpha_to_coverage_enabled (bool): If true, the alpha output of the fragment shader is used to generate a coverage mask. Defaults to false.
+        alpha_to_coverage_enabled (bool): If true, the alpha output of the fragment shader is used to generate a coverage mask. Defaults to False.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.MultisampleState``.
     """
@@ -981,7 +981,7 @@ class ColorTargetState(StructDict):
     Arguments:
         format (enums.TextureFormat): The `enums.TextureFormat` of this color target. The pipeline is only compatible with render passes that use a view of this format in the corresponding color attachment.
         blend (structs.BlendState | None): An optional `structs.BlendState`. If omitted, blending is disabled and the fragment output replaces the target. Defaults to None.
-        write_mask (flags.ColorWrite): Which channels are written, a combination of `flags.ColorWrite`. Defaults to ALL.
+        write_mask (flags.ColorWrite): Which channels are written, a combination of `flags.ColorWrite`. Defaults to 0xF.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.ColorTargetState``.
     """
@@ -1031,9 +1031,9 @@ class BlendComponent(StructDict):
     The result is: operation(src * src_factor, dst * dst_factor).
 
     Arguments:
-        operation (enums.BlendOperation): The `enums.BlendOperation` used to combine the scaled values. Defaults to add.
-        src_factor (enums.BlendFactor): The `enums.BlendFactor` applied to the source (fragment shader output). Defaults to one.
-        dst_factor (enums.BlendFactor): The `enums.BlendFactor` applied to the destination (existing target value). Defaults to zero.
+        operation (enums.BlendOperation): The `enums.BlendOperation` used to combine the scaled values. Defaults to "add".
+        src_factor (enums.BlendFactor): The `enums.BlendFactor` applied to the source (fragment shader output). Defaults to "one".
+        dst_factor (enums.BlendFactor): The `enums.BlendFactor` applied to the destination (existing target value). Defaults to "zero".
 
     Returns a (subclass of) dict that implements the TypedDict ``types.BlendComponent``.
     """
@@ -1110,10 +1110,10 @@ class StencilFaceState(StructDict):
     Used in the stencil_front and stencil_back fields of `structs.DepthStencilState`.
 
     Arguments:
-        compare (enums.CompareFunction): The `enums.CompareFunction` used to compare the stencil reference with the stencil value. Defaults to always.
-        fail_op (enums.StencilOperation): The `enums.StencilOperation` performed if the stencil test fails. Defaults to keep.
-        depth_fail_op (enums.StencilOperation): The `enums.StencilOperation` performed if the stencil test passes but the depth test fails. Defaults to keep.
-        pass_op (enums.StencilOperation): The `enums.StencilOperation` performed if both the stencil and depth tests pass. Defaults to keep.
+        compare (enums.CompareFunction): The `enums.CompareFunction` used to compare the stencil reference with the stencil value. Defaults to "always".
+        fail_op (enums.StencilOperation): The `enums.StencilOperation` performed if the stencil test fails. Defaults to "keep".
+        depth_fail_op (enums.StencilOperation): The `enums.StencilOperation` performed if the stencil test passes but the depth test fails. Defaults to "keep".
+        pass_op (enums.StencilOperation): The `enums.StencilOperation` performed if both the stencil and depth tests pass. Defaults to "keep".
 
     Returns a (subclass of) dict that implements the TypedDict ``types.StencilFaceState``.
     """
@@ -1175,7 +1175,7 @@ class VertexBufferLayout(StructDict):
 
     Arguments:
         array_stride (int): The stride in bytes between consecutive elements in the buffer.
-        step_mode (enums.VertexStepMode): How often the buffer is advanced, see `enums.VertexStepMode`. Defaults to vertex.
+        step_mode (enums.VertexStepMode): How often the buffer is advanced, see `enums.VertexStepMode`. Defaults to "vertex".
         attributes (Sequence[structs.VertexAttribute]): A list of `structs.VertexAttribute` describing the attributes in each element.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.VertexBufferLayout``.
@@ -1294,7 +1294,7 @@ class TexelCopyTextureInfo(StructDict):
         texture (GPUTexture): The `GPUTexture` to copy to or from.
         mip_level (int): The mip level to copy to or from. Defaults to 0.
         origin (tuple[int, int, int] | None): The origin of the copy in the texture, as a tuple (x, y, z). Defaults to (0, 0, 0).
-        aspect (enums.TextureAspect): Which aspect of the texture to copy, see `enums.TextureAspect`. Defaults to all.
+        aspect (enums.TextureAspect): Which aspect of the texture to copy, see `enums.TextureAspect`. Defaults to "all".
 
     Returns a (subclass of) dict that implements the TypedDict ``types.TexelCopyTextureInfo``.
     """
@@ -1525,11 +1525,11 @@ class RenderPassDepthStencilAttachment(StructDict):
         depth_clear_value (float | None): The value to clear the depth aspect to if depth_load_op is clear. Must be between 0 and 1. Defaults to None.
         depth_load_op (enums.LoadOp | None): What to do with the existing depth values at the start of the pass, see `enums.LoadOp`. Required unless depth_read_only is true. Defaults to None.
         depth_store_op (enums.StoreOp | None): What to do with the depth values at the end of the pass, see `enums.StoreOp`. Required unless depth_read_only is true. Defaults to None.
-        depth_read_only (bool): If true, the depth aspect is read-only in the pass (it is not written to). Defaults to false.
+        depth_read_only (bool): If true, the depth aspect is read-only in the pass (it is not written to). Defaults to False.
         stencil_clear_value (int): The value to clear the stencil aspect to if stencil_load_op is clear. Truncated to the bit size of the stencil aspect (the least significant bits are kept). Defaults to 0.
         stencil_load_op (enums.LoadOp | None): What to do with the existing stencil values at the start of the pass, see `enums.LoadOp`. Required unless stencil_read_only is true. Defaults to None.
         stencil_store_op (enums.StoreOp | None): What to do with the stencil values at the end of the pass, see `enums.StoreOp`. Required unless stencil_read_only is true. Defaults to None.
-        stencil_read_only (bool): If true, the stencil aspect is read-only in the pass (it is not written to). Defaults to false.
+        stencil_read_only (bool): If true, the stencil aspect is read-only in the pass (it is not written to). Defaults to False.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.RenderPassDepthStencilAttachment``.
     """
@@ -1625,8 +1625,8 @@ class RenderBundleEncoderDescriptor(StructDict):
         color_formats (Sequence[enums.TextureFormat]): A list of `enums.TextureFormat` (or None for unused slots) of the color attachments the bundle will be used with.
         depth_stencil_format (enums.TextureFormat | None): The `enums.TextureFormat` of the depth-stencil attachment the bundle will be used with, if any. Defaults to None.
         sample_count (int): The number of samples per pixel of the attachments the bundle will be used with. Defaults to 1.
-        depth_read_only (bool): If true, the bundle does not write to the depth aspect. Defaults to false.
-        stencil_read_only (bool): If true, the bundle does not write to the stencil aspect. Defaults to false.
+        depth_read_only (bool): If true, the bundle does not write to the depth aspect. Defaults to False.
+        stencil_read_only (bool): If true, the bundle does not write to the stencil aspect. Defaults to False.
 
     Returns a (subclass of) dict that implements the TypedDict ``types.RenderBundleEncoderDescriptor``.
     """
@@ -1703,7 +1703,7 @@ class CanvasToneMapping(StructDict):
     Used in the tone_mapping field of `structs.CanvasConfiguration`.
 
     Arguments:
-        mode (enums.CanvasToneMappingMode): The tone mapping mode, see `enums.CanvasToneMappingMode`. Defaults to standard.
+        mode (enums.CanvasToneMappingMode): The tone mapping mode, see `enums.CanvasToneMappingMode`. Defaults to "standard".
 
     Returns a (subclass of) dict that implements the TypedDict ``types.CanvasToneMapping``.
     """
@@ -1730,7 +1730,7 @@ class CanvasConfiguration(StructDict):
         view_formats (Sequence[enums.TextureFormat]): Additional `enums.TextureFormat` values that views of the canvas texture may use. Defaults to ().
         color_space (str): Not yet supported. Defaults to "srgb".
         tone_mapping (structs.CanvasToneMapping | None): Not yet supported. Defaults to None.
-        alpha_mode (enums.CanvasAlphaMode): How the alpha channel of the canvas is interpreted, see `enums.CanvasAlphaMode`. Defaults to opaque.
+        alpha_mode (enums.CanvasAlphaMode): How the alpha channel of the canvas is interpreted, see `enums.CanvasAlphaMode`. Defaults to "opaque".
 
     Returns a (subclass of) dict that implements the TypedDict ``types.CanvasConfiguration``.
     """

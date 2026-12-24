@@ -340,7 +340,7 @@ class GPUCanvasContext:
             view_formats (Sequence[enums.TextureFormat]): Additional `enums.TextureFormat` values that views of the canvas texture may use. Defaults to ().
             color_space (str): Not yet supported. Defaults to "srgb".
             tone_mapping (structs.CanvasToneMapping | None): Not yet supported. Defaults to None.
-            alpha_mode (enums.CanvasAlphaMode): How the alpha channel of the canvas is interpreted, see `enums.CanvasAlphaMode`. Defaults to opaque.
+            alpha_mode (enums.CanvasAlphaMode): How the alpha channel of the canvas is interpreted, see `enums.CanvasAlphaMode`. Defaults to "opaque".
         """
         # Check types
         tone_mapping = {} if tone_mapping is None else tone_mapping
@@ -803,7 +803,7 @@ class GPUDevice(GPUObjectBase):
             size (tuple[int, int, int]): The size of the texture as a tuple of (width, height, depth_or_array_layers). Height and depth default to 1.
             mip_level_count (int): The number of mip levels. Defaults to 1.
             sample_count (int): The number of samples per pixel, for multisampled textures. Must be 1 or 4. Defaults to 1.
-            dimension (enums.TextureDimension): The dimensionality of the texture, see `enums.TextureDimension`. Defaults to d2.
+            dimension (enums.TextureDimension): The dimensionality of the texture, see `enums.TextureDimension`. Defaults to "2d".
             format (enums.TextureFormat): The pixel format of the texture, see `enums.TextureFormat`.
             usage (flags.TextureUsage): The allowed usages of the texture, a combination of `flags.TextureUsage`.
             view_formats (Sequence[enums.TextureFormat]): Additional `enums.TextureFormat` values that views of this texture may use in `GPUTexture.create_view()`. They must be view-compatible with the texture format: equal, or (on devices with `enums.FeatureName.core_features_and_limits`) differing only in sRGB-ness. Adding formats can hurt performance on some systems, so only add what is needed. Defaults to ().
@@ -830,16 +830,16 @@ class GPUDevice(GPUObjectBase):
 
         Arguments:
             label (str): A human-readable label for the sampler, used in debugging and error messages. Defaults to "".
-            address_mode_u (enums.AddressMode): How to handle texture coordinates outside 0..1 along the u (x) axis, see `enums.AddressMode`. Defaults to clamp_to_edge.
-            address_mode_v (enums.AddressMode): How to handle texture coordinates outside 0..1 along the v (y) axis, see `enums.AddressMode`. Defaults to clamp_to_edge.
-            address_mode_w (enums.AddressMode): How to handle texture coordinates outside 0..1 along the w (z) axis, see `enums.AddressMode`. Defaults to clamp_to_edge.
-            mag_filter (enums.FilterMode): The filter used when the sampled area is smaller than or equal to one texel (magnification), see `enums.FilterMode`. Defaults to nearest.
-            min_filter (enums.FilterMode): The filter used when the sampled area is larger than one texel (minification), see `enums.FilterMode`. Defaults to nearest.
-            mipmap_filter (enums.MipmapFilterMode): How to filter between mip levels, see `enums.MipmapFilterMode`. Defaults to nearest.
+            address_mode_u (enums.AddressMode): How to handle texture coordinates outside 0..1 along the u (x) axis, see `enums.AddressMode`. Defaults to "clamp-to-edge".
+            address_mode_v (enums.AddressMode): How to handle texture coordinates outside 0..1 along the v (y) axis, see `enums.AddressMode`. Defaults to "clamp-to-edge".
+            address_mode_w (enums.AddressMode): How to handle texture coordinates outside 0..1 along the w (z) axis, see `enums.AddressMode`. Defaults to "clamp-to-edge".
+            mag_filter (enums.FilterMode): The filter used when the sampled area is smaller than or equal to one texel (magnification), see `enums.FilterMode`. Defaults to "nearest".
+            min_filter (enums.FilterMode): The filter used when the sampled area is larger than one texel (minification), see `enums.FilterMode`. Defaults to "nearest".
+            mipmap_filter (enums.MipmapFilterMode): How to filter between mip levels, see `enums.MipmapFilterMode`. Defaults to "nearest".
             lod_min_clamp (float): The minimum level of detail used when sampling. Defaults to 0.
             lod_max_clamp (float): The maximum level of detail used when sampling. Defaults to 32.
             compare (enums.CompareFunction | None): If set, makes this a comparison sampler using this `enums.CompareFunction`. Used for sampling depth textures. Filtering results of comparison samplers are implementation-dependent. Defaults to None.
-            max_anisotropy (int): The maximum anisotropy for anisotropic filtering: 1 (default) disables it. Values above 1 require all filters to be linear. The value is clamped to the platform maximum (typically 16).
+            max_anisotropy (int): The maximum anisotropy for anisotropic filtering: 1 disables it. Values above 1 require all filters to be linear. The value is clamped to the platform maximum (typically 16). Defaults to 1.
         """
         raise NotImplementedError()
 
@@ -1038,8 +1038,8 @@ class GPUDevice(GPUObjectBase):
             color_formats (Sequence[enums.TextureFormat]): A list of `enums.TextureFormat` (or None for unused slots) of the color attachments the bundle will be used with.
             depth_stencil_format (enums.TextureFormat | None): The `enums.TextureFormat` of the depth-stencil attachment the bundle will be used with, if any. Defaults to None.
             sample_count (int): The number of samples per pixel of the attachments the bundle will be used with. Defaults to 1.
-            depth_read_only (bool): If true, the bundle does not write to the depth aspect. Defaults to false.
-            stencil_read_only (bool): If true, the bundle does not write to the stencil aspect. Defaults to false.
+            depth_read_only (bool): If true, the bundle does not write to the depth aspect. Defaults to False.
+            stencil_read_only (bool): If true, the bundle does not write to the stencil aspect. Defaults to False.
         """
         raise NotImplementedError()
 
@@ -1162,7 +1162,7 @@ class GPUBuffer(GPUObjectBase):
         Arguments:
             buffer_offset (int | None): the buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. The default is the offset of the mapped range.
             size (int | None): The resulting range must fit into the range specified in ``map()``. The default is as large as the mapped range allows.
-            copy (bool): whether a copy of the data is given. Default True. If False, the returned memoryview represents the mapped data directly, and is released when the buffer is unmapped. WARNING: views of the returned data (e.g. memoryview objects or numpy arrays) can still be used after the base memory is released, which can result in corrupted data and segfaults. Therefore, when setting copy to False, make *very* sure the memory is not accessed after the buffer is unmapped.
+            copy (bool): whether a copy of the data is given. If False, the returned memoryview represents the mapped data directly, and is released when the buffer is unmapped. WARNING: views of the returned data (e.g. memoryview objects or numpy arrays) can still be used after the base memory is released, which can result in corrupted data and segfaults. Therefore, when setting copy to False, make *very* sure the memory is not accessed after the buffer is unmapped. Defaults to True.
         """
         raise NotImplementedError()
 
@@ -1295,12 +1295,12 @@ class GPUTexture(GPUObjectBase):
             format (enums.TextureFormat | None): The format of the view, see `enums.TextureFormat`. Must be the texture format or one of its view_formats. Defaults to the texture format.
             dimension (enums.TextureViewDimension | None): The dimensionality of the view, see `enums.TextureViewDimension`. Defaults to a dimension matching the texture.
             usage (flags.TextureUsage): The usages the view will be used for, a subset of the usage of the texture (see `flags.TextureUsage`). If 0 or omitted, defaults to all usages of the texture; this fails if the view format does not support all of them, in which case set it explicitly.
-            aspect (enums.TextureAspect): Which aspect of the texture the view refers to, see `enums.TextureAspect`. Defaults to all.
+            aspect (enums.TextureAspect): Which aspect of the texture the view refers to, see `enums.TextureAspect`. Defaults to "all".
             base_mip_level (int): The first mip level accessible via the view. Defaults to 0.
             mip_level_count (int | None): The number of mip levels accessible via the view. Defaults to all levels from base_mip_level.
             base_array_layer (int): The first array layer accessible via the view. Defaults to 0.
             array_layer_count (int | None): The number of array layers accessible via the view. Defaults to all layers from base_array_layer.
-            swizzle (str): A string of four characters (default 'rgba') that defines how the components of the view are mapped, e.g. 'bgra'. Allowed characters are r, g, b, a, 0 and 1. Requires `enums.FeatureName.texture_component_swizzle`.
+            swizzle (str): A string of four characters that defines how the components of the view are mapped, e.g. 'bgra'. Allowed characters are r, g, b, a, 0 and 1. Requires `enums.FeatureName.texture_component_swizzle`. Defaults to "rgba".
         """
         raise NotImplementedError()
 
@@ -2084,8 +2084,8 @@ class GPUQueue(GPUObjectBase):
         copying data row-by-row in Python).
 
         Arguments:
-            source (structs.TexelCopyTextureInfo): A dict with fields: 'texture' (a texture object), 'origin' (a 3-tuple), 'mip_level' (an int, default 0).
-            data_layout (structs.TexelCopyBufferLayout): A dict with fields: 'offset' (an int, default 0), 'bytes_per_row' (an int), 'rows_per_image' (an int, default 0).
+            source (structs.TexelCopyTextureInfo): A dict with fields: 'texture' (a texture object), 'origin' (a 3-tuple), 'mip_level' (an int).
+            data_layout (structs.TexelCopyBufferLayout): A dict with fields: 'offset' (an int), 'bytes_per_row' (an int), 'rows_per_image' (an int).
             size (tuple[int, int, int]): A 3-tuple of ints specifying the size to write.
         """
         raise NotImplementedError()

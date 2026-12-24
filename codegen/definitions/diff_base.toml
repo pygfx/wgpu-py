@@ -214,11 +214,11 @@ current implementation there will be a performance penalty if
 copying data row-by-row in Python).
 '''
 return_type = 'GPUTexture'
-args.source.doc = "A dict with fields: 'texture' (a texture object), 'origin' (a 3-tuple), 'mip_level' (an int, default 0)."
+args.source.doc = "A dict with fields: 'texture' (a texture object), 'origin' (a 3-tuple), 'mip_level' (an int)."
 args.source.type = 'structs.TexelCopyTextureInfo'
 args.source.default = ''
 
-args.data_layout.doc = "A dict with fields: 'offset' (an int, default 0), 'bytes_per_row' (an int), 'rows_per_image' (an int, default 0)."
+args.data_layout.doc = "A dict with fields: 'offset' (an int), 'bytes_per_row' (an int), 'rows_per_image' (an int)."
 args.data_layout.type = 'structs.TexelCopyBufferLayout'
 args.data_layout.default = ''
 
@@ -288,7 +288,7 @@ args.size.type = 'int | None'
 args.size.default = 'None'
 
 args.copy.doc = '''
-whether a copy of the data is given. Default True.
+whether a copy of the data is given.
 If False, the returned memoryview represents the mapped data
 directly, and is released when the buffer is unmapped.
 WARNING: views of the returned data (e.g. memoryview objects or
