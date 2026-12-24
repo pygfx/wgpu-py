@@ -3306,13 +3306,9 @@
           "doc": "Reads the contents of the texture and return them as a memoryview.\n\nUnlike `GPUCommandEncoder.copyBufferToTexture()`, there is\nno alignment requirement on `bytes_per_row`, although in the\ncurrent implementation there will be a performance penalty if\n``bytes_per_row`` is not a multiple of 256 (because we'll be\ncopying data row-by-row in Python).\n",
           "return_type": "GPUTexture",
           "args": {
-            "source": {
-              "doc": "A dict with fields: 'texture' (a texture object), 'origin' (a 3-tuple), 'mip_level' (an int).",
-              "type": "structs.TexelCopyTextureInfo",
-              "default": ""
-            },
+            "source": { "doc": "Describes the region to read from.", "type": "structs.TexelCopyTextureInfo", "default": "" },
             "data_layout": {
-              "doc": "A dict with fields: 'offset' (an int), 'bytes_per_row' (an int), 'rows_per_image' (an int).",
+              "doc": "Describes the layout of the returned data.",
               "type": "structs.TexelCopyBufferLayout",
               "default": ""
             },

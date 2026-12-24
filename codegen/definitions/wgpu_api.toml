@@ -3991,11 +3991,11 @@ current implementation there will be a performance penalty if
 copying data row-by-row in Python).
 '''
 return_type = 'GPUTexture'
-args.source.doc = "A dict with fields: 'texture' (a texture object), 'origin' (a 3-tuple), 'mip_level' (an int)."
+args.source.doc = 'Describes the region to read from.'
 args.source.type = 'structs.TexelCopyTextureInfo'
 args.source.default = ''
 
-args.data_layout.doc = "A dict with fields: 'offset' (an int), 'bytes_per_row' (an int), 'rows_per_image' (an int)."
+args.data_layout.doc = 'Describes the layout of the returned data.'
 args.data_layout.type = 'structs.TexelCopyBufferLayout'
 args.data_layout.default = ''
 

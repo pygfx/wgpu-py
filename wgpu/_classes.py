@@ -2084,8 +2084,8 @@ class GPUQueue(GPUObjectBase):
         copying data row-by-row in Python).
 
         Arguments:
-            source (structs.TexelCopyTextureInfo): A dict with fields: 'texture' (a texture object), 'origin' (a 3-tuple), 'mip_level' (an int).
-            data_layout (structs.TexelCopyBufferLayout): A dict with fields: 'offset' (an int), 'bytes_per_row' (an int), 'rows_per_image' (an int).
+            source (structs.TexelCopyTextureInfo): Describes the region to read from.
+            data_layout (structs.TexelCopyBufferLayout): Describes the layout of the returned data.
             size (tuple[int, int, int]): A 3-tuple of ints specifying the size to write.
         """
         raise NotImplementedError()
