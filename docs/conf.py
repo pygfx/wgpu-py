@@ -11,6 +11,7 @@
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 
 import os
+import re
 import shutil
 import sys
 import inspect
@@ -81,26 +82,43 @@ html_static_path = ["_static"]
 
 # -- Hacks to tweak docstrings -----------------------------------------------
 
+# We make use of a few approaches to tweak the docstrings:
+#
+# - Put a replacement signature on the first line of the docstring -> to hide class constructor signatures.
+# - Remove annotations -> to reduce 'noise' for method args, types are nicely listed in the arguments sections.
+# - Fix annotations -> to get the return types of methods and properties.
+
+NAME_MAP = {}
+NAME_MAP |= {name: "flags" for name in wgpu.flags.__all__}
+NAME_MAP |= {name: "enums" for name in wgpu.enums.__all__}
+NAME_MAP |= {name: "structs" for name in wgpu.structs.__all__}
+
+# To convert e.g. types.TextureFormat -> enums.TextureFormat
+_RX = re.compile(r"(?<![\w.])types\.(\w+)")
+replace_types_in_sig = lambda sig: _RX.sub(
+    lambda m: f"{NAME_MAP.get(m.group(1), 'types')}.{m.group(1)}", sig
+)
+
 # Tweak docstrings of classes and their methods
 for module, hide_class_signature in [(wgpu.classes, True)]:
     for cls_name in module.__all__:
         cls = getattr(module, cls_name)
-        # Class docstring
         docs = inspect.cleandoc(cls.__doc__ or "")
         if hide_class_signature:
             docs = cls.__name__ + "()\n\n" + docs
         cls.__doc__ = docs or None
-        # Docstring of methods
-        for method in cls.__dict__.values():
-            if callable(method) and hasattr(method, "__code__"):
-                docs = inspect.cleandoc(method.__doc__ or "")
-                if (
-                    method.__code__.co_argcount == 1
-                    and method.__code__.co_kwonlyargcount > 0
-                ):
-                    sig = method.__name__ + "(**parameters)"
-                    docs = sig + "\n\n" + docs
-                method.__doc__ = docs or None
+        for attr in cls.__dict__.values():
+            annotations = None
+            if isinstance(attr, property):  # property
+                annotations = attr.fget.__annotations__
+            elif callable(attr) and hasattr(attr, "__code__"):  # method
+                annotations = attr.__annotations__
+            if annotations:
+                for key, val in list(annotations.items()):
+                    if key == "return":
+                        annotations[key] = replace_types_in_sig(val)
+                    else:
+                        annotations.pop(key)
 
 # In the code we use aliases (e.g. types.TextureFormat) for what are often huge Literal types.
 # Sphinx expands such annotations into the actual (huge) literal, or into its own
