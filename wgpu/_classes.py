@@ -86,9 +86,9 @@ optional = None
 class GPU:
     """The entry point of the wgpu API.
 
-    This is the equivalent to browser's ``navigator.gpu``, and is used to request a `GPUAdapter`.
+    This is the equivalent of the browser's ``navigator.gpu``, and is used to request a `GPUAdapter`.
     In wgpu-py an instance is available as ``wgpu.gpu``. When a backend is loaded, the
-    ``wgpu.gpu`` object is replaced with backend-specific implementation.
+    ``wgpu.gpu`` object is replaced with a backend-specific implementation.
     """
 
     def request_adapter_sync(
@@ -158,10 +158,10 @@ class GPU:
         On some backends (e.g. Pyodide/WebGPU) it may return only one adapter,
         or only the low-power and high-performance adapters.
 
-        Otherwise, the order of the devices is such that Vulkan adapters go first, then
+        Otherwise, the order of the adapters is such that Vulkan adapters go first, then
         Metal, then D3D12, then OpenGL. Within each category, the order as
         provided by the particular backend is maintained. Note that the same
-        device may be present via multiple backends (e.g. vulkan/opengl).
+        adapter may be present via multiple backends (e.g. vulkan/opengl).
 
         We cannot make guarantees about whether the order of the adapters
         matches the order as reported by e.g. ``nvidia-smi``. We have found that
@@ -201,7 +201,7 @@ class GPU:
         Note that the recommended way to get a context is to instead use the ``rendercanvas`` library.
 
         The ``present_info`` dict should have a ``window`` field containing the
-        window id. On Linux there should also be ``platform`` field to
+        window id. On Linux there should also be a ``platform`` field to
         distinguish between "wayland" and "x11", and a ``display`` field for the
         display id. On Windows, ``platform`` can be "swapchainpanel" to render
         into a WinUI ``SwapChainPanel``, with ``window`` a pointer to its
@@ -234,10 +234,10 @@ class GPUCanvasContext:
     render to it, and submit the work. The result is presented when the frame ends.
 
     When ``rendercanvas`` is used, it will automatically wrap a
-    `GPUCanvasContex`` if necessary. From the perspective of ``rendercanvas``, this
+    ``GPUCanvasContext`` if necessary. From the perspective of ``rendercanvas``, this
     implements the 'screen' present method.
 
-    The purpose of the canvas-context is to connecting the wgpu API to the
+    The purpose of the canvas-context is to connect the wgpu API to the
     GUI/window/canvas layer, in a way that allows the GUI to be agnostic about
     wgpu, and wgpu to remain agnostic about a canvas. It combines (and checks)
     the user's preferences with the capabilities and preferences of the canvas.
@@ -620,7 +620,7 @@ class GPUAdapter:
 class GPUObjectBase:
     """The base class of all GPU objects.
 
-    A GPU object is an object that can be thought of having a representation on
+    A GPU object is an object that can be thought of as having a representation on
     the GPU; the device and all objects belonging to a device.
     """
 
@@ -751,13 +751,13 @@ class GPUDevice(GPUObjectBase):
     def create_buffer_with_data(
         self, *, label: str = "", data: ArrayLike, usage: types.BufferUsage
     ) -> GPUBuffer:
-        """ "Create a `GPUBuffer` object initialized with the given data.
+        """Create a `GPUBuffer` object initialized with the given data.
 
         This is a convenience function that creates a mapped buffer,
         writes the given data to it, and then unmaps the buffer.
 
         Arguments:
-            label (str): The buffer's string label Defaults to "".
+            label (str): The buffer's string label. Defaults to "".
             data (ArrayLike): The buffer's (initial) data. Any object supporting the Python buffer protocol.
             usage (flags.BufferUsage): The usage flags for the buffer, which define how the buffer may be used.
         """
@@ -942,7 +942,7 @@ class GPUDevice(GPUObjectBase):
         layout: GPUPipelineLayout | types.AutoLayoutMode,
         compute: types.ProgrammableStage,
     ) -> GPUPromise[GPUComputePipeline]:
-        """Asynchronous version of create_compute_pipeline(); returns an promise for a `GPUComputePipeline`.
+        """Asynchronous version of create_compute_pipeline(); returns a promise for a `GPUComputePipeline`.
 
         The result is ready to be used without additional delay once the promise resolves. If creation fails, a `GPUPipelineError` is raised instead of an error being generated on the device.
         Using this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.
@@ -973,7 +973,7 @@ class GPUDevice(GPUObjectBase):
             label (str): A human-readable label for the pipeline, used in debugging and error messages. Defaults to "".
             layout (GPUPipelineLayout | enums.AutoLayoutMode): The pipeline layout, or `enums.AutoLayoutMode.auto` to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.
             vertex (structs.VertexState): Describes the vertex shader and vertex buffers.
-            primitive (structs.PrimitiveState | None): Describes how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values `[1, 2, 65535, 4, 5, 6]`` of type "uint16" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to "line" or "point". To do so, the primitive state must be given as a dict, and the the device must be requested with the native-only features "polygon-mode-line" or "polygon-mode-point". Defaults to a struct with default values.
+            primitive (structs.PrimitiveState | None): Describes how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values ``[1, 2, 65535, 4, 5, 6]`` of type "uint16" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to "line" or "point". To do so, the primitive state must be given as a dict, and the device must be requested with the native-only features "polygon-mode-line" or "polygon-mode-point". Defaults to a struct with default values.
             depth_stencil (structs.DepthStencilState | None): If omitted, the pipeline does not use a depth-stencil attachment. Defaults to None.
             multisample (structs.MultisampleState | None): Describes multisampling. Defaults to a struct with default values.
             fragment (structs.FragmentState | None): Describes the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes). It still performs rasterization and produces depth values based on the vertex position output. The depth testing and stencil operations can still be used. Defaults to None.
@@ -991,7 +991,7 @@ class GPUDevice(GPUObjectBase):
         multisample: types.MultisampleState | None = None,
         fragment: types.FragmentState | None = None,
     ) -> GPUPromise[GPURenderPipeline]:
-        """Asynchronous version of create_render_pipeline(); returns an promise for a `GPURenderPipeline`.
+        """Asynchronous version of create_render_pipeline(); returns a promise for a `GPURenderPipeline`.
 
         The result is ready to be used without additional delay once the promise resolves. If creation fails, a `GPUPipelineError` is raised instead of an error being generated on the device.
         Using this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.
@@ -1000,7 +1000,7 @@ class GPUDevice(GPUObjectBase):
             label (str): A human-readable label for the pipeline, used in debugging and error messages. Defaults to "".
             layout (GPUPipelineLayout | enums.AutoLayoutMode): The pipeline layout, or `enums.AutoLayoutMode.auto` to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.
             vertex (structs.VertexState): Describes the vertex shader and vertex buffers.
-            primitive (structs.PrimitiveState | None): Describes how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values `[1, 2, 65535, 4, 5, 6]`` of type "uint16" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to "line" or "point". To do so, the primitive state must be given as a dict, and the the device must be requested with the native-only features "polygon-mode-line" or "polygon-mode-point". Defaults to a struct with default values.
+            primitive (structs.PrimitiveState | None): Describes how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values ``[1, 2, 65535, 4, 5, 6]`` of type "uint16" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to "line" or "point". To do so, the primitive state must be given as a dict, and the device must be requested with the native-only features "polygon-mode-line" or "polygon-mode-point". Defaults to a struct with default values.
             depth_stencil (structs.DepthStencilState | None): If omitted, the pipeline does not use a depth-stencil attachment. Defaults to None.
             multisample (structs.MultisampleState | None): Describes multisampling. Defaults to a struct with default values.
             fragment (structs.FragmentState | None): Describes the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes). It still performs rasterization and produces depth values based on the vertex position output. The depth testing and stencil operations can still be used. Defaults to None.
@@ -1059,7 +1059,7 @@ class GPUDevice(GPUObjectBase):
 
 
 class GPUBuffer(GPUObjectBase):
-    """A block of GPU memory that can be used by for e.g. vertex data, uniform data or general storage.
+    """A block of GPU memory that can be used for e.g. vertex data, uniform data or general storage.
 
     Buffers are created with `GPUDevice.create_buffer()`. Data can be uploaded with `GPUQueue.write_buffer()` or
     copy commands, or by mapping the buffer. Mapping makes the memory accessible to the CPU, but the
@@ -1127,8 +1127,6 @@ class GPUBuffer(GPUObjectBase):
         Resolving only indicates that this buffer is mapped, not that other work has completed. However, when GPUQueue.on_submitted_work_done()
         resolves, earlier map_async() calls on buffers last used exclusively on that queue have completed.
 
-        Returns an awaitable; resolves when the buffer is mapped.
-
         Arguments:
             mode (flags.MapMode): Whether to map for reading or writing.
             offset (int): The offset in bytes of the range to map. Must be a multiple of 8. Defaults to 0.
@@ -1155,14 +1153,14 @@ class GPUBuffer(GPUObjectBase):
         This method must only be called when the buffer is in a mapped state.
         This is the Python alternative to WebGPU's ``getMappedRange``.
         Returns a memoryview that is a copy of the mapped data (it won't
-        become invalid when the buffer is ummapped).
+        become invalid when the buffer is unmapped).
 
         Also see `GPUBuffer.write_mapped()`, `GPUQueue.read_buffer()` and `GPUQueue.write_buffer()`.
 
         Arguments:
-            buffer_offset (int | None): the buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. Defaults to the offset of the mapped range.
-            size (int | None): The resulting range must fit into the range specified in ``map()``. Defaults to as large as the mapped range allows.
-            copy (bool): whether a copy of the data is given. If False, the returned memoryview represents the mapped data directly, and is released when the buffer is unmapped. WARNING: views of the returned data (e.g. memoryview objects or numpy arrays) can still be used after the base memory is released, which can result in corrupted data and segfaults. Therefore, when setting copy to False, make *very* sure the memory is not accessed after the buffer is unmapped. Defaults to True.
+            buffer_offset (int | None): The buffer offset in bytes. Must be at least as large as the offset used when mapping. Defaults to the offset of the mapped range.
+            size (int | None): The resulting range must fit into the mapped range. Defaults to the largest size that fits.
+            copy (bool): Whether a copy of the data is given. If False, the returned memoryview represents the mapped data directly, and is released when the buffer is unmapped. WARNING: views of the returned data (e.g. memoryview objects or numpy arrays) can still be used after the base memory is released, which can result in corrupted data and segfaults. Therefore, when setting copy to False, make *very* sure the memory is not accessed after the buffer is unmapped. Defaults to True.
         """
         raise NotImplementedError()
 
@@ -1175,8 +1173,8 @@ class GPUBuffer(GPUObjectBase):
         allows updating the buffer with minimal data copying.
 
         Arguments:
-            data (ArrayLike): The data to write to the buffer. Must be an object that supports the buffer protocol, e.g. bytes, memoryview, numpy array, etc. Does not have to be contiguous, since the data is copied anyway. "
-            buffer_offset (int | None): The buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. Defaults to the offset of the mapped range.
+            data (ArrayLike): The data to write to the buffer. Must be an object that supports the buffer protocol, e.g. bytes, memoryview, numpy array, etc. Does not have to be contiguous, since the data is copied anyway.
+            buffer_offset (int | None): The buffer offset in bytes. Must be at least as large as the offset used when mapping. Defaults to the offset of the mapped range.
         """
         raise NotImplementedError()
 
@@ -1222,7 +1220,7 @@ class GPUTexture(GPUObjectBase):
 
     @property
     def size(self) -> tuple[int, int, int]:
-        """The size of the texture in mipmap level 0, as a 3-tuple of ints"""
+        """The size of the texture in mipmap level 0, as a 3-tuple of ints."""
         return self._tex_info["size"]
 
     @property
@@ -2040,12 +2038,12 @@ class GPUQueue(GPUObjectBase):
         and then maps that buffer to read the data. The given buffer's
         usage must include COPY_SRC.
 
-        Also see `GPUBuffer._sync()` and `GPUBuffer._async()`.
+        Also see `GPUBuffer.map_sync()` and `GPUBuffer.map_async()`.
 
         Arguments:
             buffer (GPUBuffer): The buffer to read from.
             buffer_offset (int): The offset in the buffer to start reading from. Defaults to 0.
-            size (int | None): The number of bytes to read. Defaults to all minus offset.
+            size (int | None): The number of bytes to read. Defaults to the remainder of the buffer after buffer_offset.
         """
         raise NotImplementedError()
 
@@ -2059,7 +2057,7 @@ class GPUQueue(GPUObjectBase):
         """Write data to a `GPUTexture`.
 
         This is a convenient way to upload texture data. The texture needs `flags.TextureUsage.COPY_DST`.
-        Unlike `GPUCommandEncoder.copyBufferToTexture()`, there is no alignment requirement on `bytes_per_row`.
+        Unlike `GPUCommandEncoder.copy_buffer_to_texture()`, there is no alignment requirement on `bytes_per_row`.
 
         Arguments:
             destination (structs.TexelCopyTextureInfo): Describes the part of the texture to write to.
@@ -2075,9 +2073,9 @@ class GPUQueue(GPUObjectBase):
         data_layout: types.TexelCopyBufferLayout,
         size: tuple[int, int, int],
     ) -> GPUTexture:
-        """Reads the contents of the texture and return them as a memoryview.
+        """Read the contents of the texture and return them as a memoryview.
 
-        Unlike `GPUCommandEncoder.copyBufferToTexture()`, there is
+        Unlike `GPUCommandEncoder.copy_buffer_to_texture()`, there is
         no alignment requirement on `bytes_per_row`, although in the
         current implementation there will be a performance penalty if
         ``bytes_per_row`` is not a multiple of 256 (because we'll be
@@ -2086,7 +2084,7 @@ class GPUQueue(GPUObjectBase):
         Arguments:
             source (structs.TexelCopyTextureInfo): Describes the region to read from.
             data_layout (structs.TexelCopyBufferLayout): Describes the layout of the returned data.
-            size (tuple[int, int, int]): A 3-tuple of ints specifying the size to write.
+            size (tuple[int, int, int]): A 3-tuple of ints specifying the size to read.
         """
         raise NotImplementedError()
 

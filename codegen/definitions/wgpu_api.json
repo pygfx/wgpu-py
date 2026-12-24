@@ -1445,7 +1445,7 @@
         "primitive": {
           "type": "structs.PrimitiveState | None",
           "default": "None",
-          "doc": "Describes how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values `[1, 2, 65535, 4, 5, 6]`` of type \"uint16\" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to \"line\" or \"point\". To do so, the primitive state must be given as a dict, and the the device must be requested with the native-only features \"polygon-mode-line\" or \"polygon-mode-point\". Defaults to a struct with default values."
+          "doc": "Describes how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values ``[1, 2, 65535, 4, 5, 6]`` of type \"uint16\" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to \"line\" or \"point\". To do so, the primitive state must be given as a dict, and the device must be requested with the native-only features \"polygon-mode-line\" or \"polygon-mode-point\". Defaults to a struct with default values."
         },
         "depth_stencil": {
           "type": "structs.DepthStencilState | None",
@@ -2108,7 +2108,7 @@
           "type": "int"
         }
       },
-      "doc": "The base class of all GPU objects.\n\nA GPU object is an object that can be thought of having a representation on\nthe GPU; the device and all objects belonging to a device.\n"
+      "doc": "The base class of all GPU objects.\n\nA GPU object is an object that can be thought of as having a representation on\nthe GPU; the device and all objects belonging to a device.\n"
     },
     "GPUAdapterInfo": {
       "bases": [ "dict" ],
@@ -2173,7 +2173,7 @@
           "doc": "Not implemented in wgpu-py; use `GPUCanvasContext.get_preferred_format()` instead.\n\nThe WebGPU spec defines this function, but in wgpu there are different\nkinds of canvases which may each prefer/support a different format.\n"
         },
         "enumerate_adapters_async": {
-          "doc": "Get a list of adapter objects available on the current system.\n\nAn adapter can then be selected (e.g. using its summary), and a device\nthen created from it.\n\nOn some backends (e.g. Pyodide/WebGPU) it may return only one adapter,\nor only the low-power and high-performance adapters.\n\nOtherwise, the order of the devices is such that Vulkan adapters go first, then\nMetal, then D3D12, then OpenGL. Within each category, the order as\nprovided by the particular backend is maintained. Note that the same\ndevice may be present via multiple backends (e.g. vulkan/opengl).\n\nWe cannot make guarantees about whether the order of the adapters\nmatches the order as reported by e.g. ``nvidia-smi``. We have found that\non a Linux multi-gpu cluster, the order does match, but we cannot\npromise that this is always the case. If you want to make sure, do some\ntesting by allocating big buffers and checking memory usage using\n``nvidia-smi``.\n\nSee https://github.com/pygfx/wgpu-py/issues/482 for more details.\n",
+          "doc": "Get a list of adapter objects available on the current system.\n\nAn adapter can then be selected (e.g. using its summary), and a device\nthen created from it.\n\nOn some backends (e.g. Pyodide/WebGPU) it may return only one adapter,\nor only the low-power and high-performance adapters.\n\nOtherwise, the order of the adapters is such that Vulkan adapters go first, then\nMetal, then D3D12, then OpenGL. Within each category, the order as\nprovided by the particular backend is maintained. Note that the same\nadapter may be present via multiple backends (e.g. vulkan/opengl).\n\nWe cannot make guarantees about whether the order of the adapters\nmatches the order as reported by e.g. ``nvidia-smi``. We have found that\non a Linux multi-gpu cluster, the order does match, but we cannot\npromise that this is always the case. If you want to make sure, do some\ntesting by allocating big buffers and checking memory usage using\n``nvidia-smi``.\n\nSee https://github.com/pygfx/wgpu-py/issues/482 for more details.\n",
           "return_type": "GPUPromise[list[GPUAdapter]]",
           "args": {  }
         },
@@ -2183,14 +2183,14 @@
           "args": {  }
         },
         "get_canvas_context": {
-          "doc": "Get the `GPUCanvasContext` object for the appropriate backend.\n\nNote that the recommended way to get a context is to instead use the ``rendercanvas`` library.\n\nThe ``present_info`` dict should have a ``window`` field containing the\nwindow id. On Linux there should also be ``platform`` field to\ndistinguish between \"wayland\" and \"x11\", and a ``display`` field for the\ndisplay id. On Windows, ``platform`` can be \"swapchainpanel\" to render\ninto a WinUI ``SwapChainPanel``, with ``window`` a pointer to its\n``ISwapChainPanelNative`` COM interface. Only D3D12 adapters can present\nto a panel; pass the context as ``canvas`` to ``request_adapter_sync()``\nto get one. For the Pyodide backend, the ``window`` is the ``<canvas>``\nobject.\n",
+          "doc": "Get the `GPUCanvasContext` object for the appropriate backend.\n\nNote that the recommended way to get a context is to instead use the ``rendercanvas`` library.\n\nThe ``present_info`` dict should have a ``window`` field containing the\nwindow id. On Linux there should also be a ``platform`` field to\ndistinguish between \"wayland\" and \"x11\", and a ``display`` field for the\ndisplay id. On Windows, ``platform`` can be \"swapchainpanel\" to render\ninto a WinUI ``SwapChainPanel``, with ``window`` a pointer to its\n``ISwapChainPanelNative`` COM interface. Only D3D12 adapters can present\nto a panel; pass the context as ``canvas`` to ``request_adapter_sync()``\nto get one. For the Pyodide backend, the ``window`` is the ``<canvas>``\nobject.\n",
           "return_type": "GPUCanvasContext",
           "args": {
             "present_info": { "doc": "The low-level presentation info.", "type": "dict", "default": "" }
           }
         }
       },
-      "doc": "The entry point of the wgpu API.\n\nThis is the equivalent to browser's ``navigator.gpu``, and is used to request a `GPUAdapter`.\nIn wgpu-py an instance is available as ``wgpu.gpu``. When a backend is loaded, the\n``wgpu.gpu`` object is replaced with backend-specific implementation.\n"
+      "doc": "The entry point of the wgpu API.\n\nThis is the equivalent of the browser's ``navigator.gpu``, and is used to request a `GPUAdapter`.\nIn wgpu-py an instance is available as ``wgpu.gpu``. When a backend is loaded, the\n``wgpu.gpu`` object is replaced with a backend-specific implementation.\n"
     },
     "GPUAdapter": {
       "bases": [  ],
@@ -2346,14 +2346,14 @@
           "args": {
             "descriptor": { "type": "structs.ComputePipelineDescriptor", "default": "", "doc": "Describes the pipeline." }
           },
-          "doc": "Asynchronous version of create_compute_pipeline(); returns an promise for a `GPUComputePipeline`.\n\nThe result is ready to be used without additional delay once the promise resolves. If creation fails, a `GPUPipelineError` is raised instead of an error being generated on the device.\nUsing this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.\n"
+          "doc": "Asynchronous version of create_compute_pipeline(); returns a promise for a `GPUComputePipeline`.\n\nThe result is ready to be used without additional delay once the promise resolves. If creation fails, a `GPUPipelineError` is raised instead of an error being generated on the device.\nUsing this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.\n"
         },
         "create_render_pipeline_async": {
           "return_type": "GPUPromise[GPURenderPipeline]",
           "args": {
             "descriptor": { "type": "structs.RenderPipelineDescriptor", "default": "", "doc": "Describes the pipeline." }
           },
-          "doc": "Asynchronous version of create_render_pipeline(); returns an promise for a `GPURenderPipeline`.\n\nThe result is ready to be used without additional delay once the promise resolves. If creation fails, a `GPUPipelineError` is raised instead of an error being generated on the device.\nUsing this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.\n"
+          "doc": "Asynchronous version of create_render_pipeline(); returns a promise for a `GPURenderPipeline`.\n\nThe result is ready to be used without additional delay once the promise resolves. If creation fails, a `GPUPipelineError` is raised instead of an error being generated on the device.\nUsing this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.\n"
         },
         "create_command_encoder": {
           "return_type": "GPUCommandEncoder",
@@ -2389,10 +2389,10 @@
           "doc": "Create a `GPUQuerySet`, a set of queries that hold e.g. occlusion or timestamp results.\n\nResults are written during passes and can be retrieved with `GPUCommandEncoder.resolve_query_set()`.\n"
         },
         "create_buffer_with_data": {
-          "doc": "\"Create a `GPUBuffer` object initialized with the given data.\n\nThis is a convenience function that creates a mapped buffer,\nwrites the given data to it, and then unmaps the buffer.\n",
+          "doc": "Create a `GPUBuffer` object initialized with the given data.\n\nThis is a convenience function that creates a mapped buffer,\nwrites the given data to it, and then unmaps the buffer.\n",
           "return_type": "GPUBuffer",
           "args": {
-            "label": { "doc": "The buffer's string label", "type": "str", "default": "\"\"", "kwonly": true },
+            "label": { "doc": "The buffer's string label.", "type": "str", "default": "\"\"", "kwonly": true },
             "data": {
               "doc": "The buffer's (initial) data. Any object supporting the Python buffer protocol.",
               "type": "ArrayLike",
@@ -2439,7 +2439,7 @@
               "doc": "The size in bytes of the range to map. Must be a multiple of 4. Defaults to the remainder of the buffer after offset."
             }
           },
-          "doc": "Map (a part of) the buffer so its memory can be accessed by the CPU.\n\nThe returned promise or future resolves when the buffer is mapped. Once mapped, use read_mapped() and write_mapped()\nto access the data, and call unmap() when done to give the buffer back to the GPU.\nResolving only indicates that this buffer is mapped, not that other work has completed. However, when GPUQueue.on_submitted_work_done()\nresolves, earlier map_async() calls on buffers last used exclusively on that queue have completed.\n\nReturns an awaitable; resolves when the buffer is mapped."
+          "doc": "Map (a part of) the buffer so its memory can be accessed by the CPU.\n\nThe returned promise or future resolves when the buffer is mapped. Once mapped, use read_mapped() and write_mapped()\nto access the data, and call unmap() when done to give the buffer back to the GPU.\nResolving only indicates that this buffer is mapped, not that other work has completed. However, when GPUQueue.on_submitted_work_done()\nresolves, earlier map_async() calls on buffers last used exclusively on that queue have completed."
         },
         "map_sync": {
           "return_type": "None",
@@ -2469,21 +2469,21 @@
           "doc": "Destroy the buffer and free its memory.\n\nThe buffer can no longer be used. Calling this multiple times is allowed.\nExplicitly destroying is optional; the garbage collector will automatically destroy when\nthe object has no more references to it.\n"
         },
         "read_mapped": {
-          "doc": "Read mapped buffer data.\n\nThis method must only be called when the buffer is in a mapped state.\nThis is the Python alternative to WebGPU's ``getMappedRange``.\nReturns a memoryview that is a copy of the mapped data (it won't\nbecome invalid when the buffer is ummapped).\n\nAlso see `GPUBuffer.write_mapped()`, `GPUQueue.read_buffer()` and `GPUQueue.write_buffer()`.\n",
+          "doc": "Read mapped buffer data.\n\nThis method must only be called when the buffer is in a mapped state.\nThis is the Python alternative to WebGPU's ``getMappedRange``.\nReturns a memoryview that is a copy of the mapped data (it won't\nbecome invalid when the buffer is unmapped).\n\nAlso see `GPUBuffer.write_mapped()`, `GPUQueue.read_buffer()` and `GPUQueue.write_buffer()`.\n",
           "return_type": "ArrayLike",
           "args": {
             "buffer_offset": {
-              "doc": "the buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. Defaults to the offset of the mapped range.",
+              "doc": "The buffer offset in bytes. Must be at least as large as the offset used when mapping. Defaults to the offset of the mapped range.",
               "type": "int | None",
               "default": "None"
             },
             "size": {
-              "doc": "The resulting range must fit into the range specified in ``map()``. Defaults to as large as the mapped range allows.",
+              "doc": "The resulting range must fit into the mapped range. Defaults to the largest size that fits.",
               "type": "int | None",
               "default": "None"
             },
             "copy": {
-              "doc": "whether a copy of the data is given.\nIf False, the returned memoryview represents the mapped data\ndirectly, and is released when the buffer is unmapped.\nWARNING: views of the returned data (e.g. memoryview objects or\nnumpy arrays) can still be used after the base memory is released,\nwhich can result in corrupted data and segfaults. Therefore, when\nsetting copy to False, make *very* sure the memory is not accessed\nafter the buffer is unmapped.\n",
+              "doc": "Whether a copy of the data is given.\nIf False, the returned memoryview represents the mapped data\ndirectly, and is released when the buffer is unmapped.\nWARNING: views of the returned data (e.g. memoryview objects or\nnumpy arrays) can still be used after the base memory is released,\nwhich can result in corrupted data and segfaults. Therefore, when\nsetting copy to False, make *very* sure the memory is not accessed\nafter the buffer is unmapped.\n",
               "type": "bool",
               "default": "True",
               "kwonly": true
@@ -2495,19 +2495,19 @@
           "return_type": "None",
           "args": {
             "data": {
-              "doc": "The data to write to the buffer.\nMust be an object that supports the buffer protocol,\ne.g. bytes, memoryview, numpy array, etc. Does not have to\nbe contiguous, since the data is copied anyway.\n\"",
+              "doc": "The data to write to the buffer. Must be an object that supports the buffer protocol, e.g. bytes, memoryview, numpy array, etc. Does not have to be contiguous, since the data is copied anyway.",
               "type": "ArrayLike",
               "default": ""
             },
             "buffer_offset": {
-              "doc": "The buffer offset in bytes.\nMust be at least as large as the offset specified in ``map()``. Defaults to the offset of the mapped range.\n",
+              "doc": "The buffer offset in bytes.\nMust be at least as large as the offset used when mapping. Defaults to the offset of the mapped range.\n",
               "type": "int | None",
               "default": "None"
             }
           }
         }
       },
-      "doc": "A block of GPU memory that can be used by for e.g. vertex data, uniform data or general storage.\n\nBuffers are created with `GPUDevice.create_buffer()`. Data can be uploaded with `GPUQueue.write_buffer()` or\ncopy commands, or by mapping the buffer. Mapping makes the memory accessible to the CPU, but the\nbuffer cannot be used by the GPU while it is mapped.\n\nWhere the memory physically lives depends on the device, the buffer's usage and the buffer's map state.\n"
+      "doc": "A block of GPU memory that can be used for e.g. vertex data, uniform data or general storage.\n\nBuffers are created with `GPUDevice.create_buffer()`. Data can be uploaded with `GPUQueue.write_buffer()` or\ncopy commands, or by mapping the buffer. Mapping makes the memory accessible to the CPU, but the\nbuffer cannot be used by the GPU while it is mapped.\n\nWhere the memory physically lives depends on the device, the buffer's usage and the buffer's map state.\n"
     },
     "GPUTexture": {
       "bases": [ "GPUObjectBase" ],
@@ -2525,7 +2525,7 @@
           "doc": "Compatibility mode only: on devices without `enums.FeatureName.core_features_and_limits`, views of this texture must have this `enums.TextureViewDimension`. None on core devices."
         },
         "size": {
-          "doc": "The size of the texture in mipmap level 0, as a 3-tuple of ints",
+          "doc": "The size of the texture in mipmap level 0, as a 3-tuple of ints.",
           "type": "tuple[int, int, int]"
         }
       },
@@ -3287,23 +3287,23 @@
               "doc": "A tuple with the size of the region to write, in texels."
             }
           },
-          "doc": "Write data to a `GPUTexture`.\n\nThis is a convenient way to upload texture data. The texture needs `flags.TextureUsage.COPY_DST`.\nUnlike `GPUCommandEncoder.copyBufferToTexture()`, there is no alignment requirement on `bytes_per_row`.\n"
+          "doc": "Write data to a `GPUTexture`.\n\nThis is a convenient way to upload texture data. The texture needs `flags.TextureUsage.COPY_DST`.\nUnlike `GPUCommandEncoder.copy_buffer_to_texture()`, there is no alignment requirement on `bytes_per_row`.\n"
         },
         "read_buffer": {
-          "doc": "Read the contents of the buffer and return them as a memoryview.\n\nThis copies the data in the given buffer to a temporary buffer\nand then maps that buffer to read the data. The given buffer's\nusage must include COPY_SRC.\n\nAlso see `GPUBuffer._sync()` and `GPUBuffer._async()`.\n",
+          "doc": "Read the contents of the buffer and return them as a memoryview.\n\nThis copies the data in the given buffer to a temporary buffer\nand then maps that buffer to read the data. The given buffer's\nusage must include COPY_SRC.\n\nAlso see `GPUBuffer.map_sync()` and `GPUBuffer.map_async()`.\n",
           "return_type": "ArrayLike",
           "args": {
             "buffer": { "doc": "The buffer to read from.", "type": "GPUBuffer", "default": "" },
             "buffer_offset": { "doc": "The offset in the buffer to start reading from.", "type": "int", "default": "0" },
             "size": {
-              "doc": "The number of bytes to read. Defaults to all minus offset.",
+              "doc": "The number of bytes to read. Defaults to the remainder of the buffer after buffer_offset.",
               "type": "int | None",
               "default": "None"
             }
           }
         },
         "read_texture": {
-          "doc": "Reads the contents of the texture and return them as a memoryview.\n\nUnlike `GPUCommandEncoder.copyBufferToTexture()`, there is\nno alignment requirement on `bytes_per_row`, although in the\ncurrent implementation there will be a performance penalty if\n``bytes_per_row`` is not a multiple of 256 (because we'll be\ncopying data row-by-row in Python).\n",
+          "doc": "Read the contents of the texture and return them as a memoryview.\n\nUnlike `GPUCommandEncoder.copy_buffer_to_texture()`, there is\nno alignment requirement on `bytes_per_row`, although in the\ncurrent implementation there will be a performance penalty if\n``bytes_per_row`` is not a multiple of 256 (because we'll be\ncopying data row-by-row in Python).\n",
           "return_type": "GPUTexture",
           "args": {
             "source": { "doc": "Describes the region to read from.", "type": "structs.TexelCopyTextureInfo", "default": "" },
@@ -3313,7 +3313,7 @@
               "default": ""
             },
             "size": {
-              "doc": "A 3-tuple of ints specifying the size to write.",
+              "doc": "A 3-tuple of ints specifying the size to read.",
               "type": "tuple[int, int, int]",
               "default": ""
             }
@@ -3390,7 +3390,7 @@
           "args": {  }
         }
       },
-      "doc": "The connection between a canvas and the GPU, used to present rendered images.\n\nCan be obtained with ``wgpu.gpu.get_canvas_context()``.\nConfigure it with ``configure()``, then each frame obtain a texture with ``get_current_texture()``,\nrender to it, and submit the work. The result is presented when the frame ends.\n\nWhen ``rendercanvas`` is used, it will automatically wrap a\n`GPUCanvasContex`` if necessary. From the perspective of ``rendercanvas``, this\nimplements the 'screen' present method.\n\nThe purpose of the canvas-context is to connecting the wgpu API to the\nGUI/window/canvas layer, in a way that allows the GUI to be agnostic about\nwgpu, and wgpu to remain agnostic about a canvas. It combines (and checks)\nthe user's preferences with the capabilities and preferences of the canvas.\n"
+      "doc": "The connection between a canvas and the GPU, used to present rendered images.\n\nCan be obtained with ``wgpu.gpu.get_canvas_context()``.\nConfigure it with ``configure()``, then each frame obtain a texture with ``get_current_texture()``,\nrender to it, and submit the work. The result is presented when the frame ends.\n\nWhen ``rendercanvas`` is used, it will automatically wrap a\n``GPUCanvasContext`` if necessary. From the perspective of ``rendercanvas``, this\nimplements the 'screen' present method.\n\nThe purpose of the canvas-context is to connect the wgpu API to the\nGUI/window/canvas layer, in a way that allows the GUI to be agnostic about\nwgpu, and wgpu to remain agnostic about a canvas. It combines (and checks)\nthe user's preferences with the capabilities and preferences of the canvas.\n"
     },
     "GPUDeviceLostInfo": {
       "bases": [  ],

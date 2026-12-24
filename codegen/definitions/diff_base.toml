@@ -50,10 +50,10 @@ Configure it with ``configure()``, then each frame obtain a texture with ``get_c
 render to it, and submit the work. The result is presented when the frame ends.
 
 When ``rendercanvas`` is used, it will automatically wrap a
-`GPUCanvasContex`` if necessary. From the perspective of ``rendercanvas``, this
+``GPUCanvasContext`` if necessary. From the perspective of ``rendercanvas``, this
 implements the 'screen' present method.
 
-The purpose of the canvas-context is to connecting the wgpu API to the
+The purpose of the canvas-context is to connect the wgpu API to the
 GUI/window/canvas layer, in a way that allows the GUI to be agnostic about
 wgpu, and wgpu to remain agnostic about a canvas. It combines (and checks)
 the user's preferences with the capabilities and preferences of the canvas.
@@ -104,10 +104,10 @@ then created from it.
 On some backends (e.g. Pyodide/WebGPU) it may return only one adapter,
 or only the low-power and high-performance adapters.
 
-Otherwise, the order of the devices is such that Vulkan adapters go first, then
+Otherwise, the order of the adapters is such that Vulkan adapters go first, then
 Metal, then D3D12, then OpenGL. Within each category, the order as
 provided by the particular backend is maintained. Note that the same
-device may be present via multiple backends (e.g. vulkan/opengl).
+adapter may be present via multiple backends (e.g. vulkan/opengl).
 
 We cannot make guarantees about whether the order of the adapters
 matches the order as reported by e.g. ``nvidia-smi``. We have found that
@@ -141,7 +141,7 @@ Get the `GPUCanvasContext` object for the appropriate backend.
 Note that the recommended way to get a context is to instead use the ``rendercanvas`` library.
 
 The ``present_info`` dict should have a ``window`` field containing the
-window id. On Linux there should also be ``platform`` field to
+window id. On Linux there should also be a ``platform`` field to
 distinguish between "wayland" and "x11", and a ``display`` field for the
 display id. On Windows, ``platform`` can be "swapchainpanel" to render
 into a WinUI ``SwapChainPanel``, with ``window`` a pointer to its
@@ -188,7 +188,7 @@ This copies the data in the given buffer to a temporary buffer
 and then maps that buffer to read the data. The given buffer's
 usage must include COPY_SRC.
 
-Also see `GPUBuffer._sync()` and `GPUBuffer._async()`.
+Also see `GPUBuffer.map_sync()` and `GPUBuffer.map_async()`.
 '''
 return_type = 'ArrayLike'
 args.buffer.doc = 'The buffer to read from.'
@@ -199,15 +199,15 @@ args.buffer_offset.doc = 'The offset in the buffer to start reading from.'
 args.buffer_offset.type = 'int'
 args.buffer_offset.default = '0'
 
-args.size.doc = 'The number of bytes to read. Defaults to all minus offset.'
+args.size.doc = 'The number of bytes to read. Defaults to the remainder of the buffer after buffer_offset.'
 args.size.type = 'int | None'
 args.size.default = 'None'
 
 [classes.GPUQueue.methods.read_texture]
 doc = '''
-Reads the contents of the texture and return them as a memoryview.
+Read the contents of the texture and return them as a memoryview.
 
-Unlike `GPUCommandEncoder.copyBufferToTexture()`, there is
+Unlike `GPUCommandEncoder.copy_buffer_to_texture()`, there is
 no alignment requirement on `bytes_per_row`, although in the
 current implementation there will be a performance penalty if
 ``bytes_per_row`` is not a multiple of 256 (because we'll be
@@ -222,7 +222,7 @@ args.data_layout.doc = 'Describes the layout of the returned data.'
 args.data_layout.type = 'structs.TexelCopyBufferLayout'
 args.data_layout.default = ''
 
-args.size.doc = 'A 3-tuple of ints specifying the size to write.'
+args.size.doc = 'A 3-tuple of ints specifying the size to read.'
 args.size.type = 'tuple[int, int, int]'
 args.size.default = ''
 
@@ -241,13 +241,13 @@ type = 'GPUAdapter'
 
 [classes.GPUDevice.methods.create_buffer_with_data]
 doc = '''
-"Create a `GPUBuffer` object initialized with the given data.
+Create a `GPUBuffer` object initialized with the given data.
 
 This is a convenience function that creates a mapped buffer,
 writes the given data to it, and then unmaps the buffer.
 '''
 return_type = 'GPUBuffer'
-args.label.doc = "The buffer's string label"
+args.label.doc = "The buffer's string label."
 args.label.type = 'str'
 args.label.default = '""'
 args.label.kwonly = true
@@ -274,21 +274,21 @@ Read mapped buffer data.
 This method must only be called when the buffer is in a mapped state.
 This is the Python alternative to WebGPU's ``getMappedRange``.
 Returns a memoryview that is a copy of the mapped data (it won't
-become invalid when the buffer is ummapped).
+become invalid when the buffer is unmapped).
 
 Also see `GPUBuffer.write_mapped()`, `GPUQueue.read_buffer()` and `GPUQueue.write_buffer()`.
 '''
 return_type = 'ArrayLike'
-args.buffer_offset.doc = 'the buffer offset in bytes. Must be at least as large as the offset specified in ``map()``. Defaults to the offset of the mapped range.'
+args.buffer_offset.doc = 'The buffer offset in bytes. Must be at least as large as the offset used when mapping. Defaults to the offset of the mapped range.'
 args.buffer_offset.type = 'int | None'
 args.buffer_offset.default = 'None'
 
-args.size.doc = 'The resulting range must fit into the range specified in ``map()``. Defaults to as large as the mapped range allows.'
+args.size.doc = 'The resulting range must fit into the mapped range. Defaults to the largest size that fits.'
 args.size.type = 'int | None'
 args.size.default = 'None'
 
 args.copy.doc = '''
-whether a copy of the data is given.
+Whether a copy of the data is given.
 If False, the returned memoryview represents the mapped data
 directly, and is released when the buffer is unmapped.
 WARNING: views of the returned data (e.g. memoryview objects or
@@ -311,18 +311,13 @@ Since the data can also be a view into a larger array, this method
 allows updating the buffer with minimal data copying.
 '''
 return_type = 'None'
-args.data.doc = '''
-The data to write to the buffer.
-Must be an object that supports the buffer protocol,
-e.g. bytes, memoryview, numpy array, etc. Does not have to
-be contiguous, since the data is copied anyway.
-"'''
+args.data.doc = 'The data to write to the buffer. Must be an object that supports the buffer protocol, e.g. bytes, memoryview, numpy array, etc. Does not have to be contiguous, since the data is copied anyway.'
 args.data.type = 'ArrayLike'
 args.data.default = ''
 
 args.buffer_offset.doc = '''
 The buffer offset in bytes.
-Must be at least as large as the offset specified in ``map()``. Defaults to the offset of the mapped range.
+Must be at least as large as the offset used when mapping. Defaults to the offset of the mapped range.
 '''
 args.buffer_offset.type = 'int | None'
 args.buffer_offset.default = 'None'
@@ -330,7 +325,7 @@ args.buffer_offset.default = 'None'
 # ---- GPUTexture ----------------------------------------------------------------------------------
 
 [classes.GPUTexture.properties.size]
-doc = 'The size of the texture in mipmap level 0, as a 3-tuple of ints'
+doc = 'The size of the texture in mipmap level 0, as a 3-tuple of ints.'
 type = 'tuple[int, int, int]'
 
 # ---- GPUTextureView ------------------------------------------------------------------------------
