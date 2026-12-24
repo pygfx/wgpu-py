@@ -191,7 +191,7 @@ usage must include COPY_SRC.
 Also see `GPUBuffer._sync()` and `GPUBuffer._async()`.
 '''
 return_type = 'ArrayLike'
-args.buffer.doc = 'The `GPUBuffer` object to read from.'
+args.buffer.doc = 'The buffer to read from.'
 args.buffer.type = 'GPUBuffer'
 args.buffer.default = ''
 
