@@ -867,9 +867,9 @@ Options for requesting an adapter.
 
 Used as the options argument of the GPU.request_adapter() method.
 '''
-fields.feature_level.doc = "The feature level to request: 'core' (default) or 'compatibility'. Core implies the default limits and `enums.FeatureName.core_features_and_limits`; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned."
+fields.feature_level.doc = "The feature level to request: 'core' or 'compatibility'. Core implies the default limits and `enums.FeatureName.core_features_and_limits`; compatibility has stricter, more widely supported defaults and no features. If the implementation cannot enforce the compatibility rules it treats the request as core. If the level is not supported, no adapter is returned."
 
-fields.power_preference.doc = 'Hint for the kind of adapter to select, see `enums.PowerPreference`. It may influence which adapter is chosen (mainly in multi-GPU systems), but never whether an adapter is returned.'
+fields.power_preference.doc = 'Hint for the kind of adapter to select. It may influence which adapter is chosen (mainly in multi-GPU systems), but never whether an adapter is returned.'
 
 fields.force_fallback_adapter.doc = 'If true, only a fallback adapter may be returned (no adapter if unsupported). If false, a fallback adapter may still be returned; check the is_fallback_adapter property of `GPUAdapterInfo` to avoid it.'
 
@@ -881,11 +881,11 @@ Used as the descriptor argument of the GPUAdapter.request_device() method.
 '''
 fields.label.doc = 'A human-readable label for the device, used in debugging and error messages.'
 
-fields.required_features.doc = 'A set of `enums.FeatureName` that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device.'
+fields.required_features.doc = 'The features that the device must support. The request fails if the adapter cannot provide them. Exactly this set of features, no more and no less, is allowed on the resulting device.'
 
 fields.required_limits.doc = 'A dict that maps limit names to the values the device requires; the request fails if the adapter cannot provide them. Unspecified limits get their default value. Validation on the device uses these exact limits, not the (possibly higher) limits of the adapter.'
 
-fields.default_queue.doc = 'A `structs.QueueDescriptor` with options for the default queue of the device.'
+fields.default_queue.doc = 'Options for the default queue of the device. Defaults to a struct with default values.'
 
 [structs.BufferDescriptor]
 doc = '''
@@ -897,7 +897,7 @@ fields.label.doc = 'A human-readable label for the buffer, used in debugging and
 
 fields.size.doc = 'The size of the buffer in bytes.'
 
-fields.usage.doc = 'The allowed usages of the buffer, a combination of `flags.BufferUsage`.'
+fields.usage.doc = 'The allowed usages of the buffer.'
 
 fields.mapped_at_creation.doc = 'If true, the buffer is created in a mapped state, which is useful to set initial data. This is allowed even without `flags.BufferUsage.MAP_READ` or `flags.BufferUsage.MAP_WRITE`. The size must then be a multiple of 4.'
 
@@ -911,19 +911,19 @@ fields.label.doc = 'A human-readable label for the texture, used in debugging an
 
 fields.size.doc = 'The size of the texture as a tuple of (width, height, depth_or_array_layers). Height and depth default to 1.'
 
-fields.mip_level_count.doc = 'The number of mip levels. Defaults to 1.'
+fields.mip_level_count.doc = 'The number of mip levels.'
 
-fields.sample_count.doc = 'The number of samples per pixel, for multisampled textures. Must be 1 or 4. Defaults to 1.'
+fields.sample_count.doc = 'The number of samples per pixel, for multisampled textures. Must be 1 or 4.'
 
-fields.dimension.doc = 'The dimensionality of the texture, see `enums.TextureDimension`. Defaults to d2.'
+fields.dimension.doc = 'The dimensionality of the texture.'
 
-fields.format.doc = 'The pixel format of the texture, see `enums.TextureFormat`.'
+fields.format.doc = 'The pixel format of the texture.'
 
-fields.usage.doc = 'The allowed usages of the texture, a combination of `flags.TextureUsage`.'
+fields.usage.doc = 'The allowed usages of the texture.'
 
-fields.view_formats.doc = 'Additional `enums.TextureFormat` values that views of this texture may use in `GPUTexture.create_view()`. They must be view-compatible with the texture format: equal, or (on devices with `enums.FeatureName.core_features_and_limits`) differing only in sRGB-ness. Adding formats can hurt performance on some systems, so only add what is needed.'
+fields.view_formats.doc = 'Additional formats that views of this texture may use in `GPUTexture.create_view()`. They must be view-compatible with the texture format: equal, or (on devices with `enums.FeatureName.core_features_and_limits`) differing only in sRGB-ness. Adding formats can hurt performance on some systems, so only add what is needed.'
 
-fields.texture_binding_view_dimension.doc = 'Compatibility mode only: on devices without `enums.FeatureName.core_features_and_limits`, views of this texture must have this `enums.TextureViewDimension`. A default is chosen if omitted. Ignored on core devices.'
+fields.texture_binding_view_dimension.doc = 'Compatibility mode only: on devices without `enums.FeatureName.core_features_and_limits`, views of this texture must have this dimension. Defaults to a value chosen by the implementation. Ignored on core devices.'
 
 [structs.TextureViewDescriptor]
 doc = '''
@@ -934,23 +934,23 @@ get a default derived from the texture, so by default the view covers the whole 
 '''
 fields.label.doc = 'A human-readable label for the texture view, used in debugging and error messages.'
 
-fields.format.doc = 'The format of the view, see `enums.TextureFormat`. Must be the texture format or one of its view_formats. Defaults to the texture format.'
+fields.format.doc = 'The format of the view. Must be the texture format or one of its view_formats. Defaults to the texture format.'
 
-fields.dimension.doc = 'The dimensionality of the view, see `enums.TextureViewDimension`. Defaults to a dimension matching the texture.'
+fields.dimension.doc = 'The dimensionality of the view. Defaults to a dimension matching the texture.'
 
-fields.usage.doc = 'The usages the view will be used for, a subset of the usage of the texture (see `flags.TextureUsage`). If 0 or omitted, defaults to all usages of the texture; this fails if the view format does not support all of them, in which case set it explicitly.'
+fields.usage.doc = 'The usages the view will be used for, a subset of the usage of the texture. If 0 or omitted, defaults to all usages of the texture; this fails if the view format does not support all of them, in which case set it explicitly.'
 
-fields.aspect.doc = 'Which aspect of the texture the view refers to, see `enums.TextureAspect`. Defaults to all.'
+fields.aspect.doc = 'Which aspect of the texture the view refers to.'
 
-fields.base_mip_level.doc = 'The first mip level accessible via the view. Defaults to 0.'
+fields.base_mip_level.doc = 'The first mip level accessible via the view.'
 
 fields.mip_level_count.doc = 'The number of mip levels accessible via the view. Defaults to all levels from base_mip_level.'
 
-fields.base_array_layer.doc = 'The first array layer accessible via the view. Defaults to 0.'
+fields.base_array_layer.doc = 'The first array layer accessible via the view.'
 
 fields.array_layer_count.doc = 'The number of array layers accessible via the view. Defaults to all layers from base_array_layer.'
 
-fields.swizzle.doc = "A string of four characters (default 'rgba') that defines how the components of the view are mapped, e.g. 'bgra'. Allowed characters are r, g, b, a, 0 and 1. Requires `enums.FeatureName.texture_component_swizzle`."
+fields.swizzle.doc = "A string of four characters that defines how the components of the view are mapped, e.g. 'bgra'. Allowed characters are r, g, b, a, 0 and 1. Requires `enums.FeatureName.texture_component_swizzle`."
 
 [structs.ExternalTextureDescriptor]
 doc = '''
@@ -962,7 +962,7 @@ fields.label.doc = 'A human-readable label for the external texture, used in deb
 
 fields.source.doc = 'The source of the image data, e.g. a video element or video frame. Only meaningful in browser environments.'
 
-fields.color_space.doc = "The color space of the source image, e.g. 'srgb'. Defaults to 'srgb'."
+fields.color_space.doc = "The color space of the source image, e.g. 'srgb'."
 
 [structs.SamplerDescriptor]
 doc = '''
@@ -972,25 +972,25 @@ Used as the descriptor argument of the `GPUDevice.create_sampler()` method.
 '''
 fields.label.doc = 'A human-readable label for the sampler, used in debugging and error messages.'
 
-fields.address_mode_u.doc = 'How to handle texture coordinates outside 0..1 along the u (x) axis, see `enums.AddressMode`. Defaults to clamp_to_edge.'
+fields.address_mode_u.doc = 'How to handle texture coordinates outside 0..1 along the u (x) axis.'
 
-fields.address_mode_v.doc = 'How to handle texture coordinates outside 0..1 along the v (y) axis, see `enums.AddressMode`. Defaults to clamp_to_edge.'
+fields.address_mode_v.doc = 'How to handle texture coordinates outside 0..1 along the v (y) axis.'
 
-fields.address_mode_w.doc = 'How to handle texture coordinates outside 0..1 along the w (z) axis, see `enums.AddressMode`. Defaults to clamp_to_edge.'
+fields.address_mode_w.doc = 'How to handle texture coordinates outside 0..1 along the w (z) axis.'
 
-fields.mag_filter.doc = 'The filter used when the sampled area is smaller than or equal to one texel (magnification), see `enums.FilterMode`. Defaults to nearest.'
+fields.mag_filter.doc = 'The filter used when the sampled area is smaller than or equal to one texel (magnification).'
 
-fields.min_filter.doc = 'The filter used when the sampled area is larger than one texel (minification), see `enums.FilterMode`. Defaults to nearest.'
+fields.min_filter.doc = 'The filter used when the sampled area is larger than one texel (minification).'
 
-fields.mipmap_filter.doc = 'How to filter between mip levels, see `enums.MipmapFilterMode`. Defaults to nearest.'
+fields.mipmap_filter.doc = 'How to filter between mip levels.'
 
-fields.lod_min_clamp.doc = 'The minimum level of detail used when sampling. Defaults to 0.'
+fields.lod_min_clamp.doc = 'The minimum level of detail used when sampling.'
 
-fields.lod_max_clamp.doc = 'The maximum level of detail used when sampling. Defaults to 32.'
+fields.lod_max_clamp.doc = 'The maximum level of detail used when sampling.'
 
-fields.compare.doc = 'If set, makes this a comparison sampler using this `enums.CompareFunction`. Used for sampling depth textures. Filtering results of comparison samplers are implementation-dependent.'
+fields.compare.doc = 'If set, makes this a comparison sampler. Used for sampling depth textures. Filtering results of comparison samplers are implementation-dependent.'
 
-fields.max_anisotropy.doc = 'The maximum anisotropy for anisotropic filtering: 1 (default) disables it. Values above 1 require all filters to be linear. The value is clamped to the platform maximum (typically 16).'
+fields.max_anisotropy.doc = 'The maximum anisotropy for anisotropic filtering: 1 disables it. Values above 1 require all filters to be linear. The value is clamped to the platform maximum (typically 16).'
 
 [structs.BindGroupLayoutDescriptor]
 doc = '''
@@ -1000,7 +1000,7 @@ Used as the descriptor argument of the `GPUDevice.create_bind_group_layout()` me
 '''
 fields.label.doc = 'A human-readable label for the bind group layout, used in debugging and error messages.'
 
-fields.entries.doc = 'A list of `structs.BindGroupLayoutEntry` describing the resources in the bind group.'
+fields.entries.doc = 'A list of entries describing the resources in the bind group.'
 
 [structs.BindGroupLayoutEntry]
 doc = '''
@@ -1011,15 +1011,15 @@ which determines the type of resource that is bound.
 '''
 fields.binding.doc = 'The binding number, matching the @binding attribute in the shader.'
 
-fields.visibility.doc = 'The shader stages in which the resource is visible, a combination of `flags.ShaderStage`.'
+fields.visibility.doc = 'The shader stages in which the resource is visible.'
 
-fields.buffer.doc = 'If set, a `structs.BufferBindingLayout`: the entry is a buffer binding.'
+fields.buffer.doc = 'If set, the entry is a buffer binding.'
 
-fields.sampler.doc = 'If set, a `structs.SamplerBindingLayout`: the entry is a sampler binding.'
+fields.sampler.doc = 'If set, the entry is a sampler binding.'
 
-fields.texture.doc = 'If set, a `structs.TextureBindingLayout`: the entry is a sampled texture binding.'
+fields.texture.doc = 'If set, the entry is a sampled texture binding.'
 
-fields.storage_texture.doc = 'If set, a `structs.StorageTextureBindingLayout`: the entry is a storage texture binding.'
+fields.storage_texture.doc = 'If set, the entry is a storage texture binding.'
 
 [structs.BufferBindingLayout]
 doc = '''
@@ -1027,11 +1027,11 @@ Describes the layout of a buffer binding.
 
 Used in the buffer field of `structs.BindGroupLayoutEntry`.
 '''
-fields.type.doc = 'The type of buffer binding, see `enums.BufferBindingType`. Defaults to uniform.'
+fields.type.doc = 'The type of buffer binding.'
 
-fields.has_dynamic_offset.doc = 'If true, an offset can be given in `GPUBindingCommandsMixin.set_bind_group()` when binding. Defaults to false.'
+fields.has_dynamic_offset.doc = 'If true, an offset can be given in `GPUBindingCommandsMixin.set_bind_group()` when binding.'
 
-fields.min_binding_size.doc = 'The minimum size in bytes of a buffer bound to this entry; bindings are always validated against it in `GPUDevice.create_bind_group()`. If non-zero, pipeline creation also checks it against the minimum binding size of the shader variable. If 0 (default), that check is skipped at pipeline creation and done at draw/dispatch time instead.'
+fields.min_binding_size.doc = 'The minimum size in bytes of a buffer bound to this entry; bindings are always validated against it in `GPUDevice.create_bind_group()`. If non-zero, pipeline creation also checks it against the minimum binding size of the shader variable. If 0, that check is skipped at pipeline creation and done at draw/dispatch time instead.'
 
 [structs.SamplerBindingLayout]
 doc = '''
@@ -1039,7 +1039,7 @@ Describes the layout of a sampler binding.
 
 Used in the sampler field of `structs.BindGroupLayoutEntry`.
 '''
-fields.type.doc = 'The type of sampler binding, see `enums.SamplerBindingType`. Defaults to filtering.'
+fields.type.doc = 'The type of sampler binding.'
 
 [structs.TextureBindingLayout]
 doc = '''
@@ -1047,11 +1047,11 @@ Describes the layout of a sampled texture binding.
 
 Used in the texture field of `structs.BindGroupLayoutEntry`.
 '''
-fields.sample_type.doc = 'The type of values returned when sampling, see `enums.TextureSampleType`. Defaults to float.'
+fields.sample_type.doc = 'The type of values returned when sampling.'
 
-fields.view_dimension.doc = 'The dimension of texture views that can be bound, see `enums.TextureViewDimension`. Defaults to d2.'
+fields.view_dimension.doc = 'The dimension of texture views that can be bound.'
 
-fields.multisampled.doc = 'If true, the bound texture must be multisampled. Defaults to false.'
+fields.multisampled.doc = 'If true, the bound texture must be multisampled.'
 
 [structs.StorageTextureBindingLayout]
 doc = '''
@@ -1059,11 +1059,11 @@ Describes the layout of a storage texture binding.
 
 Used in the storage_texture field of `structs.BindGroupLayoutEntry`.
 '''
-fields.access.doc = 'How the shader can access the texture, see `enums.StorageTextureAccess`. Defaults to write_only.'
+fields.access.doc = 'How the shader can access the texture.'
 
-fields.format.doc = 'The `enums.TextureFormat` that the bound texture view must have.'
+fields.format.doc = 'The format that the bound texture view must have.'
 
-fields.view_dimension.doc = 'The dimension of texture views that can be bound, see `enums.TextureViewDimension`. Defaults to d2.'
+fields.view_dimension.doc = 'The dimension of texture views that can be bound.'
 
 [structs.BindGroupDescriptor]
 doc = '''
@@ -1073,9 +1073,9 @@ Used as the descriptor argument of the `GPUDevice.create_bind_group()` method.
 '''
 fields.label.doc = 'A human-readable label for the bind group, used in debugging and error messages.'
 
-fields.layout.doc = 'The `GPUBindGroupLayout` that this bind group conforms to.'
+fields.layout.doc = 'The bind group layout that this bind group conforms to.'
 
-fields.entries.doc = 'A list of `structs.BindGroupEntry` with the resources to bind. Must match the layout.'
+fields.entries.doc = 'A list of entries with the resources to bind. Must match the layout.'
 
 [structs.BindGroupEntry]
 doc = '''
@@ -1085,7 +1085,7 @@ Used in the entries field of `structs.BindGroupDescriptor`.
 '''
 fields.binding.doc = 'The binding number, matching the binding field of the corresponding `structs.BindGroupLayoutEntry`.'
 
-fields.resource.doc = 'The resource to bind: a `GPUSampler`, `GPUTexture` (as its default view), `GPUTextureView`, `GPUBuffer` (the whole buffer), `structs.BufferBinding`, or GPUExternalTexture. Must match the type in the corresponding layout entry.'
+fields.resource.doc = 'The resource to bind: a sampler, texture (as its default view), texture view, buffer (the whole buffer), buffer binding, or external texture. Must match the type in the corresponding layout entry.'
 
 [structs.BufferBinding]
 doc = '''
@@ -1093,9 +1093,9 @@ Describes a range of a `GPUBuffer` to bind.
 
 Can be used as the resource field of `structs.BindGroupEntry`.
 '''
-fields.buffer.doc = 'The `GPUBuffer` to bind.'
+fields.buffer.doc = 'The buffer to bind.'
 
-fields.offset.doc = 'The offset in bytes into the buffer where the binding starts. Defaults to 0.'
+fields.offset.doc = 'The offset in bytes into the buffer where the binding starts.'
 
 fields.size.doc = 'The size in bytes of the binding. Defaults to the remainder of the buffer after offset.'
 
@@ -1107,9 +1107,9 @@ Used as the descriptor argument of the `GPUDevice.create_pipeline_layout()` meth
 '''
 fields.label.doc = 'A human-readable label for the pipeline layout, used in debugging and error messages.'
 
-fields.bind_group_layouts.doc = 'A list of `GPUBindGroupLayout` (or None for unused groups) used by the pipeline. The Nth element corresponds to @group(N) in the shader.'
+fields.bind_group_layouts.doc = 'The bind group layouts used by the pipeline, or None for unused groups. The Nth element corresponds to @group(N) in the shader.'
 
-fields.immediate_size.doc = 'The size in bytes of the immediate data (small data set with `GPUBindingCommandsMixin.set_immediates()`). Defaults to 0.'
+fields.immediate_size.doc = 'The size in bytes of the immediate data (small data set with `GPUBindingCommandsMixin.set_immediates()`).'
 
 [structs.ShaderModuleDescriptor]
 doc = '''
@@ -1121,7 +1121,7 @@ fields.label.doc = 'A human-readable label for the shader module, used in debugg
 
 fields.code.doc = 'The shader source code, in WGSL.'
 
-fields.compilation_hints.doc = 'An optional list of `structs.ShaderModuleCompilationHint` that may help the implementation compile early. Hints only affect performance, are not validated, and only apply to the entry points they name (there is no default entry point).'
+fields.compilation_hints.doc = 'An optional list of hints that may help the implementation compile early. Hints only affect performance, are not validated, and only apply to the entry points they name (there is no default entry point).'
 
 [structs.ShaderModuleCompilationHint]
 doc = '''
@@ -1132,7 +1132,7 @@ affect performance, not behavior.
 '''
 fields.entry_point.doc = 'The name of the shader entry point that the hint applies to.'
 
-fields.layout.doc = 'The `GPUPipelineLayout` that the entry point will be used with, or `enums.AutoLayoutMode.auto` (the default pipeline layout for that entry point).'
+fields.layout.doc = 'The pipeline layout that the entry point will be used with. Defaults to the auto pipeline layout for that entry point (`enums.AutoLayoutMode.auto`).'
 
 [structs.PipelineErrorInit]
 doc = '''
@@ -1140,7 +1140,7 @@ Initialization options for a `GPUPipelineError`.
 
 Used as the options argument of the `GPUPipelineError` constructor.
 '''
-fields.reason.doc = 'The reason for the error, see `enums.PipelineErrorReason`.'
+fields.reason.doc = 'The reason for the error.'
 
 [structs.ProgrammableStage]
 doc = '''
@@ -1149,9 +1149,9 @@ Describes a programmable (shader) stage of a pipeline.
 This is the base for `structs.VertexState`, `structs.FragmentState` and the compute field of
 `structs.ComputePipelineDescriptor`.
 '''
-fields.module.doc = 'The `GPUShaderModule` containing the shader code.'
+fields.module.doc = 'The shader module containing the shader code.'
 
-fields.entry_point.doc = 'The name of the entry point function in the shader. Optional if the module has only one entry point for this stage.'
+fields.entry_point.doc = 'The name of the entry point function in the shader. Defaults to the only entry point for this stage, if the shader has exactly one.'
 
 fields.constants.doc = 'A dict that maps the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error.'
 
@@ -1163,9 +1163,9 @@ Used as the descriptor argument of the `GPUDevice.create_compute_pipeline()` met
 '''
 fields.label.doc = 'A human-readable label for the pipeline, used in debugging and error messages.'
 
-fields.layout.doc = 'The `GPUPipelineLayout` for the pipeline, or `enums.AutoLayoutMode.auto` to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.'
+fields.layout.doc = 'The pipeline layout, or `enums.AutoLayoutMode.auto` to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.'
 
-fields.compute.doc = 'A `structs.ProgrammableStage` describing the compute shader.'
+fields.compute.doc = 'Describes the compute shader.'
 
 [structs.RenderPipelineDescriptor]
 doc = '''
@@ -1175,17 +1175,17 @@ Used as the descriptor argument of the `GPUDevice.create_render_pipeline()` meth
 '''
 fields.label.doc = 'A human-readable label for the pipeline, used in debugging and error messages.'
 
-fields.layout.doc = 'The `GPUPipelineLayout` for the pipeline, or `enums.AutoLayoutMode.auto` to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.'
+fields.layout.doc = 'The pipeline layout, or `enums.AutoLayoutMode.auto` to derive it from the shader(s). With auto, the pipeline cannot share bind groups with other pipelines.'
 
-fields.vertex.doc = 'A `structs.VertexState` describing the vertex shader and vertex buffers.'
+fields.vertex.doc = 'Describes the vertex shader and vertex buffers.'
 
-fields.primitive.doc = 'A `structs.PrimitiveState` describing how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values `[1, 2, 65535, 4, 5, 6]`` of type "uint16" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to "line" or "point". To do so, the primitive state must be given as a dict, and the the device must be requested with the native-only features "polygon-mode-line" or "polygon-mode-point".'
+fields.primitive.doc = 'Describes how primitives are assembled and rasterized. If ``strip_index_format`` is present (which means the primitive topology is a strip), and the drawCall is indexed, the vertex index list is split into sub-lists using the maximum value of this index format as a separator. Example: a list with values ``[1, 2, 65535, 4, 5, 6]`` of type "uint16" will be split in sub-lists ``[1, 2]`` and ``[4, 5, 6]``. The primitive state supports an additional field ``polygon_mode`` that can be set to "line" or "point". To do so, the primitive state must be given as a dict, and the device must be requested with the native-only features "polygon-mode-line" or "polygon-mode-point". Defaults to a struct with default values.'
 
-fields.depth_stencil.doc = 'An optional `structs.DepthStencilState`. If omitted, the pipeline does not use a depth-stencil attachment.'
+fields.depth_stencil.doc = 'If omitted, the pipeline does not use a depth-stencil attachment.'
 
-fields.multisample.doc = 'A `structs.MultisampleState` describing multisampling.'
+fields.multisample.doc = 'Describes multisampling. Defaults to a struct with default values.'
 
-fields.fragment.doc = 'An optional `structs.FragmentState` describing the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes). It still performs rasterization and produces depth values based on the vertex position output. The depth testing and stencil operations can still be used.'
+fields.fragment.doc = 'Describes the fragment shader and render targets. If omitted, the pipeline has no color output (e.g. for depth-only passes). It still performs rasterization and produces depth values based on the vertex position output. The depth testing and stencil operations can still be used.'
 
 [structs.PrimitiveState]
 doc = '''
@@ -1193,13 +1193,13 @@ Describes how a render pipeline assembles and rasterizes primitives.
 
 Used in the primitive field of `structs.RenderPipelineDescriptor`.
 '''
-fields.topology.doc = 'How vertices are assembled into primitives, see `enums.PrimitiveTopology`. Defaults to triangle_list.'
+fields.topology.doc = 'How vertices are assembled into primitives.'
 
-fields.strip_index_format.doc = 'The `enums.IndexFormat` of the index buffer, which sets the primitive restart value (0xFFFF for uint16, 0xFFFFFFFF for uint32). Only allowed for strip topologies, where it is required for indexed draws and must match the format given to `GPURenderCommandsMixin.set_index_buffer()`.'
+fields.strip_index_format.doc = 'The format of the index buffer, which sets the primitive restart value (0xFFFF for uint16, 0xFFFFFFFF for uint32). Only allowed for strip topologies, where it is required for indexed draws and must match the format given to `GPURenderCommandsMixin.set_index_buffer()`.'
 
-fields.front_face.doc = 'Which winding order is front-facing, see `enums.FrontFace`. Defaults to ccw.'
+fields.front_face.doc = 'Which winding order is front-facing.'
 
-fields.cull_mode.doc = 'Which faces to cull, see `enums.CullMode`. Defaults to none.'
+fields.cull_mode.doc = 'Which faces to cull.'
 
 fields.unclipped_depth.doc = 'If true, primitives are not clipped by the near and far planes. Requires `enums.FeatureName.depth_clip_control`.'
 
@@ -1209,11 +1209,11 @@ Describes the multisampling of a render pipeline.
 
 Used in the multisample field of `structs.RenderPipelineDescriptor`.
 '''
-fields.count.doc = 'The number of samples per pixel. Must be 1 or 4. The pipeline is only compatible with attachments that have a matching sample count. Defaults to 1.'
+fields.count.doc = 'The number of samples per pixel. Must be 1 or 4. The pipeline is only compatible with attachments that have a matching sample count.'
 
-fields.mask.doc = 'A bitmask that determines which samples are written to. Defaults to 0xFFFFFFFF.'
+fields.mask.doc = 'A bitmask that determines which samples are written to.'
 
-fields.alpha_to_coverage_enabled.doc = 'If true, the alpha output of the fragment shader is used to generate a coverage mask. Defaults to false.'
+fields.alpha_to_coverage_enabled.doc = 'If true, the alpha output of the fragment shader is used to generate a coverage mask.'
 
 [structs.FragmentState]
 doc = '''
@@ -1221,13 +1221,13 @@ Describes the fragment shader stage and render targets of a render pipeline.
 
 Used in the fragment field of `structs.RenderPipelineDescriptor`. Extends `structs.ProgrammableStage`.
 '''
-fields.module.doc = 'The `GPUShaderModule` containing the fragment shader code.'
+fields.module.doc = 'The shader module containing the fragment shader code.'
 
-fields.entry_point.doc = 'The name of the fragment entry point in the shader. Optional if the module has only one fragment entry point.'
+fields.entry_point.doc = 'The name of the fragment entry point in the shader. Defaults to the only fragment entry point, if the shader has exactly one.'
 
 fields.constants.doc = 'A dict that maps the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error.'
 
-fields.targets.doc = 'A list of `structs.ColorTargetState` (or None for unused slots), one for each color attachment.'
+fields.targets.doc = 'A list with one entry per color attachment (or None for unused slots).'
 
 [structs.ColorTargetState]
 doc = '''
@@ -1235,11 +1235,11 @@ Describes a color render target of a render pipeline.
 
 Used in the targets field of `structs.FragmentState`.
 '''
-fields.format.doc = 'The `enums.TextureFormat` of this color target. The pipeline is only compatible with render passes that use a view of this format in the corresponding color attachment.'
+fields.format.doc = 'The format of this color target. The pipeline is only compatible with render passes that use a view of this format in the corresponding color attachment.'
 
-fields.blend.doc = 'An optional `structs.BlendState`. If omitted, blending is disabled and the fragment output replaces the target.'
+fields.blend.doc = 'If omitted, blending is disabled and the fragment output replaces the target.'
 
-fields.write_mask.doc = 'Which channels are written, a combination of `flags.ColorWrite`. Defaults to ALL.'
+fields.write_mask.doc = 'Which channels are written.'
 
 [structs.BlendState]
 doc = '''
@@ -1247,9 +1247,9 @@ Describes how blending is performed for a color target.
 
 Used in the blend field of `structs.ColorTargetState`.
 '''
-fields.color.doc = 'A `structs.BlendComponent` for the color (RGB) channels.'
+fields.color.doc = 'The blend settings for the color (RGB) channels.'
 
-fields.alpha.doc = 'A `structs.BlendComponent` for the alpha channel.'
+fields.alpha.doc = 'The blend settings for the alpha channel.'
 
 [structs.BlendComponent]
 doc = '''
@@ -1257,11 +1257,11 @@ Describes how the blending of a single component (color or alpha) is performed.
 
 The result is: operation(src * src_factor, dst * dst_factor).
 '''
-fields.operation.doc = 'The `enums.BlendOperation` used to combine the scaled values. Defaults to add.'
+fields.operation.doc = 'The operation used to combine the scaled values.'
 
-fields.src_factor.doc = 'The `enums.BlendFactor` applied to the source (fragment shader output). Defaults to one.'
+fields.src_factor.doc = 'The factor applied to the source (fragment shader output).'
 
-fields.dst_factor.doc = 'The `enums.BlendFactor` applied to the destination (existing target value). Defaults to zero.'
+fields.dst_factor.doc = 'The factor applied to the destination (existing target value).'
 
 [structs.DepthStencilState]
 doc = '''
@@ -1269,25 +1269,25 @@ Describes the depth and stencil state of a render pipeline.
 
 Used in the depth_stencil field of `structs.RenderPipelineDescriptor`.
 '''
-fields.format.doc = 'The `enums.TextureFormat` of the depth-stencil attachment that this pipeline is compatible with.'
+fields.format.doc = 'The format of the depth-stencil attachment that this pipeline is compatible with.'
 
-fields.depth_write_enabled.doc = 'If true, depth values of fragments that pass the depth test are written to the attachment.'
+fields.depth_write_enabled.doc = 'If true, depth values of fragments that pass the depth test are written to the attachment. Defaults to false.'
 
-fields.depth_compare.doc = 'The `enums.CompareFunction` used for the depth test.'
+fields.depth_compare.doc = 'The comparison function used for the depth test. Defaults to `enums.CompareFunction.always`.'
 
-fields.stencil_front.doc = 'A `structs.StencilFaceState` for front-facing primitives.'
+fields.stencil_front.doc = 'The stencil state for front-facing primitives. Defaults to a struct with default values.'
 
-fields.stencil_back.doc = 'A `structs.StencilFaceState` for back-facing primitives.'
+fields.stencil_back.doc = 'The stencil state for back-facing primitives. Defaults to a struct with default values.'
 
-fields.stencil_read_mask.doc = 'Bitmask applied to the stencil values before comparison. Defaults to 0xFFFFFFFF.'
+fields.stencil_read_mask.doc = 'Bitmask applied to the stencil values before comparison.'
 
-fields.stencil_write_mask.doc = 'Bitmask that determines which bits of the stencil buffer are written. Defaults to 0xFFFFFFFF.'
+fields.stencil_write_mask.doc = 'Bitmask that determines which bits of the stencil buffer are written.'
 
-fields.depth_bias.doc = 'A constant depth value added to each fragment. Defaults to 0.'
+fields.depth_bias.doc = 'A constant depth value added to each fragment.'
 
-fields.depth_bias_slope_scale.doc = 'A depth bias that scales with the slope of the primitive. Defaults to 0.'
+fields.depth_bias_slope_scale.doc = 'A depth bias that scales with the slope of the primitive.'
 
-fields.depth_bias_clamp.doc = 'The maximum (or minimum, if negative) depth bias of a fragment. Defaults to 0.'
+fields.depth_bias_clamp.doc = 'The maximum (or minimum, if negative) depth bias of a fragment.'
 
 [structs.StencilFaceState]
 doc = '''
@@ -1295,13 +1295,13 @@ Describes the stencil operations for one face (front or back) of primitives.
 
 Used in the stencil_front and stencil_back fields of `structs.DepthStencilState`.
 '''
-fields.compare.doc = 'The `enums.CompareFunction` used to compare the stencil reference with the stencil value. Defaults to always.'
+fields.compare.doc = 'The comparison function used to compare the stencil reference with the stencil value.'
 
-fields.fail_op.doc = 'The `enums.StencilOperation` performed if the stencil test fails. Defaults to keep.'
+fields.fail_op.doc = 'The operation performed if the stencil test fails.'
 
-fields.depth_fail_op.doc = 'The `enums.StencilOperation` performed if the stencil test passes but the depth test fails. Defaults to keep.'
+fields.depth_fail_op.doc = 'The operation performed if the stencil test passes but the depth test fails.'
 
-fields.pass_op.doc = 'The `enums.StencilOperation` performed if both the stencil and depth tests pass. Defaults to keep.'
+fields.pass_op.doc = 'The operation performed if both the stencil and depth tests pass.'
 
 [structs.VertexState]
 doc = '''
@@ -1309,13 +1309,13 @@ Describes the vertex shader stage and vertex buffers of a render pipeline.
 
 Used in the vertex field of `structs.RenderPipelineDescriptor`. Extends `structs.ProgrammableStage`.
 '''
-fields.module.doc = 'The `GPUShaderModule` containing the vertex shader code.'
+fields.module.doc = 'The shader module containing the vertex shader code.'
 
-fields.entry_point.doc = 'The name of the vertex entry point in the shader. Optional if the module has only one vertex entry point.'
+fields.entry_point.doc = 'The name of the vertex entry point in the shader. Defaults to the only vertex entry point, if the shader has exactly one.'
 
 fields.constants.doc = 'A dict that maps the identifiers of pipeline-overridable constants in the shader to the values to use. A key is the numeric id (if the shader declares one) or the name of the constant. Values are converted to the WGSL type of the constant; a failed conversion is a validation error.'
 
-fields.buffers.doc = 'A list of `structs.VertexBufferLayout` (or None for unused slots) describing the vertex buffers.'
+fields.buffers.doc = 'A list describing the vertex buffers (or None for unused slots).'
 
 [structs.VertexBufferLayout]
 doc = '''
@@ -1325,9 +1325,9 @@ Used in the buffers field of `structs.VertexState`.
 '''
 fields.array_stride.doc = 'The stride in bytes between consecutive elements in the buffer.'
 
-fields.step_mode.doc = 'How often the buffer is advanced, see `enums.VertexStepMode`. Defaults to vertex.'
+fields.step_mode.doc = 'How often the buffer is advanced.'
 
-fields.attributes.doc = 'A list of `structs.VertexAttribute` describing the attributes in each element.'
+fields.attributes.doc = 'A list describing the attributes in each element.'
 
 [structs.VertexAttribute]
 doc = '''
@@ -1335,7 +1335,7 @@ Describes a single vertex attribute within a vertex buffer.
 
 Used in the attributes field of `structs.VertexBufferLayout`.
 '''
-fields.format.doc = 'The `enums.VertexFormat` of the attribute.'
+fields.format.doc = 'The format of the attribute.'
 
 fields.offset.doc = 'The offset in bytes of the attribute from the start of an element in the buffer.'
 
@@ -1347,11 +1347,11 @@ Describes the layout of texel data in a buffer or in a block of memory.
 
 Used as the data_layout argument of the `GPUQueue.write_texture()` method. Also see `structs.TexelCopyBufferInfo`.
 '''
-fields.offset.doc = 'The offset in bytes into the data where the texel data starts. Defaults to 0.'
+fields.offset.doc = 'The offset in bytes into the data where the texel data starts.'
 
 fields.bytes_per_row.doc = 'The stride in bytes between the start of consecutive rows of texel blocks. Required if the copy has more than one row of texel blocks. Must be a multiple of 256 for buffer copies (not for `GPUQueue.write_texture()`).'
 
-fields.rows_per_image.doc = 'The number of rows of texel blocks per image (layer or slice); times bytes_per_row it is the stride between images. Required if the copy has more than one image.'
+fields.rows_per_image.doc = 'The number of rows of texel blocks per image (layer or slice); times bytes_per_row it is the stride between images. Required if the copy has more than one image. Defaults to the height of the copy.'
 
 [structs.TexelCopyBufferInfo]
 doc = '''
@@ -1360,13 +1360,13 @@ Describes a buffer and the layout of texel data in it.
 Used as source or destination in `GPUCommandEncoder.copy_buffer_to_texture()` and `GPUCommandEncoder.copy_texture_to_buffer()`.
 Extends `structs.TexelCopyBufferLayout`.
 '''
-fields.offset.doc = 'The offset in bytes into the buffer where the texel data starts. Defaults to 0.'
+fields.offset.doc = 'The offset in bytes into the buffer where the texel data starts.'
 
 fields.bytes_per_row.doc = 'The stride in bytes between the start of consecutive rows of texel blocks. Required if the copy has more than one row. Must be a multiple of 256.'
 
-fields.rows_per_image.doc = 'The number of rows of texel blocks per image (layer or slice). Required if the copy has more than one image.'
+fields.rows_per_image.doc = 'The number of rows of texel blocks per image (layer or slice). Required if the copy has more than one image. Defaults to the height of the copy.'
 
-fields.buffer.doc = 'The `GPUBuffer` that contains (or will contain) the texel data.'
+fields.buffer.doc = 'The buffer that contains (or will contain) the texel data.'
 
 [structs.TexelCopyTextureInfo]
 doc = '''
@@ -1375,13 +1375,13 @@ Describes a texture and the part of it that is the source or destination of a co
 Used in `GPUCommandEncoder.copy_buffer_to_texture()`, `GPUCommandEncoder.copy_texture_to_buffer()`,
 `GPUCommandEncoder.copy_texture_to_texture()` and `GPUQueue.write_texture()`.
 '''
-fields.texture.doc = 'The `GPUTexture` to copy to or from.'
+fields.texture.doc = 'The texture to copy to or from.'
 
-fields.mip_level.doc = 'The mip level to copy to or from. Defaults to 0.'
+fields.mip_level.doc = 'The mip level to copy to or from.'
 
 fields.origin.doc = 'The origin of the copy in the texture, as a tuple (x, y, z). Defaults to (0, 0, 0).'
 
-fields.aspect.doc = 'Which aspect of the texture to copy, see `enums.TextureAspect`. Defaults to all.'
+fields.aspect.doc = 'Which aspect of the texture to copy.'
 
 [structs.CommandBufferDescriptor]
 doc = '''
@@ -1405,7 +1405,7 @@ Describes where to write timestamps for a compute pass.
 
 Used in the timestamp_writes field of `structs.ComputePassDescriptor`. Requires `enums.FeatureName.timestamp_query`.
 '''
-fields.query_set.doc = 'The `GPUQuerySet` (of type `enums.QueryType.timestamp`) to write the timestamps to.'
+fields.query_set.doc = 'The query set (of type `enums.QueryType.timestamp`) to write the timestamps to.'
 
 fields.beginning_of_pass_write_index.doc = 'The index in the query set where the timestamp at the start of the pass is written. If omitted, no timestamp is written.'
 
@@ -1419,7 +1419,7 @@ Used as the descriptor argument of the `GPUCommandEncoder.begin_compute_pass()` 
 '''
 fields.label.doc = 'A human-readable label for the compute pass, used in debugging and error messages.'
 
-fields.timestamp_writes.doc = 'An optional `structs.ComputePassTimestampWrites` for recording timestamps of the pass.'
+fields.timestamp_writes.doc = 'Used to record timestamps of the pass.'
 
 [structs.RenderPassTimestampWrites]
 doc = '''
@@ -1427,7 +1427,7 @@ Describes where to write timestamps for a render pass.
 
 Used in the timestamp_writes field of `structs.RenderPassDescriptor`. Requires `enums.FeatureName.timestamp_query`.
 '''
-fields.query_set.doc = 'The `GPUQuerySet` (of type `enums.QueryType.timestamp`) to write the timestamps to.'
+fields.query_set.doc = 'The query set (of type `enums.QueryType.timestamp`) to write the timestamps to.'
 
 fields.beginning_of_pass_write_index.doc = 'The index in the query set where the timestamp at the start of the pass is written. If omitted, no timestamp is written.'
 
@@ -1441,15 +1441,15 @@ Used as the descriptor argument of the `GPUCommandEncoder.begin_render_pass()` m
 '''
 fields.label.doc = 'A human-readable label for the render pass, used in debugging and error messages.'
 
-fields.color_attachments.doc = 'A list of `structs.RenderPassColorAttachment` (or None for unused slots) that the pass renders to. Attachments may not alias each other or any resource used inside the pass.'
+fields.color_attachments.doc = 'A list of attachments that the pass renders to (or None for unused slots). Attachments may not alias each other or any resource used inside the pass.'
 
-fields.depth_stencil_attachment.doc = 'An optional `structs.RenderPassDepthStencilAttachment` for depth and stencil.'
+fields.depth_stencil_attachment.doc = 'Used for depth and stencil.'
 
-fields.occlusion_query_set.doc = 'An optional `GPUQuerySet` of type `enums.QueryType.occlusion`, to store occlusion query results in.'
+fields.occlusion_query_set.doc = 'An optional query set of type `enums.QueryType.occlusion`, to store occlusion query results in.'
 
-fields.timestamp_writes.doc = 'An optional `structs.RenderPassTimestampWrites` for recording timestamps of the pass.'
+fields.timestamp_writes.doc = 'Used to record timestamps of the pass.'
 
-fields.max_draw_count.doc = 'A hint for the maximum number of draw calls in the pass, used by some implementations to size internal work. The default is fine unless more draws are expected. Defaults to 50000000.'
+fields.max_draw_count.doc = 'A hint for the maximum number of draw calls in the pass, used by some implementations to size internal work. The default is fine unless more draws are expected.'
 
 [structs.RenderPassColorAttachment]
 doc = '''
@@ -1457,17 +1457,17 @@ Describes a color attachment of a render pass.
 
 Used in the color_attachments field of `structs.RenderPassDescriptor`.
 '''
-fields.view.doc = 'The `GPUTextureView` to render to. Its texture must have `flags.TextureUsage.RENDER_ATTACHMENT`.'
+fields.view.doc = 'The view to render to. Its texture must have `flags.TextureUsage.RENDER_ATTACHMENT`.'
 
 fields.depth_slice.doc = 'For 3D textures, the index of the depth slice to render to.'
 
-fields.resolve_target.doc = 'An optional `GPUTextureView` to resolve the (multisampled) view into at the end of the pass.'
+fields.resolve_target.doc = 'An optional texture view to resolve the (multisampled) view into at the end of the pass.'
 
 fields.clear_value.doc = 'The color to clear the attachment to if load_op is clear, as a tuple (r, g, b, a). Defaults to transparent black.'
 
-fields.load_op.doc = 'What to do with the existing contents at the start of the pass, see `enums.LoadOp`.'
+fields.load_op.doc = 'What to do with the existing contents at the start of the pass.'
 
-fields.store_op.doc = 'What to do with the results at the end of the pass, see `enums.StoreOp`.'
+fields.store_op.doc = 'What to do with the results at the end of the pass.'
 
 [structs.RenderPassDepthStencilAttachment]
 doc = '''
@@ -1475,23 +1475,23 @@ Describes the depth-stencil attachment of a render pass.
 
 Used in the depth_stencil_attachment field of `structs.RenderPassDescriptor`.
 '''
-fields.view.doc = 'The `GPUTextureView` to use as depth-stencil attachment. Its texture must have `flags.TextureUsage.RENDER_ATTACHMENT`.'
+fields.view.doc = 'The view to use as depth-stencil attachment. Its texture must have `flags.TextureUsage.RENDER_ATTACHMENT`.'
 
-fields.depth_clear_value.doc = 'The value to clear the depth aspect to if depth_load_op is clear. Must be between 0 and 1.'
+fields.depth_clear_value.doc = 'The value to clear the depth aspect to if depth_load_op is clear. Must be between 0 and 1. Defaults to 0.'
 
-fields.depth_load_op.doc = 'What to do with the existing depth values at the start of the pass, see `enums.LoadOp`. Required unless depth_read_only is true.'
+fields.depth_load_op.doc = 'What to do with the existing depth values at the start of the pass. Required unless depth_read_only is true.'
 
-fields.depth_store_op.doc = 'What to do with the depth values at the end of the pass, see `enums.StoreOp`. Required unless depth_read_only is true.'
+fields.depth_store_op.doc = 'What to do with the depth values at the end of the pass. Required unless depth_read_only is true.'
 
-fields.depth_read_only.doc = 'If true, the depth aspect is read-only in the pass (it is not written to). Defaults to false.'
+fields.depth_read_only.doc = 'If true, the depth aspect is read-only in the pass (it is not written to).'
 
-fields.stencil_clear_value.doc = 'The value to clear the stencil aspect to if stencil_load_op is clear. Truncated to the bit size of the stencil aspect (the least significant bits are kept). Defaults to 0.'
+fields.stencil_clear_value.doc = 'The value to clear the stencil aspect to if stencil_load_op is clear. Truncated to the bit size of the stencil aspect (the least significant bits are kept).'
 
-fields.stencil_load_op.doc = 'What to do with the existing stencil values at the start of the pass, see `enums.LoadOp`. Required unless stencil_read_only is true.'
+fields.stencil_load_op.doc = 'What to do with the existing stencil values at the start of the pass. Required unless stencil_read_only is true.'
 
-fields.stencil_store_op.doc = 'What to do with the stencil values at the end of the pass, see `enums.StoreOp`. Required unless stencil_read_only is true.'
+fields.stencil_store_op.doc = 'What to do with the stencil values at the end of the pass. Required unless stencil_read_only is true.'
 
-fields.stencil_read_only.doc = 'If true, the stencil aspect is read-only in the pass (it is not written to). Defaults to false.'
+fields.stencil_read_only.doc = 'If true, the stencil aspect is read-only in the pass (it is not written to).'
 
 [structs.RenderPassLayout]
 doc = '''
@@ -1502,11 +1502,11 @@ passes (or bundles) whose layout is compatible with the pipeline.
 '''
 fields.label.doc = 'A human-readable label, used in debugging and error messages.'
 
-fields.color_formats.doc = 'A list of `enums.TextureFormat` (or None for unused slots) of the color attachments.'
+fields.color_formats.doc = 'A list of the formats of the color attachments (or None for unused slots).'
 
-fields.depth_stencil_format.doc = 'The `enums.TextureFormat` of the depth-stencil attachment, if any.'
+fields.depth_stencil_format.doc = 'The format of the depth-stencil attachment, if any.'
 
-fields.sample_count.doc = 'The number of samples per pixel of the attachments. Defaults to 1.'
+fields.sample_count.doc = 'The number of samples per pixel of the attachments.'
 
 [structs.RenderBundleDescriptor]
 doc = '''
@@ -1525,15 +1525,15 @@ Extends `structs.RenderPassLayout`.
 '''
 fields.label.doc = 'A human-readable label for the render bundle encoder, used in debugging and error messages.'
 
-fields.color_formats.doc = 'A list of `enums.TextureFormat` (or None for unused slots) of the color attachments the bundle will be used with.'
+fields.color_formats.doc = 'A list of the formats of the color attachments the bundle will be used with (or None for unused slots).'
 
-fields.depth_stencil_format.doc = 'The `enums.TextureFormat` of the depth-stencil attachment the bundle will be used with, if any.'
+fields.depth_stencil_format.doc = 'The format of the depth-stencil attachment the bundle will be used with, if any.'
 
-fields.sample_count.doc = 'The number of samples per pixel of the attachments the bundle will be used with. Defaults to 1.'
+fields.sample_count.doc = 'The number of samples per pixel of the attachments the bundle will be used with.'
 
-fields.depth_read_only.doc = 'If true, the bundle does not write to the depth aspect. Defaults to false.'
+fields.depth_read_only.doc = 'If true, the bundle does not write to the depth aspect.'
 
-fields.stencil_read_only.doc = 'If true, the bundle does not write to the stencil aspect. Defaults to false.'
+fields.stencil_read_only.doc = 'If true, the bundle does not write to the stencil aspect.'
 
 [structs.QueueDescriptor]
 doc = '''
@@ -1551,7 +1551,7 @@ Used as the descriptor argument of the `GPUDevice.create_query_set()` method.
 '''
 fields.label.doc = 'A human-readable label for the query set, used in debugging and error messages.'
 
-fields.type.doc = 'The type of queries in the set, see `enums.QueryType`.'
+fields.type.doc = 'The type of queries in the set.'
 
 fields.count.doc = 'The number of queries in the set.'
 
@@ -1561,7 +1561,7 @@ Describes the tone mapping of a canvas.
 
 Used in the tone_mapping field of `structs.CanvasConfiguration`.
 '''
-fields.mode.doc = 'The tone mapping mode, see `enums.CanvasToneMappingMode`. Defaults to standard.'
+fields.mode.doc = 'The tone mapping mode.'
 
 [structs.CanvasConfiguration]
 doc = '''
@@ -1569,19 +1569,19 @@ Configuration for a `GPUCanvasContext`.
 
 Used as the configuration argument of the `GPUCanvasContext.configure()` method.
 '''
-fields.device.doc = 'The `GPUDevice` that the canvas textures will be used with.'
+fields.device.doc = 'The device that the canvas textures will be used with.'
 
-fields.format.doc = 'The `enums.TextureFormat` of the canvas textures; must be one of the supported canvas formats. Use GPU.get_preferred_canvas_format() for the best choice.'
+fields.format.doc = 'The format of the canvas textures; must be one of the supported canvas formats. Use GPU.get_preferred_canvas_format() for the best choice.'
 
-fields.usage.doc = 'The usages of the canvas textures, a combination of `flags.TextureUsage`. Defaults to RENDER_ATTACHMENT, but that is not added automatically when usage is set explicitly, so include it to render to the canvas texture.'
+fields.usage.doc = 'The usages of the canvas textures. Defaults to RENDER_ATTACHMENT, but that is not added automatically when usage is set explicitly, so include it to render to the canvas texture.'
 
-fields.view_formats.doc = 'Additional `enums.TextureFormat` values that views of the canvas texture may use.'
+fields.view_formats.doc = 'Additional formats that views of the canvas texture may use.'
 
-fields.color_space.doc = "The color space of the canvas, e.g. 'srgb' or 'display-p3'. Defaults to 'srgb'."
+fields.color_space.doc = "The color space of the canvas, e.g. 'srgb' or 'display-p3'."
 
-fields.tone_mapping.doc = 'A `structs.CanvasToneMapping` that describes how the canvas content is tone mapped. May not be supported everywhere; detect support with `GPUCanvasContext.get_configuration()`.'
+fields.tone_mapping.doc = 'Not yet supported. Defaults to standard tone mapping.'
 
-fields.alpha_mode.doc = 'How the alpha channel of the canvas is interpreted, see `enums.CanvasAlphaMode`. Defaults to opaque.'
+fields.alpha_mode.doc = 'How the alpha channel of the canvas is interpreted.'
 
 [structs.UncapturedErrorEventInit]
 doc = '''
@@ -1589,7 +1589,7 @@ Initialization data for an uncaptured error event.
 
 The event is passed to the callback set via the onuncapturederror property of `GPUDevice`.
 '''
-fields.error.doc = 'The `GPUError` (`GPUValidationError`, `GPUOutOfMemoryError` or `GPUInternalError`) that was not captured by an error scope.'
+fields.error.doc = 'The error (`GPUValidationError`, `GPUOutOfMemoryError` or `GPUInternalError`) that was not captured by an error scope.'
 
 # ==== classes =====================================================================================
 # ==================================================================================================
@@ -1600,7 +1600,7 @@ fields.error.doc = 'The `GPUError` (`GPUValidationError`, `GPUOutOfMemoryError` 
 doc = '''
 The base class of all GPU objects.
 
-A GPU object is an object that can be thought of having a representation on
+A GPU object is an object that can be thought of as having a representation on
 the GPU; the device and all objects belonging to a device.
 '''
 
@@ -1644,9 +1644,9 @@ doc = 'Whether this is a fallback adapter, e.g. a software renderer.'
 doc = '''
 The entry point of the wgpu API.
 
-This is the equivalent to browser's ``navigator.gpu``, and is used to request a `GPUAdapter`.
+This is the equivalent of the browser's ``navigator.gpu``, and is used to request a `GPUAdapter`.
 In wgpu-py an instance is available as ``wgpu.gpu``. When a backend is loaded, the
-``wgpu.gpu`` object is replaced with backend-specific implementation.
+``wgpu.gpu`` object is replaced with a backend-specific implementation.
 '''
 
 [classes.GPU.properties.wgsl_language_features]
@@ -1659,7 +1659,7 @@ Request a `GPUAdapter`, which represents a physical GPU (or a software equivalen
 The adapter can be used to inspect the capabilities (features and limits) of the GPU,
 and to request a `GPUDevice`. If no suitable adapter is available, None is returned.
 '''
-args.options.doc = 'A `structs.RequestAdapterOptions` with options for selecting the adapter.'
+args.options.doc = 'Options for selecting the adapter. Defaults to a struct with default values.'
 
 [classes.GPU.methods.get_preferred_canvas_format]
 doc = '''
@@ -1699,7 +1699,7 @@ The device is the main object used to create resources and to submit work. An ad
 only provide a single device; if it was already used, or if the requested features or limits
 are not supported, the request fails.
 '''
-args.descriptor.doc = 'A `structs.DeviceDescriptor` with the required features and limits.'
+args.descriptor.doc = 'The required features and limits. Defaults to a struct with default values.'
 
 # ---- GPUDevice -----------------------------------------------------------------------------------
 
@@ -1746,7 +1746,7 @@ Create a `GPUBuffer`, a block of memory that can be used by the GPU.
 
 Data can be written to the buffer using `GPUQueue.write_buffer()`, copy commands, or by mapping it (see `GPUBuffer.map_async()`).
 '''
-args.descriptor.doc = 'A `structs.BufferDescriptor` describing the buffer.'
+args.descriptor.doc = 'Describes the buffer.'
 
 [classes.GPUDevice.methods.create_texture]
 doc = '''
@@ -1756,13 +1756,13 @@ Textures are not accessed directly by shaders; use `GPUTexture.create_view()` to
 See https://gpuweb.github.io/gpuweb/#texture-format-caps for a list of available texture formats.
 Note that fewer formats are available for storage usage.
 '''
-args.descriptor.doc = 'A `structs.TextureDescriptor` describing the texture.'
+args.descriptor.doc = 'Describes the texture.'
 
 [classes.GPUDevice.methods.create_sampler]
 doc = '''
 Create a `GPUSampler`, which defines how a texture is sampled (filtering and addressing) in a shader.
 '''
-args.descriptor.doc = 'A `structs.SamplerDescriptor` describing the sampler. If omitted, the defaults are used.'
+args.descriptor.doc = 'Describes the sampler. Defaults to a struct with default values.'
 
 [classes.GPUDevice.methods.create_bind_group_layout]
 doc = '''
@@ -1778,13 +1778,13 @@ readonly-storage-buffer bindings, it indicates whether the binding has a
 dynamic offset. One offset must be passed to `pass.set_bind_group()`
 for each dynamic binding in increasing order of binding number.
 '''
-args.descriptor.doc = 'A `structs.BindGroupLayoutDescriptor` describing the entries of the layout.'
+args.descriptor.doc = 'Describes the entries of the layout.'
 
 [classes.GPUDevice.methods.create_pipeline_layout]
 doc = '''
 Create a `GPUPipelineLayout`, which describes all bind groups (and immediate data) used by a pipeline.
 '''
-args.descriptor.doc = 'A `structs.PipelineLayoutDescriptor` describing the bind group layouts.'
+args.descriptor.doc = 'Describes the bind group layouts.'
 
 [classes.GPUDevice.methods.create_bind_group]
 doc = '''
@@ -1792,7 +1792,7 @@ Create a `GPUBindGroup`, which binds actual resources (buffers, textures, sample
 
 Bind groups are set on a pass encoder with `GPUBindingCommandsMixin.set_bind_group()`.
 '''
-args.descriptor.doc = 'A `structs.BindGroupDescriptor` with the layout and the resources to bind.'
+args.descriptor.doc = 'Contains the layout and the resources to bind.'
 
 [classes.GPUDevice.methods.create_shader_module]
 doc = '''
@@ -1800,7 +1800,7 @@ Create a `GPUShaderModule` from shader source code.
 
 The shader source is typically in WGSL, but on native backends, GLSL and SPIR-V are also supported.
 '''
-args.descriptor.doc = 'A `structs.ShaderModuleDescriptor` containing the shader code.'
+args.descriptor.doc = 'Contains the shader code.'
 
 [classes.GPUDevice.methods.create_compute_pipeline]
 doc = '''
@@ -1808,7 +1808,7 @@ Create a `GPUComputePipeline`, which describes a compute shader and its resource
 
 The pipeline is created immediately, which may block while the shader is compiled.
 '''
-args.descriptor.doc = 'A `structs.ComputePipelineDescriptor` describing the pipeline.'
+args.descriptor.doc = 'Describes the pipeline.'
 
 [classes.GPUDevice.methods.create_render_pipeline]
 doc = '''
@@ -1816,25 +1816,25 @@ Create a `GPURenderPipeline`, which describes the full state of the graphics pip
 
 The pipeline is created immediately, which may block while the shaders are compiled.
 '''
-args.descriptor.doc = 'A `structs.RenderPipelineDescriptor` describing the pipeline.'
+args.descriptor.doc = 'Describes the pipeline.'
 
 [classes.GPUDevice.methods.create_compute_pipeline_async]
 doc = '''
-Asynchronous version of create_compute_pipeline(); returns an promise for a `GPUComputePipeline`.
+Asynchronous version of create_compute_pipeline(); returns a promise for a `GPUComputePipeline`.
 
 The result is ready to be used without additional delay once the promise resolves. If creation fails, a `GPUPipelineError` is raised instead of an error being generated on the device.
 Using this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.
 '''
-args.descriptor.doc = 'A `structs.ComputePipelineDescriptor` describing the pipeline.'
+args.descriptor.doc = 'Describes the pipeline.'
 
 [classes.GPUDevice.methods.create_render_pipeline_async]
 doc = '''
-Asynchronous version of create_render_pipeline(); returns an promise for a `GPURenderPipeline`.
+Asynchronous version of create_render_pipeline(); returns a promise for a `GPURenderPipeline`.
 
 The result is ready to be used without additional delay once the promise resolves. If creation fails, a `GPUPipelineError` is raised instead of an error being generated on the device.
 Using this method is preferred whenever possible, as it avoids blocking queue work on pipeline compilation.
 '''
-args.descriptor.doc = 'A `structs.RenderPipelineDescriptor` describing the pipeline.'
+args.descriptor.doc = 'Describes the pipeline.'
 
 [classes.GPUDevice.methods.create_command_encoder]
 doc = '''
@@ -1842,7 +1842,7 @@ Create a `GPUCommandEncoder`, used to record GPU commands (passes and copies).
 
 Finish the encoder with `GPUCommandEncoder.finish()` and submit the result with `GPUQueue.submit()`.
 '''
-args.descriptor.doc = 'A `structs.CommandEncoderDescriptor`. Optional.'
+args.descriptor.doc = 'Defaults to a struct with default values.'
 
 [classes.GPUDevice.methods.create_render_bundle_encoder]
 doc = '''
@@ -1852,7 +1852,7 @@ In cases where the same commands are issued across multiple views or frames, usi
 performance by removing the overhead of repeating the commands.
 The attachment formats given in the descriptor determine in which render passes the resulting bundle can be used.
 '''
-args.descriptor.doc = 'A `structs.RenderBundleEncoderDescriptor` describing the attachment formats.'
+args.descriptor.doc = 'Describes the attachment formats.'
 
 [classes.GPUDevice.methods.create_query_set]
 doc = '''
@@ -1860,13 +1860,13 @@ Create a `GPUQuerySet`, a set of queries that hold e.g. occlusion or timestamp r
 
 Results are written during passes and can be retrieved with `GPUCommandEncoder.resolve_query_set()`.
 '''
-args.descriptor.doc = 'A `structs.QuerySetDescriptor` describing the type and count of queries.'
+args.descriptor.doc = 'Describes the type and count of queries.'
 
 # ---- GPUBuffer -----------------------------------------------------------------------------------
 
 [classes.GPUBuffer]
 doc = '''
-A block of GPU memory that can be used by for e.g. vertex data, uniform data or general storage.
+A block of GPU memory that can be used for e.g. vertex data, uniform data or general storage.
 
 Buffers are created with `GPUDevice.create_buffer()`. Data can be uploaded with `GPUQueue.write_buffer()` or
 copy commands, or by mapping the buffer. Mapping makes the memory accessible to the CPU, but the
@@ -1891,12 +1891,10 @@ Map (a part of) the buffer so its memory can be accessed by the CPU.
 The returned promise or future resolves when the buffer is mapped. Once mapped, use read_mapped() and write_mapped()
 to access the data, and call unmap() when done to give the buffer back to the GPU.
 Resolving only indicates that this buffer is mapped, not that other work has completed. However, when GPUQueue.on_submitted_work_done()
-resolves, earlier map_async() calls on buffers last used exclusively on that queue have completed.
+resolves, earlier map_async() calls on buffers last used exclusively on that queue have completed.'''
+args.mode.doc = 'Whether to map for reading or writing.'
 
-Returns an awaitable; resolves when the buffer is mapped.'''
-args.mode.doc = 'Whether to map for reading or writing, see `flags.MapMode`.'
-
-args.offset.doc = 'The offset in bytes of the range to map. Must be a multiple of 8. Defaults to 0.'
+args.offset.doc = 'The offset in bytes of the range to map. Must be a multiple of 8.'
 
 args.size.doc = 'The size in bytes of the range to map. Must be a multiple of 4. Defaults to the remainder of the buffer after offset.'
 
@@ -1942,13 +1940,13 @@ doc = 'The number of mip levels of the texture.'
 doc = 'The number of samples per pixel of the texture (1 unless multisampled).'
 
 [classes.GPUTexture.properties.dimension]
-doc = 'The dimensionality of the texture, see `enums.TextureDimension`.'
+doc = 'The dimensionality of the texture.'
 
 [classes.GPUTexture.properties.format]
-doc = 'The pixel format of the texture, see `enums.TextureFormat`.'
+doc = 'The pixel format of the texture.'
 
 [classes.GPUTexture.properties.usage]
-doc = 'The allowed usages of the texture, a combination of `flags.TextureUsage`.'
+doc = 'The allowed usages of the texture.'
 
 [classes.GPUTexture.properties.texture_binding_view_dimension]
 doc = 'Compatibility mode only: on devices without `enums.FeatureName.core_features_and_limits`, views of this texture must have this `enums.TextureViewDimension`. None on core devices.'
@@ -1961,7 +1959,7 @@ The view is what gets bound to shaders or used as a render attachment.
 If no arguments are given, a default view is given, with the
 same format and dimension as the texture.
 '''
-args.descriptor.doc = 'A `structs.TextureViewDescriptor`. If omitted, a view of the whole texture is created.'
+args.descriptor.doc = 'Defaults to a view of the whole texture.'
 
 [classes.GPUTexture.methods.destroy]
 doc = '''
@@ -2095,7 +2093,7 @@ Normally these are created by the implementation rather than by user code.
 '''
 args.message.doc = 'The human-readable error message.'
 
-args.options.doc = 'A `structs.PipelineErrorInit` with the reason of the error.'
+args.options.doc = 'Contains the reason of the error.'
 
 # ---- GPUPipelineBase -----------------------------------------------------------------------------
 
@@ -2166,7 +2164,7 @@ Begin a render pass, returning a `GPURenderPassEncoder` to record draw commands 
 
 The pass must be ended with `GPURenderPassEncoder.end()` before the encoder can be used again.
 '''
-args.descriptor.doc = 'A `structs.RenderPassDescriptor` describing the attachments of the pass.'
+args.descriptor.doc = 'Describes the attachments of the pass.'
 
 [classes.GPUCommandEncoder.methods.begin_compute_pass]
 doc = '''
@@ -2174,7 +2172,7 @@ Begin a compute pass, returning a `GPUComputePassEncoder` to record dispatch com
 
 The pass must be ended with `GPUComputePassEncoder.end()` before the encoder can be used again.
 '''
-args.descriptor.doc = 'A `structs.ComputePassDescriptor`. Optional.'
+args.descriptor.doc = 'Defaults to a struct with default values.'
 
 [classes.GPUCommandEncoder.methods.copy_buffer_to_buffer]
 doc = '''
@@ -2183,11 +2181,11 @@ Copy data from one `GPUBuffer` to another.
 The source needs `flags.BufferUsage.COPY_SRC` and the destination `flags.BufferUsage.COPY_DST`.
 Offsets and size must be multiples of 4, and the ranges must not overlap if the buffers are the same.
 '''
-args.source.doc = 'The `GPUBuffer` to copy from.'
+args.source.doc = 'The buffer to copy from.'
 
 args.source_offset.doc = 'The offset in bytes in the source buffer where the copy starts.'
 
-args.destination.doc = 'The `GPUBuffer` to copy to.'
+args.destination.doc = 'The buffer to copy to.'
 
 args.destination_offset.doc = 'The offset in bytes in the destination buffer where the data is written.'
 
@@ -2200,9 +2198,9 @@ Copy data from a `GPUBuffer` to a `GPUTexture`.
 The source buffer needs `flags.BufferUsage.COPY_SRC` and the texture `flags.TextureUsage.COPY_DST`.
 The ``bytes_per_row`` must be a multiple of 256.
 '''
-args.source.doc = 'A `structs.TexelCopyBufferInfo` describing the buffer and the layout of the data in it.'
+args.source.doc = 'Describes the buffer and the layout of the data in it.'
 
-args.destination.doc = 'A `structs.TexelCopyTextureInfo` describing the part of the texture to copy to.'
+args.destination.doc = 'Describes the part of the texture to copy to.'
 
 args.copy_size.doc = 'A tuple with the size of the region to copy, in texels.'
 
@@ -2213,9 +2211,9 @@ Copy data from a `GPUTexture` to a `GPUBuffer`.
 The texture needs `flags.TextureUsage.COPY_SRC` and the destination buffer `flags.BufferUsage.COPY_DST`.
 The ``bytes_per_row`` must be a multiple of 256.
 '''
-args.source.doc = 'A `structs.TexelCopyTextureInfo` describing the part of the texture to copy from.'
+args.source.doc = 'Describes the part of the texture to copy from.'
 
-args.destination.doc = 'A `structs.TexelCopyBufferInfo` describing the buffer and the layout of the data in it.'
+args.destination.doc = 'Describes the buffer and the layout of the data in it.'
 
 args.copy_size.doc = 'A tuple with the size of the region to copy, in texels.'
 
@@ -2226,9 +2224,9 @@ Copy data from one `GPUTexture` to another.
 The source needs `flags.TextureUsage.COPY_SRC` and the destination `flags.TextureUsage.COPY_DST`.
 The formats must be compatible, and the sample counts equal.
 '''
-args.source.doc = 'A `structs.TexelCopyTextureInfo` describing the part of the texture to copy from.'
+args.source.doc = 'Describes the part of the texture to copy from.'
 
-args.destination.doc = 'A `structs.TexelCopyTextureInfo` describing the part of the texture to copy to.'
+args.destination.doc = 'Describes the part of the texture to copy to.'
 
 args.copy_size.doc = 'A tuple with the size of the region to copy, in texels.'
 
@@ -2238,9 +2236,9 @@ Fill (a part of) a `GPUBuffer` with zeros.
 
 The buffer needs `flags.BufferUsage.COPY_DST`.
 '''
-args.buffer.doc = 'The `GPUBuffer` to clear.'
+args.buffer.doc = 'The buffer to clear.'
 
-args.offset.doc = 'The offset in bytes where the clearing starts. Must be a multiple of 4. Defaults to 0.'
+args.offset.doc = 'The offset in bytes where the clearing starts. Must be a multiple of 4.'
 
 args.size.doc = 'The number of bytes to clear. Must be a multiple of 4. Defaults to the remainder of the buffer after offset.'
 
@@ -2250,13 +2248,13 @@ Resolve the results of queries in a `GPUQuerySet` into a `GPUBuffer`.
 
 The destination buffer needs `flags.BufferUsage.QUERY_RESOLVE`. Each result is written as a 64-bit unsigned integer.
 '''
-args.query_set.doc = 'The `GPUQuerySet` to read results from.'
+args.query_set.doc = 'The query set to read results from.'
 
 args.first_query.doc = 'The index of the first query to resolve.'
 
 args.query_count.doc = 'The number of queries to resolve.'
 
-args.destination.doc = 'The `GPUBuffer` to write the results to.'
+args.destination.doc = 'The buffer to write the results to.'
 
 args.destination_offset.doc = 'The offset in bytes in the destination buffer where the results are written. Must be a multiple of 256.'
 
@@ -2266,7 +2264,7 @@ Finish recording and return a `GPUCommandBuffer`.
 
 The command buffer can be submitted with `GPUQueue.submit()`. The encoder cannot be used after this call.
 '''
-args.descriptor.doc = 'A `structs.CommandBufferDescriptor`. Optional.'
+args.descriptor.doc = 'Defaults to a struct with default values.'
 
 # ---- GPUBindingCommandsMixin ---------------------------------------------------------------------
 
@@ -2287,13 +2285,13 @@ The dynamic offsets can be given as a list, or as a range of an array (using the
 '''
 args.index.doc = 'The index of the bind group (the @group number in the shader).'
 
-args.bind_group.doc = 'The `GPUBindGroup` to set, or None to unset it.'
+args.bind_group.doc = 'The bind group to set, or None to unset it.'
 
 args.dynamic_offsets_data.doc = 'A list or array of offsets in bytes, one for each dynamic buffer binding, in order of binding number.'
 
-args.dynamic_offsets_data_start.doc = 'If dynamic_offsets_data is an array, the index of the first offset to use.'
+args.dynamic_offsets_data_start.doc = 'If dynamic_offsets_data is an array, the index of the first offset to use. Defaults to 0.'
 
-args.dynamic_offsets_data_length.doc = 'If dynamic_offsets_data is an array, the number of offsets to use.'
+args.dynamic_offsets_data_length.doc = 'If dynamic_offsets_data is an array, the number of offsets to use. Defaults to all offsets.'
 
 [classes.GPUBindingCommandsMixin.methods.set_immediates]
 doc = '''
@@ -2306,7 +2304,7 @@ args.range_offset.doc = 'The offset in bytes in the immediate data range where t
 
 args.data.doc = 'The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array).'
 
-args.data_offset.doc = 'The offset in the data (in elements of the data type, or bytes) where reading starts. Defaults to 0.'
+args.data_offset.doc = 'The offset in the data (in elements of the data type, or bytes) where reading starts.'
 
 args.data_size.doc = 'The amount of data to write (in elements of the data type, or bytes). Defaults to the remainder of the data after data_offset.'
 
@@ -2350,7 +2348,7 @@ and finally call end(). Also has the methods of `GPUBindingCommandsMixin` and `G
 doc = '''
 Set the `GPUComputePipeline` to use for subsequent dispatch commands.
 '''
-args.pipeline.doc = 'The `GPUComputePipeline` to use.'
+args.pipeline.doc = 'The compute pipeline to use.'
 
 [classes.GPUComputePassEncoder.methods.dispatch_workgroups]
 doc = '''
@@ -2360,9 +2358,9 @@ The total number of invocations is the number of workgroups times the workgroup 
 '''
 args.workgroup_count_x.doc = 'The number of workgroups in the x dimension.'
 
-args.workgroup_count_y.doc = 'The number of workgroups in the y dimension. Defaults to 1.'
+args.workgroup_count_y.doc = 'The number of workgroups in the y dimension.'
 
-args.workgroup_count_z.doc = 'The number of workgroups in the z dimension. Defaults to 1.'
+args.workgroup_count_z.doc = 'The number of workgroups in the z dimension.'
 
 [classes.GPUComputePassEncoder.methods.dispatch_workgroups_indirect]
 doc = '''
@@ -2370,7 +2368,7 @@ Like dispatch_workgroups(), but the workgroup counts are read from a `GPUBuffer`
 
 The buffer must have `flags.BufferUsage.INDIRECT`, and contain three consecutive 32-bit unsigned integers (x, y, z) at the given offset.
 '''
-args.indirect_buffer.doc = 'The `GPUBuffer` that contains the workgroup counts.'
+args.indirect_buffer.doc = 'The buffer that contains the workgroup counts.'
 
 args.indirect_offset.doc = 'The offset in bytes in the buffer where the counts start. Must be a multiple of 4.'
 
@@ -2458,7 +2456,7 @@ Execute pre-recorded `GPURenderBundle` objects as part of this pass.
 Bundles do not inherit the pipeline, bind groups or vertex/index buffers of the pass. After executing bundles (even zero of them),
 that state is cleared, not restored, so it needs to be set again.
 '''
-args.bundles.doc = 'A list of `GPURenderBundle` objects to execute, in order.'
+args.bundles.doc = 'A list of bundles to execute, in order.'
 
 [classes.GPURenderPassEncoder.methods.end]
 doc = '''
@@ -2478,7 +2476,7 @@ It provides methods to set the pipeline, vertex and index buffers, and to draw.
 doc = '''
 Set the `GPURenderPipeline` to use for subsequent draw commands.
 '''
-args.pipeline.doc = 'The `GPURenderPipeline` to use.'
+args.pipeline.doc = 'The render pipeline to use.'
 
 [classes.GPURenderCommandsMixin.methods.set_index_buffer]
 doc = '''
@@ -2486,11 +2484,11 @@ Set the index buffer to use for subsequent indexed draw commands.
 
 The buffer needs `flags.BufferUsage.INDEX`.
 '''
-args.buffer.doc = 'The `GPUBuffer` that contains the indices.'
+args.buffer.doc = 'The buffer that contains the indices.'
 
-args.index_format.doc = 'The data type of the indices, see `enums.IndexFormat`.'
+args.index_format.doc = 'The data type of the indices.'
 
-args.offset.doc = 'The offset in bytes in the buffer where the indices start. Defaults to 0.'
+args.offset.doc = 'The offset in bytes in the buffer where the indices start.'
 
 args.size.doc = 'The size in bytes of the range to use. Defaults to the remainder of the buffer after offset.'
 
@@ -2502,9 +2500,9 @@ The buffer needs `flags.BufferUsage.VERTEX`. The layout is defined by the buffer
 '''
 args.slot.doc = 'The index of the vertex buffer slot, matching the index in the buffers field of `structs.VertexState`.'
 
-args.buffer.doc = 'The `GPUBuffer` that contains the vertex data, or None to unset the slot.'
+args.buffer.doc = 'The buffer that contains the vertex data, or None to unset the slot.'
 
-args.offset.doc = 'The offset in bytes in the buffer where the vertex data starts. Must be a multiple of 4. Defaults to 0.'
+args.offset.doc = 'The offset in bytes in the buffer where the vertex data starts. Must be a multiple of 4.'
 
 args.size.doc = 'The size in bytes of the range to use. Defaults to the remainder of the buffer after offset.'
 
@@ -2514,11 +2512,11 @@ Draw primitives using the current pipeline and vertex buffers.
 '''
 args.vertex_count.doc = 'The number of vertices to draw.'
 
-args.instance_count.doc = 'The number of instances to draw. Defaults to 1.'
+args.instance_count.doc = 'The number of instances to draw.'
 
-args.first_vertex.doc = 'The index of the first vertex to draw (the offset into the vertex buffers, in vertices). Defaults to 0.'
+args.first_vertex.doc = 'The index of the first vertex to draw (the offset into the vertex buffers, in vertices).'
 
-args.first_instance.doc = 'The instance index of the first instance to draw. Defaults to 0.'
+args.first_instance.doc = 'The instance index of the first instance to draw.'
 
 [classes.GPURenderCommandsMixin.methods.draw_indexed]
 doc = '''
@@ -2526,13 +2524,13 @@ Draw primitives using the current pipeline, vertex buffers and index buffer (see
 '''
 args.index_count.doc = 'The number of indices to draw.'
 
-args.instance_count.doc = 'The number of instances to draw. Defaults to 1.'
+args.instance_count.doc = 'The number of instances to draw.'
 
-args.first_index.doc = 'The position in the index buffer (in indices, not bytes) where drawing starts. Defaults to 0.'
+args.first_index.doc = 'The position in the index buffer (in indices, not bytes) where drawing starts.'
 
-args.base_vertex.doc = 'A value added to each index before looking up the vertex. Defaults to 0.'
+args.base_vertex.doc = 'A value added to each index before looking up the vertex.'
 
-args.first_instance.doc = 'The instance index of the first instance to draw. Defaults to 0.'
+args.first_instance.doc = 'The instance index of the first instance to draw.'
 
 [classes.GPURenderCommandsMixin.methods.draw_indirect]
 doc = '''
@@ -2542,7 +2540,7 @@ The buffer must have `flags.BufferUsage.INDIRECT`, and contain a tightly packed 
 at the given offset: vertex_count, instance_count, first_vertex and first_instance.
 A non-zero first_instance requires `enums.FeatureName.indirect_first_instance`.
 '''
-args.indirect_buffer.doc = 'The `GPUBuffer` that contains the draw parameters.'
+args.indirect_buffer.doc = 'The buffer that contains the draw parameters.'
 
 args.indirect_offset.doc = 'The offset in bytes in the buffer where the parameters start. Must be a multiple of 4.'
 
@@ -2554,7 +2552,7 @@ The buffer must have `flags.BufferUsage.INDIRECT`, and contain a tightly packed 
 index_count, instance_count, first_index, base_vertex and first_instance.
 A non-zero first_instance requires `enums.FeatureName.indirect_first_instance`.
 '''
-args.indirect_buffer.doc = 'The `GPUBuffer` that contains the draw parameters.'
+args.indirect_buffer.doc = 'The buffer that contains the draw parameters.'
 
 args.indirect_offset.doc = 'The offset in bytes in the buffer where the parameters start. Must be a multiple of 4.'
 
@@ -2583,7 +2581,7 @@ Finish recording and return a `GPURenderBundle`.
 
 The encoder cannot be used after this call.
 '''
-args.descriptor.doc = 'A `structs.RenderBundleDescriptor`. Optional.'
+args.descriptor.doc = 'Defaults to a struct with default values.'
 
 # ---- GPUQueue ------------------------------------------------------------------------------------
 
@@ -2601,7 +2599,7 @@ Submit a list of command buffers for execution on the GPU.
 
 Each command buffer can only be submitted once.
 '''
-args.command_buffers.doc = 'A list of `GPUCommandBuffer` objects, executed in order.'
+args.command_buffers.doc = 'A list of command buffers, executed in order.'
 
 [classes.GPUQueue.methods.on_submitted_work_done]
 doc = '''
@@ -2623,13 +2621,13 @@ Changes to the data after this function is called don't affect the buffer conten
 
 Also see `GPUBuffer.map_sync()` and `GPUBuffer.map_async()`.
 '''
-args.buffer.doc = 'The `GPUBuffer` to write to.'
+args.buffer.doc = 'The buffer to write to.'
 
 args.buffer_offset.doc = 'The offset in bytes in the buffer where the data is written.'
 
 args.data.doc = 'The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array). Must be contiguous.'
 
-args.data_offset.doc = 'The offset in the data (in elements of the data type, or bytes) where reading starts. Defaults to 0.'
+args.data_offset.doc = 'The offset in the data (in elements of the data type, or bytes) where reading starts.'
 
 args.size.doc = 'The amount of data to write (in elements of the data type, or bytes). Defaults to the remainder of the data after data_offset.'
 
@@ -2638,13 +2636,13 @@ doc = '''
 Write data to a `GPUTexture`.
 
 This is a convenient way to upload texture data. The texture needs `flags.TextureUsage.COPY_DST`.
-Unlike `GPUCommandEncoder.copyBufferToTexture()`, there is no alignment requirement on `bytes_per_row`.
+Unlike `GPUCommandEncoder.copy_buffer_to_texture()`, there is no alignment requirement on `bytes_per_row`.
 '''
-args.destination.doc = 'A `structs.TexelCopyTextureInfo` describing the part of the texture to write to.'
+args.destination.doc = 'Describes the part of the texture to write to.'
 
 args.data.doc = 'The data to write, as an object that supports the buffer protocol (e.g. bytes or a numpy array). Must be contiguous.'
 
-args.data_layout.doc = 'A `structs.TexelCopyBufferLayout` describing the layout of the texel data in data.'
+args.data_layout.doc = 'Describes the layout of the texel data in data.'
 
 args.size.doc = 'A tuple with the size of the region to write, in texels.'
 
@@ -2659,7 +2657,7 @@ them into a buffer with `GPUCommandEncoder.resolve_query_set()`.
 '''
 
 [classes.GPUQuerySet.properties.type]
-doc = 'The type of queries in the set, see `enums.QueryType`.'
+doc = 'The type of queries in the set.'
 
 [classes.GPUQuerySet.properties.count]
 doc = 'The number of queries in the set.'
@@ -2690,7 +2688,7 @@ Configure the context for use with a device, so that textures can be obtained fr
 Calling this again replaces the previous configuration. It also clears the drawing buffer to transparent black.
 Use get_configuration() to detect support for optional configuration members.
 '''
-args.configuration.doc = 'A `structs.CanvasConfiguration` with the device, format and other settings.'
+args.configuration.doc = 'Contains the device, format and other settings.'
 
 [classes.GPUCanvasContext.methods.unconfigure]
 doc = '''

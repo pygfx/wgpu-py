@@ -78,7 +78,10 @@ def get_signature_and_docstring_from_arg_dict(
             arg_doc = arg_doc.replace("\n", " ").strip()
         arg_default = arg_dict.get("default", "")
         # Auto-mention the default value, so the field doc does not have to.
-        if arg_default and "default" not in arg_doc.lower():
+        # A doc can mention defaults in any other way (e.g. "the default
+        # queue"); only an explicit "Defaults to ..." means it's already
+        # mentioned.
+        if arg_default and "defaults to" not in arg_doc.lower():
             arg_doc += f" Defaults to {arg_default}."
         doc_line += f"    {arg_name} ({arg_type}): {arg_doc}\n{doc_indent}"
     if kind == "struct":

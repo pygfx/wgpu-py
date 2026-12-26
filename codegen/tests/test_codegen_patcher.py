@@ -125,6 +125,28 @@ def test_get_signature_and_docstring_from_arg_dict_defaults():
     )
 
 
+def test_get_signature_and_docstring_from_arg_dict_default_mention():
+    # The default value is auto-mentioned (" Defaults to ..."), unless the
+    # doc already says "Defaults to ...". Any other mention of the word
+    # default (e.g. "the default queue") does not suppress it.
+    args = {
+        "queue": {"type": "str", "default": "None", "doc": "The default queue."},
+        "label": {
+            "type": "str",
+            "default": '""',
+            "doc": "A label. Defaults to something else.",
+        },
+        "size": {"type": "int", "default": "100", "doc": "The size."},
+    }
+    _sig, doc = get_signature_and_docstring_from_arg_dict(
+        "method", "foo", "None", "", args, False
+    )
+    assert "queue (str): The default queue. Defaults to None." in doc
+    assert "label (str): A label. Defaults to something else." in doc
+    assert "label (str): A label. Defaults to something else. Defaults" not in doc
+    assert "size (int): The size. Defaults to 100." in doc
+
+
 def test_get_signature_and_docstring_from_arg_dict_rejects_list_args():
     # Methods must use Sequence[..] for args that accept sequences
     args = {"x": {"type": "list[int]", "default": ""}}
